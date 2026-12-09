@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/app/my_app.dart';
@@ -42,6 +44,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(2),
       ),
     );
+    expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back, Amina Admin'), findsOneWidget);
@@ -51,9 +54,38 @@ void main() {
     expect(find.text('User Management'), findsOneWidget);
     expect(find.text('Coming soon'), findsNWidgets(3));
     expect(
-      find.textContaining('User and task totals, plus recent tasks'),
+      find.text('Some dashboard statistics are not available yet.'),
       findsOneWidget,
     );
+    expect(find.text('Not available yet'), findsNWidgets(2));
+  });
+
+  testWidgets('statistics stay in one balanced row on narrow screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const ui.Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _adminUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(2),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final usersTop = tester.getTopLeft(find.text('Total users')).dy;
+    final departmentsTop = tester.getTopLeft(find.text('Total departments')).dy;
+    final tasksTop = tester.getTopLeft(find.text('Total tasks')).dy;
+
+    expect(departmentsTop, closeTo(usersTop, 1));
+    expect(tasksTop, closeTo(usersTop, 1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('dashboard displays the empty departments state', (tester) async {

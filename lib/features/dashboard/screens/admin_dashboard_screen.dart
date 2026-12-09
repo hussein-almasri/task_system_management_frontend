@@ -44,8 +44,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   void _handleDashboardState() {
-    if (_controller.state.sessionExpired &&
-        !_logoutForExpiredSessionStarted) {
+    if (_controller.state.sessionExpired && !_logoutForExpiredSessionStarted) {
       _logoutForExpiredSessionStarted = true;
       unawaited(widget.onLogout());
     }
@@ -88,10 +87,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 28),
                           Text(
                             'System overview',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: AppTheme.navy,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: AppTheme.navy,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                           const SizedBox(height: 14),
                           _MetricGrid(departmentCount: state.departmentCount),
@@ -102,7 +102,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           if (state.status == AdminDashboardStatus.error) ...[
                             const SizedBox(height: 16),
                             _DashboardError(
-                              message: state.errorMessage ??
+                              message:
+                                  state.errorMessage ??
                                   'Dashboard data could not be loaded.',
                               onRetry: _controller.load,
                             ),
@@ -113,14 +114,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             const _EmptyDepartmentsNotice(),
                           ],
                           const SizedBox(height: 14),
-                          const _DataLimitationsNotice(),
+                          const _DashboardAvailabilityNotice(),
                           const SizedBox(height: 28),
                           Text(
                             'Management',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: AppTheme.navy,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: AppTheme.navy,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                           const SizedBox(height: 14),
                           const _ComingSoonTile(
@@ -131,7 +133,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 10),
                           const _ComingSoonTile(
                             title: 'Department Management',
-                            description: 'View and organize company departments.',
+                            description:
+                                'View and organize company departments.',
                             icon: Icons.apartment_outlined,
                           ),
                           const SizedBox(height: 10),
@@ -166,10 +169,8 @@ class _WelcomeHeader extends StatelessWidget {
       children: [
         Text(
           'Welcome back, $name',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppTheme.navy,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         const Text(
@@ -242,7 +243,10 @@ class _AccountCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.account_circle_outlined, color: AppTheme.mutedText),
+            const Icon(
+              Icons.account_circle_outlined,
+              color: AppTheme.mutedText,
+            ),
           ],
         ),
       ),
@@ -250,7 +254,10 @@ class _AccountCard extends StatelessWidget {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty);
     return parts.take(2).map((part) => part[0].toUpperCase()).join();
   }
 }
@@ -264,19 +271,21 @@ class _MetricGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 640 ? 3 : 2;
+        const columns = 3;
+        const spacing = 10.0;
         final cardWidth =
-            (constraints.maxWidth - (12 * (columns - 1))) / columns;
+            (constraints.maxWidth - (spacing * (columns - 1))) / columns;
         return Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: spacing,
+          runSpacing: spacing,
+          alignment: WrapAlignment.spaceBetween,
           children: [
             SizedBox(
               width: cardWidth,
               child: const _MetricCard(
                 title: 'Total users',
                 value: '—',
-                caption: 'Count not provided',
+                caption: 'Not available yet',
                 icon: Icons.people_alt_outlined,
               ),
             ),
@@ -294,7 +303,7 @@ class _MetricGrid extends StatelessWidget {
               child: const _MetricCard(
                 title: 'Total tasks',
                 value: '—',
-                caption: 'Count not provided',
+                caption: 'Not available yet',
                 icon: Icons.task_alt_outlined,
               ),
             ),
@@ -328,33 +337,37 @@ class _MetricCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE5EAF0)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(icon, color: AppTheme.navyLight),
-            const SizedBox(height: 14),
+            Icon(icon, color: AppTheme.navyLight, size: 22),
+            const SizedBox(height: 10),
             Text(
               value,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 color: AppTheme.navy,
+                fontSize: 12,
+                height: 1.15,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: const TextStyle(
-                color: AppTheme.navy,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               caption,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppTheme.mutedText,
-                fontSize: 12,
+                fontSize: 10,
+                height: 1.15,
               ),
             ),
           ],
@@ -380,7 +393,7 @@ class _LoadingNotice extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 12),
-            Text('Loading department summary...'),
+            Expanded(child: Text('Loading department summary...', maxLines: 2)),
           ],
         ),
       ),
@@ -389,10 +402,7 @@ class _LoadingNotice extends StatelessWidget {
 }
 
 class _DashboardError extends StatelessWidget {
-  const _DashboardError({
-    required this.message,
-    required this.onRetry,
-  });
+  const _DashboardError({required this.message, required this.onRetry});
 
   final String message;
   final Future<void> Function() onRetry;
@@ -429,14 +439,16 @@ class _EmptyDepartmentsNotice extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.info_outline, color: AppTheme.navyLight),
         title: Text('No departments are configured yet.'),
-        subtitle: Text('The department total is based on the complete API collection.'),
+        subtitle: Text(
+          'The department total is based on the complete API collection.',
+        ),
       ),
     );
   }
 }
 
-class _DataLimitationsNotice extends StatelessWidget {
-  const _DataLimitationsNotice();
+class _DashboardAvailabilityNotice extends StatelessWidget {
+  const _DashboardAvailabilityNotice();
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +463,7 @@ class _DataLimitationsNotice extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: Text(
-                'User and task totals, plus recent tasks, are not available as lightweight API summaries. Their full lists are not downloaded just to calculate dashboard figures.',
+                'Some dashboard statistics are not available yet.',
                 style: TextStyle(color: AppTheme.navy, height: 1.45),
               ),
             ),
@@ -475,21 +487,69 @@ class _ComingSoonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
-      child: ListTile(
-        enabled: false,
-        leading: Icon(icon, color: AppTheme.navyLight),
-        title: Text(title),
-        subtitle: Text(description),
-        trailing: const Chip(
-          label: Text('Coming soon'),
-          visualDensity: VisualDensity.compact,
+    return Semantics(
+      enabled: false,
+      child: Card(
+        color: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFFE5EAF0)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF0F7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: AppTheme.navy, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppTheme.navy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Chip(
+                label: Text(
+                  'Coming soon',
+                  style: TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                backgroundColor: Color(0xFFEAF0F7),
+                side: BorderSide(color: Color(0xFFD5DFEA)),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+              ),
+            ],
+          ),
         ),
       ),
     );
