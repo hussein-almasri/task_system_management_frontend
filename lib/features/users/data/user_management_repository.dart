@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/managed_user.dart';
@@ -33,7 +36,7 @@ class LaravelUserManagementRepository implements UserManagementRepository {
   @override
   Future<List<ManagedUser>> getUsers() async {
     final response = await _api.get(ApiEndpoints.users);
-    return _readCollection(response.data, ManagedUser.fromJson, 'users');
+    return _readDiagnosticCollection(response, ManagedUser.fromJson, 'users');
   }
 
   @override
@@ -45,14 +48,18 @@ class LaravelUserManagementRepository implements UserManagementRepository {
   @override
   Future<List<UserRoleOption>> getRoles() async {
     final response = await _api.get(ApiEndpoints.roles);
-    return _readCollection(response.data, UserRoleOption.fromJson, 'roles');
+    return _readDiagnosticCollection(
+      response,
+      UserRoleOption.fromJson,
+      'roles',
+    );
   }
 
   @override
   Future<List<UserDepartmentOption>> getDepartments() async {
     final response = await _api.get(ApiEndpoints.departments);
-    return _readCollection(
-      response.data,
+    return _readDiagnosticCollection(
+      response,
       UserDepartmentOption.fromJson,
       'departments',
     );
@@ -117,14 +124,40 @@ class LaravelUserManagementRepository implements UserManagementRepository {
     String resourceName,
   ) {
     if (response is! Map || response['data'] is! List) {
-      throw FormatException('The $resourceName response has an invalid format.');
+      throw FormatException(
+        'The $resourceName response has an invalid format.',
+      );
     }
-    return (response['data'] as List).map((item) {
-      if (item is! Map) {
-        throw FormatException('The $resourceName response contains an invalid item.');
+    return (response['data'] as List)
+        .map((item) {
+          if (item is! Map) {
+            throw FormatException(
+              'The $resourceName response contains an invalid item.',
+            );
+          }
+          return parse(Map<String, dynamic>.from(item));
+        })
+        .toList(growable: false);
+  }
+
+  static List<T> _readDiagnosticCollection<T>(
+    Response<dynamic> response,
+    T Function(Map<String, dynamic>) parse,
+    String resourceName,
+  ) {
+    try {
+      return _readCollection(response.data, parse, resourceName);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+          '[UserManagementDiagnostics] Parsing failed '
+          'GET /api/$resourceName status=${response.statusCode ?? '<none>'} '
+          'originalExceptionType=${error.runtimeType} '
+          'originalExceptionMessage=$error',
+        );
       }
-      return parse(Map<String, dynamic>.from(item));
-    }).toList(growable: false);
+      rethrow;
+    }
   }
 
   static Map<String, dynamic> _readResource(

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/api_config.dart';
 import '../errors/app_exception.dart';
@@ -49,6 +50,23 @@ class ApiClient implements ApiRequester {
             );
           }
         },
+        onResponse: (response, handler) {
+          _logUserManagementResponse(
+            response.requestOptions,
+            statusCode: response.statusCode,
+            responseData: response.data,
+          );
+          handler.next(response);
+        },
+        onError: (exception, handler) {
+          _logUserManagementResponse(
+            exception.requestOptions,
+            statusCode: exception.response?.statusCode,
+            responseData: exception.response?.data,
+            exceptionMessage: exception.message,
+          );
+          handler.next(exception);
+        },
       ),
     );
   }
@@ -57,6 +75,49 @@ class ApiClient implements ApiRequester {
 
   static String _withTrailingSlash(String value) {
     return value.endsWith('/') ? value : '$value/';
+  }
+
+  static void _logUserManagementResponse(
+    RequestOptions requestOptions, {
+    required int? statusCode,
+    required Object? responseData,
+    String? exceptionMessage,
+  }) {
+    if (!kDebugMode || requestOptions.method.toUpperCase() != 'GET') {
+      return;
+    }
+
+    final path = requestOptions.uri.path;
+    const endpoints = {'users', 'roles', 'departments'};
+    final pathSegments = requestOptions.uri.pathSegments;
+    if (pathSegments.length < 2 ||
+        pathSegments[pathSegments.length - 2] != 'api' ||
+        !endpoints.contains(pathSegments.last)) {
+      return;
+    }
+
+    final responseMap = responseData is Map ? responseData : null;
+    final containsData = responseMap?.containsKey('data') ?? false;
+    final dataValue = containsData ? responseMap!['data'] : null;
+    final topLevelKeys = responseMap == null
+        ? '<not-map>'
+        : responseMap.keys.join(', ');
+    final dataValueType = containsData ? dataValue.runtimeType : '<absent>';
+
+    final diagnostic = StringBuffer(
+      '[UserManagementDiagnostics] GET $path '
+      'status=${statusCode ?? '<none>'} '
+      'responseType=${responseData.runtimeType} '
+      'topLevelKeys=[$topLevelKeys] '
+      'containsData=$containsData '
+      'dataValueType=$dataValueType',
+    );
+    if (exceptionMessage != null) {
+      diagnostic
+        ..write(' exceptionType=DioException')
+        ..write(' exceptionMessage=$exceptionMessage');
+    }
+    debugPrint(diagnostic.toString());
   }
 
   @override
