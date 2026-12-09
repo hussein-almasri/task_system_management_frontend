@@ -65,11 +65,56 @@ void main() {
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('User management data could not be read.'), findsOneWidget);
+    expect(find.text('Users response could not be read.'), findsOneWidget);
 
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('No users yet'), findsOneWidget);
+  });
+
+  testWidgets('a failed roles request is reported separately from users', (
+    tester,
+  ) async {
+    final repository = _WidgetUserRepository(
+      users: [_employee],
+      roleLoadFailures: 1,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UserListScreen(
+          admin: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jordan Employee'), findsOneWidget);
+    expect(
+      find.text('Role options response could not be read.'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.person_add_alt_1),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Role options response could not be read.'), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.person_add_alt_1),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('form validates role and department requirements', (
@@ -293,12 +338,15 @@ class _WidgetUserRepository implements UserManagementRepository {
     this.users = const [],
     this.onRequest,
     this.userLoadFailures = 0,
+    this.roleLoadFailures = 0,
   });
 
   final List<ManagedUser> users;
   final VoidCallback? onRequest;
   final int userLoadFailures;
+  final int roleLoadFailures;
   int _userLoadAttempts = 0;
+  int _roleLoadAttempts = 0;
   UserStatus? lastStatus;
   bool updateCalled = false;
   String? lastPassword;
@@ -323,6 +371,9 @@ class _WidgetUserRepository implements UserManagementRepository {
   @override
   Future<List<UserRoleOption>> getRoles() async {
     _requested();
+    if (_roleLoadAttempts++ < roleLoadFailures) {
+      throw const FormatException('Malformed role list.');
+    }
     return _roles;
   }
 

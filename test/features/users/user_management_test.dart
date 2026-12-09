@@ -18,12 +18,24 @@ void main() {
       expect(user.createdAt, DateTime.parse('2025-03-10T09:30:00.000000Z'));
     });
 
+    test('accepts an administrator with a null department relationship', () {
+      final user = ManagedUser.fromJson(
+        _userJson(
+          roleId: 1,
+          roleName: 'admin',
+          departmentId: null,
+          departmentName: null,
+        ),
+      );
+
+      expect(user.roleName, 'admin');
+      expect(user.departmentId, isNull);
+      expect(user.departmentName, isNull);
+    });
+
     test('rejects unknown status instead of guessing', () {
       final json = _userJson()..['status'] = 'paused';
-      expect(
-        () => ManagedUser.fromJson(json),
-        throwsA(isA<FormatException>()),
-      );
+      expect(() => ManagedUser.fromJson(json), throwsA(isA<FormatException>()));
     });
 
     test('searches by name/email and applies role, department, and status', () {
@@ -39,10 +51,9 @@ void main() {
         ),
       );
 
-      expect(
-        filterManagedUsers([matching, inactive], query: 'JORDAN'),
-        [matching],
-      );
+      expect(filterManagedUsers([matching, inactive], query: 'JORDAN'), [
+        matching,
+      ]);
       expect(
         filterManagedUsers(
           [matching, inactive],
@@ -60,6 +71,36 @@ void main() {
   });
 
   group('LaravelUserManagementRepository', () {
+    test(
+      'parses the Laravel role and department resource collections',
+      () async {
+        final api = _RecordingApiRequester()
+          ..response = {
+            'data': [
+              {'id': 1, 'name': 'admin', 'description': null},
+            ],
+          };
+        final repository = LaravelUserManagementRepository(api);
+
+        expect((await repository.getRoles()).single.name, 'admin');
+        expect(api.path, ApiEndpoints.roles);
+
+        api.response = {
+          'data': [
+            {
+              'id': 7,
+              'name': 'Operations',
+              'description': 'Company operations',
+              'created_at': '2025-03-10T09:30:00.000000Z',
+              'updated_at': '2025-03-11T09:30:00.000000Z',
+            },
+          ],
+        };
+        expect((await repository.getDepartments()).single.name, 'Operations');
+        expect(api.path, ApiEndpoints.departments);
+      },
+    );
+
     test('parses wrapped user collections and sends create payload', () async {
       final api = _RecordingApiRequester()
         ..response = {
@@ -130,6 +171,8 @@ Map<String, dynamic> _userJson({
   int roleId = 3,
   String roleName = 'employee',
   String status = 'active',
+  int? departmentId = 7,
+  String? departmentName = 'Operations',
 }) {
   return {
     'id': id,
@@ -137,9 +180,11 @@ Map<String, dynamic> _userJson({
     'email': email,
     'status': status,
     'role_id': roleId,
-    'department_id': 7,
+    'department_id': departmentId,
     'role': {'id': roleId, 'name': roleName},
-    'department': {'id': 7, 'name': 'Operations'},
+    'department': departmentId == null
+        ? null
+        : {'id': departmentId, 'name': departmentName},
     'created_at': '2025-03-10T09:30:00.000000Z',
     'updated_at': '2025-03-11T09:30:00.000000Z',
   };

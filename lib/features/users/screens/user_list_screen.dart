@@ -122,12 +122,20 @@ class _UserListScreenState extends State<UserListScreen> {
       appBar: AppBar(
         title: const Text('User Management'),
         actions: [
-          IconButton(
-            tooltip: 'Create user',
-            onPressed: _controller.state.status == UserListStatus.loaded
-                ? _createUser
-                : null,
-            icon: const Icon(Icons.person_add_alt_1),
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final state = _controller.state;
+              return IconButton(
+                tooltip: 'Create user',
+                onPressed:
+                    state.status == UserListStatus.loaded &&
+                        state.catalogsLoaded
+                    ? _createUser
+                    : null,
+                icon: const Icon(Icons.person_add_alt_1),
+              );
+            },
           ),
         ],
       ),
@@ -173,6 +181,19 @@ class _UserListScreenState extends State<UserListScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
+                          if (state.rolesErrorMessage != null ||
+                              state.departmentsErrorMessage != null) ...[
+                            const SizedBox(height: 12),
+                            _CatalogLoadNotice(
+                              messages: [
+                                if (state.rolesErrorMessage != null)
+                                  state.rolesErrorMessage!,
+                                if (state.departmentsErrorMessage != null)
+                                  state.departmentsErrorMessage!,
+                              ],
+                              onRetry: _controller.load,
+                            ),
+                          ],
                           const SizedBox(height: 14),
                           TextField(
                             controller: _searchController,
@@ -469,7 +490,11 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_outlined, color: AppTheme.navyLight, size: 42),
+            const Icon(
+              Icons.cloud_off_outlined,
+              color: AppTheme.navyLight,
+              size: 42,
+            ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
@@ -477,6 +502,39 @@ class _ErrorState extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CatalogLoadNotice extends StatelessWidget {
+  const _CatalogLoadNotice({required this.messages, required this.onRetry});
+
+  final List<String> messages;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFFFFF7E8),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ...messages.map(
+              (message) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(message),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
             ),
           ],
         ),
