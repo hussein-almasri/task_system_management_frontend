@@ -1,17 +1,49 @@
-# task_system_management_frontend
+# Task Management System
 
-A new Flutter project.
+Flutter client for the Laravel Task Management System API.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+Start the backend from its project directory:
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+From the Flutter project directory, install dependencies and run the app:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+flutter pub get
+flutter run
+```
+
+The app reads the API root from the `API_BASE_URL` Dart define. It must include
+the `/api` path:
+
+| Runtime | Base URL |
+| --- | --- |
+| Android Emulator | `http://10.0.2.2:8000/api` (default) |
+| Physical Android device | `http://<computer-LAN-IP>:8000/api` |
+| Flutter Web | `http://127.0.0.1:8000/api` (default) |
+
+Override the default when starting Flutter, for example:
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://192.168.1.25:8000/api
+```
+
+Replace the example LAN address with the computer's reachable address. The
+backend must be reachable from the device, and a browser deployment must allow
+the web app's origin through Laravel CORS. Use HTTPS for deployed environments.
+Android debug builds permit HTTP for local development; release builds should
+use HTTPS.
+The Web secure-storage implementation also requires a secure context (HTTPS or
+localhost).
+
+## Authentication foundation
+
+The client integrates `POST /api/login`, `GET /api/me`, and `POST /api/logout`.
+It stores the Sanctum token using `flutter_secure_storage`, restores sessions
+from `/api/me`, and selects the authenticated workspace from the backend role.
+Dashboards and public registration are intentionally out of scope for this
+milestone.

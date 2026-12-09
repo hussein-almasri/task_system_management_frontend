@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:task_system_management_frontend/main.dart';
+import 'package:task_system_management_frontend/app/my_app.dart';
+import 'package:task_system_management_frontend/features/auth/data/auth_repository.dart';
+import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
+import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('login screen validates credentials and offers no role selector', (
+    tester,
+  ) async {
+    final controller = AuthController(_TestAuthRepository());
+    await tester.pumpWidget(MyApp(authController: controller));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Role'), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email address.'), findsOneWidget);
   });
+}
+
+class _TestAuthRepository implements AuthRepository {
+  @override
+  Future<AuthUser?> restoreSession() async => null;
+
+  @override
+  Future<AuthUser> login({
+    required String email,
+    required String password,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> logout() async {}
 }

@@ -1,0 +1,71 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme/app_theme.dart';
+import '../features/auth/screens/login_screen.dart';
+import '../features/auth/screens/role_home_screen.dart';
+import '../features/auth/state/auth_controller.dart';
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key, required this.authController});
+
+  final AuthController authController;
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.authController.restoreSession());
+  }
+
+  @override
+  void dispose() {
+    widget.authController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Task Management System',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      home: AnimatedBuilder(
+        animation: widget.authController,
+        builder: (context, _) {
+          final state = widget.authController.state;
+          switch (state.status) {
+            case AuthStatus.loading:
+              return const _SessionLoadingScreen();
+            case AuthStatus.unauthenticated:
+              return LoginScreen(controller: widget.authController);
+            case AuthStatus.authenticated:
+              final user = state.user!;
+              return RoleHomeScreen(
+                user: user,
+                onLogout: widget.authController.logout,
+              );
+          }
+        },
+      ),
+    );
+  }
+}
+
+class _SessionLoadingScreen extends StatelessWidget {
+  const _SessionLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+}

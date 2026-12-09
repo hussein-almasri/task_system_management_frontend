@@ -1,0 +1,135 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../models/auth_user.dart';
+
+class RoleHomeScreen extends StatelessWidget {
+  const RoleHomeScreen({
+    super.key,
+    required this.user,
+    required this.onLogout,
+  });
+
+  final AuthUser user;
+  final Future<void> Function() onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    final workspaceTitle = switch (user.role) {
+      AppRole.admin => 'Administrator workspace',
+      AppRole.departmentManager => 'Department manager workspace',
+      AppRole.employee => 'My workspace',
+    };
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Task Management System'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: onLogout,
+            icon: const Icon(Icons.logout),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Card(
+              color: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: Color(0xFFE5EAF0)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      color: AppTheme.navy,
+                      size: 36,
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      workspaceTitle,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: AppTheme.navy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Signed in as ${user.name}',
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    _ProfileRow(label: 'Email', value: user.email),
+                    _ProfileRow(label: 'Role', value: user.role.label),
+                    _ProfileRow(
+                      label: 'Department',
+                      value: user.department?.name ?? 'Not assigned',
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Your authenticated workspace is ready. Role dashboards will be added in a later milestone.',
+                      style: TextStyle(
+                        color: AppTheme.mutedText,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileRow extends StatelessWidget {
+  const _ProfileRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 108,
+            child: Text(
+              label,
+              style: const TextStyle(color: AppTheme.mutedText),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
