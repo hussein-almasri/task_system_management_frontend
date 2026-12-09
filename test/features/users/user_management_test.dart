@@ -33,6 +33,24 @@ void main() {
       expect(user.departmentName, isNull);
     });
 
+    test('parses legacy users with blank or missing name and email', () {
+      final blankFields = ManagedUser.fromJson(
+        _userJson(id: 10, name: '', email: ''),
+      );
+      final missingFieldsJson = _userJson(id: 11)..remove('name')
+        ..remove('email');
+      final missingFields = ManagedUser.fromJson(missingFieldsJson);
+
+      expect(blankFields.id, 10);
+      expect(blankFields.name, isEmpty);
+      expect(blankFields.email, isEmpty);
+      expect(blankFields.displayName, 'Unnamed user');
+      expect(blankFields.displayEmail, 'No email provided');
+      expect(missingFields.id, 11);
+      expect(missingFields.displayName, 'Unnamed user');
+      expect(missingFields.displayEmail, 'No email provided');
+    });
+
     test('rejects unknown status instead of guessing', () {
       final json = _userJson()..['status'] = 'paused';
       expect(() => ManagedUser.fromJson(json), throwsA(isA<FormatException>()));

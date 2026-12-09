@@ -201,6 +201,44 @@ void main() {
     expect(repository.lastPassword, isNull);
   });
 
+  testWidgets('legacy blank user opens and can be corrected in edit form', (
+    tester,
+  ) async {
+    final repository = _WidgetUserRepository(users: [_legacyUser]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UserListScreen(
+          admin: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unnamed user'), findsOneWidget);
+    expect(find.text('No email provided'), findsOneWidget);
+    await tester.tap(find.text('Unnamed user'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unnamed user'), findsOneWidget);
+    expect(find.text('No email provided'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit user'));
+    await tester.pumpAndSettle();
+    final nameField = find.byType(TextFormField).at(0);
+    final emailField = find.byType(TextFormField).at(1);
+    expect(tester.widget<TextFormField>(nameField).controller!.text, isEmpty);
+    expect(tester.widget<TextFormField>(emailField).controller!.text, isEmpty);
+
+    await tester.enterText(nameField, 'Legacy User Corrected');
+    await tester.enterText(emailField, 'legacy.corrected@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastUpdatedName, 'Legacy User Corrected');
+    expect(repository.lastUpdatedEmail, 'legacy.corrected@example.com');
+  });
+
   testWidgets('non-admin users cannot enter the module', (tester) async {
     var requests = 0;
     final repository = _WidgetUserRepository(onRequest: () => requests++);
@@ -349,6 +387,17 @@ const _manager = ManagedUser(
   departmentName: 'Operations',
 );
 
+const _legacyUser = ManagedUser(
+  id: 10,
+  name: '',
+  email: '',
+  status: UserStatus.active,
+  roleId: 3,
+  roleName: 'employee',
+  departmentId: 7,
+  departmentName: 'Operations',
+);
+
 const _adminManagedUser = ManagedUser(
   id: 1,
   name: 'Amina Admin',
@@ -379,6 +428,8 @@ class _WidgetUserRepository implements UserManagementRepository {
   UserStatus? lastStatus;
   bool updateCalled = false;
   String? lastPassword;
+  String? lastUpdatedName;
+  String? lastUpdatedEmail;
 
   void _requested() => onRequest?.call();
 
@@ -438,6 +489,8 @@ class _WidgetUserRepository implements UserManagementRepository {
   }) async {
     updateCalled = true;
     lastPassword = password;
+    lastUpdatedName = name;
+    lastUpdatedEmail = email;
     return _employee;
   }
 

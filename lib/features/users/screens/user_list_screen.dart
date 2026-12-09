@@ -387,7 +387,7 @@ class _UserTile extends StatelessWidget {
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFEAF0F7),
           child: Text(
-            user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+            user.displayName[0].toUpperCase(),
             style: const TextStyle(
               color: AppTheme.navy,
               fontWeight: FontWeight.w700,
@@ -395,7 +395,7 @@ class _UserTile extends StatelessWidget {
           ),
         ),
         title: Text(
-          user.name,
+          user.displayName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -408,7 +408,11 @@ class _UserTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                user.displayEmail,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 3),
               Text(
                 '${user.roleLabel} · ${user.departmentName ?? 'No department'}',

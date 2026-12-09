@@ -132,7 +132,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
         builder: (context) => AlertDialog(
           title: const Text('Deactivate user?'),
           content: Text(
-            '${user.name} will no longer be able to access the system.',
+            '${user.displayName} will no longer be able to access the system.',
           ),
           actions: [
             TextButton(
@@ -238,7 +238,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
           radius: 34,
           backgroundColor: const Color(0xFFEAF0F7),
           child: Text(
-            user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+            user.displayName[0].toUpperCase(),
             style: const TextStyle(
               color: AppTheme.navy,
               fontSize: 24,
@@ -248,7 +248,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          user.name,
+          user.displayName,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             color: AppTheme.navy,
@@ -256,7 +256,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(user.email, textAlign: TextAlign.center),
+        Text(user.displayEmail, textAlign: TextAlign.center),
         const SizedBox(height: 24),
         _DetailCard(
           children: [
