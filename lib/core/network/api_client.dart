@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
+import 'api_endpoints.dart';
 
 class ApiClient {
   ApiClient({required TokenStorage tokenStorage, String? baseUrl})
@@ -14,16 +15,17 @@ class ApiClient {
           sendTimeout: const Duration(seconds: 15),
           contentType: Headers.jsonContentType,
           responseType: ResponseType.json,
-          headers: const {
-            'Accept': 'application/json',
-          },
+          headers: const {'Accept': 'application/json'},
         ),
       ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           try {
-            final token = options.path == 'login'
+            final isPublicEndpoint =
+                options.uri.path.endsWith('/${ApiEndpoints.login}') ||
+                options.uri.path == ApiEndpoints.healthCheck;
+            final token = isPublicEndpoint
                 ? null
                 : await tokenStorage.readToken();
             if (token != null && token.isNotEmpty) {
@@ -54,11 +56,28 @@ class ApiClient {
     return _send(() => _dio.get<dynamic>(path));
   }
 
-  Future<Response<dynamic>> post(
-    String path, {
-    Object? data,
-  }) {
+  Future<Response<dynamic>> post(String path, {Object? data}) {
     return _send(() => _dio.post<dynamic>(path, data: data));
+  }
+
+  Future<void> checkBackendConnectivity() async {
+    final healthUri = Uri.parse(_dio.options.baseUrl)
+        .replace(path: ApiEndpoints.healthCheck, query: '', fragment: '');
+    final response = await _send(
+      () => _dio.getUri<dynamic>(
+        healthUri,
+        options: Options(
+          responseType: ResponseType.plain,
+          headers: const {'Accept': 'text/plain'},
+        ),
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw ApiException(
+        'The backend health check returned an unexpected status.',
+        statusCode: response.statusCode,
+      );
+    }
   }
 
   Future<Response<dynamic>> _send(

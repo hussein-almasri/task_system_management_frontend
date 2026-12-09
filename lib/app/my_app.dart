@@ -3,14 +3,22 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import '../features/auth/models/auth_user.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/role_home_screen.dart';
 import '../features/auth/state/auth_controller.dart';
+import '../features/dashboard/data/admin_dashboard_repository.dart';
+import '../features/dashboard/screens/admin_dashboard_screen.dart';
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, required this.authController});
+  const MyApp({
+    super.key,
+    required this.authController,
+    required this.adminDashboardRepository,
+  });
 
   final AuthController authController;
+  final AdminDashboardRepository adminDashboardRepository;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -46,6 +54,13 @@ class _MyAppState extends State<MyApp> {
               return LoginScreen(controller: widget.authController);
             case AuthStatus.authenticated:
               final user = state.user!;
+              if (user.role == AppRole.admin) {
+                return AdminDashboardScreen(
+                  user: user,
+                  repository: widget.adminDashboardRepository,
+                  onLogout: widget.authController.logout,
+                );
+              }
               return RoleHomeScreen(
                 user: user,
                 onLogout: widget.authController.logout,

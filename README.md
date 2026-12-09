@@ -47,3 +47,16 @@ It stores the Sanctum token using `flutter_secure_storage`, restores sessions
 from `/api/me`, and selects the authenticated workspace from the backend role.
 Dashboards and public registration are intentionally out of scope for this
 milestone.
+
+`ApiClient.checkBackendConnectivity()` checks Laravel's `/up` health route
+(declared in the backend bootstrap) without sending credentials or a bearer
+token. It throws the same typed API errors as other requests when unreachable.
+
+## Admin dashboard
+
+The admin dashboard reads the department count from `GET /api/departments`.
+That endpoint currently returns the complete, unpaginated collection. User and
+task list endpoints also return complete collections without count metadata, so
+their totals and a recent-task preview remain unavailable rather than
+downloading those lists for dashboard statistics. Management entries are
+disabled until their modules are implemented.

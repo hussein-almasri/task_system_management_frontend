@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
+import 'package:task_system_management_frontend/features/auth/models/login_response.dart';
 
 void main() {
   test('parses backend role and nullable department from /api/me', () {
@@ -33,5 +34,23 @@ void main() {
       }),
       throwsFormatException,
     );
+  });
+
+  test('parses the actual Laravel login response shape', () {
+    final response = LoginResponse.fromJson({
+      'message': 'Login successful.',
+      'token': 'opaque-token-value',
+      'user': {
+        'id': 42,
+        'name': 'Alex Manager',
+        'email': 'alex@example.com',
+        'role': 'department_manager',
+        'department_id': 7,
+      },
+    });
+
+    expect(response.token, 'opaque-token-value');
+    expect(response.user.role, AppRole.departmentManager);
+    expect(response.user.departmentId, 7);
   });
 }

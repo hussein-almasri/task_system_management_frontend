@@ -1,0 +1,497 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../auth/models/auth_user.dart';
+import '../data/admin_dashboard_repository.dart';
+import '../state/admin_dashboard_controller.dart';
+
+class AdminDashboardScreen extends StatefulWidget {
+  const AdminDashboardScreen({
+    super.key,
+    required this.user,
+    required this.repository,
+    required this.onLogout,
+  });
+
+  final AuthUser user;
+  final AdminDashboardRepository repository;
+  final Future<void> Function() onLogout;
+
+  @override
+  State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+}
+
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+  late final AdminDashboardController _controller;
+  bool _logoutForExpiredSessionStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AdminDashboardController(widget.repository)
+      ..addListener(_handleDashboardState);
+    unawaited(_controller.load());
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_handleDashboardState)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _handleDashboardState() {
+    if (_controller.state.sessionExpired &&
+        !_logoutForExpiredSessionStarted) {
+      _logoutForExpiredSessionStarted = true;
+      unawaited(widget.onLogout());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Task Management System'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: widget.onLogout,
+            icon: const Icon(Icons.logout),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final state = _controller.state;
+            return RefreshIndicator(
+              onRefresh: _controller.load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 920),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _WelcomeHeader(name: widget.user.name),
+                          const SizedBox(height: 20),
+                          _AccountCard(user: widget.user),
+                          const SizedBox(height: 28),
+                          Text(
+                            'System overview',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _MetricGrid(departmentCount: state.departmentCount),
+                          if (state.status == AdminDashboardStatus.loading) ...[
+                            const SizedBox(height: 16),
+                            const _LoadingNotice(),
+                          ],
+                          if (state.status == AdminDashboardStatus.error) ...[
+                            const SizedBox(height: 16),
+                            _DashboardError(
+                              message: state.errorMessage ??
+                                  'Dashboard data could not be loaded.',
+                              onRetry: _controller.load,
+                            ),
+                          ],
+                          if (state.status == AdminDashboardStatus.loaded &&
+                              state.departmentCount == 0) ...[
+                            const SizedBox(height: 16),
+                            const _EmptyDepartmentsNotice(),
+                          ],
+                          const SizedBox(height: 14),
+                          const _DataLimitationsNotice(),
+                          const SizedBox(height: 28),
+                          Text(
+                            'Management',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          const _ComingSoonTile(
+                            title: 'User Management',
+                            description: 'Manage company accounts and access.',
+                            icon: Icons.people_outline,
+                          ),
+                          const SizedBox(height: 10),
+                          const _ComingSoonTile(
+                            title: 'Department Management',
+                            description: 'View and organize company departments.',
+                            icon: Icons.apartment_outlined,
+                          ),
+                          const SizedBox(height: 10),
+                          const _ComingSoonTile(
+                            title: 'Task Management',
+                            description: 'Create and track work across teams.',
+                            icon: Icons.task_alt_outlined,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _WelcomeHeader extends StatelessWidget {
+  const _WelcomeHeader({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Welcome back, $name',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: AppTheme.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Here is an overview of your organization.',
+          style: TextStyle(color: AppTheme.mutedText),
+        ),
+      ],
+    );
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.user});
+
+  final AuthUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE5EAF0)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 25,
+              backgroundColor: AppTheme.navy,
+              child: Text(
+                _initials(user.name),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.name,
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    user.email,
+                    style: const TextStyle(
+                      color: AppTheme.mutedText,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${user.role.label} · ${user.department?.name ?? 'No department'}',
+                    style: const TextStyle(
+                      color: AppTheme.navyLight,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.account_circle_outlined, color: AppTheme.mutedText),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
+    return parts.take(2).map((part) => part[0].toUpperCase()).join();
+  }
+}
+
+class _MetricGrid extends StatelessWidget {
+  const _MetricGrid({required this.departmentCount});
+
+  final int? departmentCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 640 ? 3 : 2;
+        final cardWidth =
+            (constraints.maxWidth - (12 * (columns - 1))) / columns;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            SizedBox(
+              width: cardWidth,
+              child: const _MetricCard(
+                title: 'Total users',
+                value: '—',
+                caption: 'Count not provided',
+                icon: Icons.people_alt_outlined,
+              ),
+            ),
+            SizedBox(
+              width: cardWidth,
+              child: _MetricCard(
+                title: 'Total departments',
+                value: departmentCount?.toString() ?? '—',
+                caption: 'Company departments',
+                icon: Icons.apartment_outlined,
+              ),
+            ),
+            SizedBox(
+              width: cardWidth,
+              child: const _MetricCard(
+                title: 'Total tasks',
+                value: '—',
+                caption: 'Count not provided',
+                icon: Icons.task_alt_outlined,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
+    required this.title,
+    required this.value,
+    required this.caption,
+    required this.icon,
+  });
+
+  final String title;
+  final String value;
+  final String caption;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE5EAF0)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: AppTheme.navyLight),
+            const SizedBox(height: 14),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              caption,
+              style: const TextStyle(
+                color: AppTheme.mutedText,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingNotice extends StatelessWidget {
+  const _LoadingNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 12),
+            Text('Loading department summary...'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardError extends StatelessWidget {
+  const _DashboardError({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFFFEF3F2),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(message, style: const TextStyle(color: Color(0xFF912018))),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyDepartmentsNotice extends StatelessWidget {
+  const _EmptyDepartmentsNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: ListTile(
+        leading: Icon(Icons.info_outline, color: AppTheme.navyLight),
+        title: Text('No departments are configured yet.'),
+        subtitle: Text('The department total is based on the complete API collection.'),
+      ),
+    );
+  }
+}
+
+class _DataLimitationsNotice extends StatelessWidget {
+  const _DataLimitationsNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      color: Color(0xFFF0F4F8),
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, color: AppTheme.navyLight),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'User and task totals, plus recent tasks, are not available as lightweight API summaries. Their full lists are not downloaded just to calculate dashboard figures.',
+                style: TextStyle(color: AppTheme.navy, height: 1.45),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ComingSoonTile extends StatelessWidget {
+  const _ComingSoonTile({
+    required this.title,
+    required this.description,
+    required this.icon,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5EAF0)),
+      ),
+      child: ListTile(
+        enabled: false,
+        leading: Icon(icon, color: AppTheme.navyLight),
+        title: Text(title),
+        subtitle: Text(description),
+        trailing: const Chip(
+          label: Text('Coming soon'),
+          visualDensity: VisualDensity.compact,
+        ),
+      ),
+    );
+  }
+}
