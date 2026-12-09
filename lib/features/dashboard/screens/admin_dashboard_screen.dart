@@ -6,17 +6,21 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/admin_dashboard_repository.dart';
 import '../state/admin_dashboard_controller.dart';
+import '../../users/data/user_management_repository.dart';
+import '../../users/screens/user_list_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({
     super.key,
     required this.user,
     required this.repository,
+    required this.userManagementRepository,
     required this.onLogout,
   });
 
   final AuthUser user;
   final AdminDashboardRepository repository;
+  final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
 
   @override
@@ -125,10 +129,22 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ),
                           ),
                           const SizedBox(height: 14),
-                          const _ComingSoonTile(
+                          _ComingSoonTile(
                             title: 'User Management',
                             description: 'Manage company accounts and access.',
                             icon: Icons.people_outline,
+                            comingSoon: false,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => UserListScreen(
+                                    admin: widget.user,
+                                    repository: widget.userManagementRepository,
+                                    onLogout: widget.onLogout,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 10),
                           const _ComingSoonTile(
@@ -479,16 +495,21 @@ class _ComingSoonTile extends StatelessWidget {
     required this.title,
     required this.description,
     required this.icon,
+    this.onTap,
+    this.comingSoon = true,
   });
 
   final String title;
   final String description;
   final IconData icon;
+  final VoidCallback? onTap;
+  final bool comingSoon;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      enabled: false,
+      button: onTap != null,
+      enabled: onTap != null,
       child: Card(
         color: Colors.white,
         elevation: 0,
@@ -496,59 +517,64 @@ class _ComingSoonTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: Color(0xFFE5EAF0)),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0F7),
-                  borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF0F7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: AppTheme.navy, size: 22),
                 ),
-                child: Icon(icon, color: AppTheme.navy, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppTheme.navy,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      description,
-                      style: const TextStyle(
-                        color: AppTheme.mutedText,
-                        fontSize: 12,
-                        height: 1.3,
+                      const SizedBox(height: 3),
+                      Text(
+                        description,
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Chip(
-                label: Text(
-                  'Coming soon',
-                  style: TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    ],
                   ),
                 ),
-                backgroundColor: Color(0xFFEAF0F7),
-                side: BorderSide(color: Color(0xFFD5DFEA)),
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-              ),
-            ],
+                const SizedBox(width: 8),
+                if (comingSoon)
+                  const Chip(
+                    label: Text(
+                      'Coming soon',
+                      style: TextStyle(
+                        color: AppTheme.navy,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    backgroundColor: Color(0xFFEAF0F7),
+                    side: BorderSide(color: Color(0xFFD5DFEA)),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

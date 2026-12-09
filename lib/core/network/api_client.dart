@@ -5,7 +5,14 @@ import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
 import 'api_endpoints.dart';
 
-class ApiClient {
+abstract interface class ApiRequester {
+  Future<Response<dynamic>> get(String path);
+  Future<Response<dynamic>> post(String path, {Object? data});
+  Future<Response<dynamic>> put(String path, {Object? data});
+  Future<Response<dynamic>> patch(String path, {Object? data});
+}
+
+class ApiClient implements ApiRequester {
   ApiClient({required TokenStorage tokenStorage, String? baseUrl})
     : _dio = Dio(
         BaseOptions(
@@ -52,12 +59,24 @@ class ApiClient {
     return value.endsWith('/') ? value : '$value/';
   }
 
+  @override
   Future<Response<dynamic>> get(String path) {
     return _send(() => _dio.get<dynamic>(path));
   }
 
+  @override
   Future<Response<dynamic>> post(String path, {Object? data}) {
     return _send(() => _dio.post<dynamic>(path, data: data));
+  }
+
+  @override
+  Future<Response<dynamic>> put(String path, {Object? data}) {
+    return _send(() => _dio.put<dynamic>(path, data: data));
+  }
+
+  @override
+  Future<Response<dynamic>> patch(String path, {Object? data}) {
+    return _send(() => _dio.patch<dynamic>(path, data: data));
   }
 
   Future<void> checkBackendConnectivity() async {

@@ -1,0 +1,412 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../auth/models/auth_user.dart';
+import '../data/user_management_repository.dart';
+import '../models/managed_user.dart';
+import 'user_form_screen.dart';
+
+class UserDetailsScreen extends StatefulWidget {
+  const UserDetailsScreen({
+    super.key,
+    required this.admin,
+    required this.userId,
+    required this.repository,
+    required this.onLogout,
+    required this.roles,
+    required this.departments,
+  });
+
+  final AuthUser admin;
+  final int userId;
+  final UserManagementRepository repository;
+  final Future<void> Function() onLogout;
+  final List<UserRoleOption> roles;
+  final List<UserDepartmentOption> departments;
+
+  @override
+  State<UserDetailsScreen> createState() => _UserDetailsScreenState();
+}
+
+class _UserDetailsScreenState extends State<UserDetailsScreen> {
+  ManagedUser? _user;
+  String? _errorMessage;
+  bool _isLoading = true;
+  bool _isSavingStatus = false;
+  bool _logoutForExpiredSessionStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final user = await widget.repository.getUser(widget.userId);
+      if (mounted) {
+        setState(() => _user = user);
+      }
+    } on ApiException catch (exception) {
+      if (exception.statusCode == 401) {
+        _expireSession();
+      }
+      if (mounted) {
+        setState(() => _errorMessage = exception.message);
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        setState(() => _errorMessage = exception.message);
+      }
+    } on FormatException {
+      if (mounted) {
+        setState(() => _errorMessage = 'The user details could not be read.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _expireSession() {
+    if (_logoutForExpiredSessionStarted) {
+      return;
+    }
+    _logoutForExpiredSessionStarted = true;
+    unawaited(widget.onLogout());
+  }
+
+  Future<void> _editUser() async {
+    final user = _user;
+    if (user == null) {
+      return;
+    }
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => UserFormScreen(
+          admin: widget.admin,
+          repository: widget.repository,
+          onLogout: widget.onLogout,
+          roles: widget.roles,
+          departments: widget.departments,
+          user: user,
+        ),
+      ),
+    );
+    if (updated == true && mounted) {
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('User updated successfully.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _changeStatus() async {
+    final user = _user;
+    if (user == null || _isSavingStatus) {
+      return;
+    }
+    if (user.status == UserStatus.active && user.id == widget.admin.id) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You cannot deactivate your own account.')),
+      );
+      return;
+    }
+
+    final newStatus = user.status == UserStatus.active
+        ? UserStatus.inactive
+        : UserStatus.active;
+    if (newStatus == UserStatus.inactive) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Deactivate user?'),
+          content: Text(
+            '${user.name} will no longer be able to access the system.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Deactivate'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) {
+        return;
+      }
+    }
+
+    setState(() => _isSavingStatus = true);
+    try {
+      final updated = await widget.repository.updateStatus(user.id, newStatus);
+      if (mounted) {
+        setState(() {
+          _user = updated;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              newStatus == UserStatus.active
+                  ? 'User activated successfully.'
+                  : 'User deactivated successfully.',
+            ),
+          ),
+        );
+      }
+    } on ApiException catch (exception) {
+      if (exception.statusCode == 401) {
+        _expireSession();
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(exception.message)),
+        );
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(exception.message)),
+        );
+      }
+    } on FormatException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('The updated user details could not be read.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSavingStatus = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.admin.role != AppRole.admin) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('User details')),
+        body: const Center(child: Text('You do not have permission to view this user.')),
+      );
+    }
+
+    return Scaffold(
+        appBar: AppBar(
+          title: const Text('User details'),
+          actions: [
+            if (_user != null)
+              IconButton(
+                tooltip: 'Edit user',
+                onPressed: _editUser,
+                icon: const Icon(Icons.edit_outlined),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _errorMessage != null
+              ? _DetailsError(message: _errorMessage!, onRetry: _load)
+              : _user == null
+              ? const Center(child: Text('User not found.'))
+              : _buildDetails(_user!),
+        ),
+    );
+  }
+
+  Widget _buildDetails(ManagedUser user) {
+    final isSelf = user.id == widget.admin.id;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        CircleAvatar(
+          radius: 34,
+          backgroundColor: const Color(0xFFEAF0F7),
+          child: Text(
+            user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+            style: const TextStyle(
+              color: AppTheme.navy,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          user.name,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: AppTheme.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(user.email, textAlign: TextAlign.center),
+        const SizedBox(height: 24),
+        _DetailCard(
+          children: [
+            _DetailRow(label: 'User ID', value: user.id.toString()),
+            _DetailRow(label: 'Role', value: user.roleLabel),
+            _DetailRow(
+              label: 'Department',
+              value: user.departmentName ?? 'Not assigned',
+            ),
+            _DetailRow(
+              label: 'Account status',
+              value: user.status.label,
+              valueColor: user.status == UserStatus.active
+                  ? const Color(0xFF16804A)
+                  : const Color(0xFFB54708),
+            ),
+            if (user.createdAt != null)
+              _DetailRow(
+                label: 'Created',
+                value: _formatDate(user.createdAt!),
+              ),
+            if (user.updatedAt != null)
+              _DetailRow(
+                label: 'Last updated',
+                value: _formatDate(user.updatedAt!),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          onPressed: isSelf || _isSavingStatus ? null : _changeStatus,
+          icon: _isSavingStatus
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(
+                  user.status == UserStatus.active
+                      ? Icons.person_off_outlined
+                      : Icons.person_outline,
+                ),
+          label: Text(
+            isSelf
+                ? 'Your account cannot be deactivated'
+                : user.status == UserStatus.active
+                ? 'Deactivate user'
+                : 'Activate user',
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatDate(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    final date = '${local.day.toString().padLeft(2, '0')}/'
+        '${local.month.toString().padLeft(2, '0')}/${local.year}';
+    final time = '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}';
+    return '$date at $time';
+  }
+}
+
+class _DetailCard extends StatelessWidget {
+  const _DetailCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5EAF0)),
+      ),
+      child: Column(children: children),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(color: AppTheme.mutedText),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: valueColor ?? AppTheme.navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailsError extends StatelessWidget {
+  const _DetailsError({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

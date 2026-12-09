@@ -7,6 +7,8 @@ import 'package:task_system_management_frontend/features/auth/data/auth_reposito
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
+import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
 void main() {
   testWidgets(
@@ -17,6 +19,7 @@ void main() {
         MyApp(
           authController: controller,
           adminDashboardRepository: _TestDashboardRepository(0),
+          userManagementRepository: _TestUserRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -42,6 +45,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        userManagementRepository: _TestUserRepository(),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -52,12 +56,34 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('User Management'), findsOneWidget);
-    expect(find.text('Coming soon'), findsNWidgets(3));
+    expect(find.text('Coming soon'), findsNWidgets(2));
     expect(
       find.text('Some dashboard statistics are not available yet.'),
       findsOneWidget,
     );
     expect(find.text('Not available yet'), findsNWidgets(2));
+  });
+
+  testWidgets('admin dashboard opens User Management', (tester) async {
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _adminUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(2),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('User Management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('User Management'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No users yet'), findsOneWidget);
+    expect(find.text('Create a user to get started.'), findsOneWidget);
   });
 
   testWidgets('statistics stay in one balanced row on narrow screens', (
@@ -75,6 +101,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -97,6 +124,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(0),
+        userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -115,6 +143,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _RetryDashboardRepository(),
+        userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -138,6 +167,7 @@ void main() {
         adminDashboardRepository: _FailingDashboardRepository(
           const ApiException('Unauthenticated.', statusCode: 401),
         ),
+        userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -202,4 +232,54 @@ class _FailingDashboardRepository implements AdminDashboardRepository {
 
   @override
   Future<int> fetchDepartmentCount() => Future<int>.error(error);
+}
+
+class _TestUserRepository implements UserManagementRepository {
+  @override
+  Future<List<ManagedUser>> getUsers() async => [];
+
+  @override
+  Future<ManagedUser> getUser(int id) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<List<UserRoleOption>> getRoles() async => const [
+    UserRoleOption(id: 1, name: 'admin'),
+    UserRoleOption(id: 2, name: 'department_manager'),
+    UserRoleOption(id: 3, name: 'employee'),
+  ];
+
+  @override
+  Future<List<UserDepartmentOption>> getDepartments() async => const [
+    UserDepartmentOption(id: 1, name: 'Operations'),
+  ];
+
+  @override
+  Future<ManagedUser> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required int roleId,
+    required int? departmentId,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ManagedUser> updateUser({
+    required int id,
+    required String name,
+    required String email,
+    required int roleId,
+    required int? departmentId,
+    String? password,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ManagedUser> updateStatus(int id, UserStatus status) {
+    throw UnimplementedError();
+  }
 }

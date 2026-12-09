@@ -1,0 +1,186 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:task_system_management_frontend/core/network/api_client.dart';
+import 'package:task_system_management_frontend/core/network/api_endpoints.dart';
+import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
+import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
+
+void main() {
+  group('ManagedUser', () {
+    test('parses backend user fields and nested role and department', () {
+      final user = ManagedUser.fromJson(_userJson());
+
+      expect(user.id, 13);
+      expect(user.name, 'Jordan Employee');
+      expect(user.roleLabel, 'Employee');
+      expect(user.departmentName, 'Operations');
+      expect(user.status, UserStatus.active);
+      expect(user.createdAt, DateTime.parse('2025-03-10T09:30:00.000000Z'));
+    });
+
+    test('rejects unknown status instead of guessing', () {
+      final json = _userJson()..['status'] = 'paused';
+      expect(
+        () => ManagedUser.fromJson(json),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('searches by name/email and applies role, department, and status', () {
+      final matching = ManagedUser.fromJson(_userJson());
+      final inactive = ManagedUser.fromJson(
+        _userJson(
+          id: 14,
+          name: 'Taylor Manager',
+          email: 'taylor@example.com',
+          roleId: 2,
+          roleName: 'department_manager',
+          status: 'inactive',
+        ),
+      );
+
+      expect(
+        filterManagedUsers([matching, inactive], query: 'JORDAN'),
+        [matching],
+      );
+      expect(
+        filterManagedUsers(
+          [matching, inactive],
+          roleId: 3,
+          departmentId: 7,
+          status: UserStatus.active,
+        ),
+        [matching],
+      );
+      expect(
+        filterManagedUsers([matching, inactive], query: 'missing'),
+        isEmpty,
+      );
+    });
+  });
+
+  group('LaravelUserManagementRepository', () {
+    test('parses wrapped user collections and sends create payload', () async {
+      final api = _RecordingApiRequester()
+        ..response = {
+          'data': [_userJson()],
+        };
+      final repository = LaravelUserManagementRepository(api);
+
+      final users = await repository.getUsers();
+      expect(api.path, ApiEndpoints.users);
+      expect(users.single.id, 13);
+
+      api.response = {'data': _userJson()};
+      await repository.createUser(
+        name: 'Jordan Employee',
+        email: 'jordan@example.com',
+        password: 'secure-pass-123',
+        roleId: 3,
+        departmentId: 7,
+      );
+      expect(api.path, ApiEndpoints.users);
+      expect(api.method, 'POST');
+      expect(api.data, {
+        'name': 'Jordan Employee',
+        'email': 'jordan@example.com',
+        'password': 'secure-pass-123',
+        'role_id': 3,
+        'department_id': 7,
+      });
+      final createPayload = api.data as Map<String, Object?>;
+      expect(createPayload.containsKey('password_confirmation'), isFalse);
+    });
+
+    test('omits blank edit password and patches account status', () async {
+      final api = _RecordingApiRequester()..response = {'data': _userJson()};
+      final repository = LaravelUserManagementRepository(api);
+
+      await repository.updateUser(
+        id: 13,
+        name: 'Jordan Employee',
+        email: 'jordan@example.com',
+        roleId: 3,
+        departmentId: 7,
+      );
+      expect(api.method, 'PUT');
+      expect(api.path, ApiEndpoints.user(13));
+      final updatePayload = api.data as Map<String, Object?>;
+      expect(updatePayload.containsKey('password'), isFalse);
+
+      await repository.updateStatus(13, UserStatus.inactive);
+      expect(api.method, 'PATCH');
+      expect(api.path, ApiEndpoints.userStatus(13));
+      expect(api.data, {'status': 'inactive'});
+    });
+
+    test('rejects malformed collection response', () async {
+      final api = _RecordingApiRequester()..response = {'users': []};
+      final repository = LaravelUserManagementRepository(api);
+
+      await expectLater(repository.getUsers(), throwsFormatException);
+    });
+  });
+}
+
+Map<String, dynamic> _userJson({
+  int id = 13,
+  String name = 'Jordan Employee',
+  String email = 'jordan@example.com',
+  int roleId = 3,
+  String roleName = 'employee',
+  String status = 'active',
+}) {
+  return {
+    'id': id,
+    'name': name,
+    'email': email,
+    'status': status,
+    'role_id': roleId,
+    'department_id': 7,
+    'role': {'id': roleId, 'name': roleName},
+    'department': {'id': 7, 'name': 'Operations'},
+    'created_at': '2025-03-10T09:30:00.000000Z',
+    'updated_at': '2025-03-11T09:30:00.000000Z',
+  };
+}
+
+class _RecordingApiRequester implements ApiRequester {
+  Object? response;
+  String? method;
+  String? path;
+  Object? data;
+
+  Response<dynamic> _makeResponse(String requestMethod, String requestPath) {
+    method = requestMethod;
+    path = requestPath;
+    return Response<dynamic>(
+      requestOptions: RequestOptions(path: requestPath),
+      data: response,
+      statusCode: 200,
+    );
+  }
+
+  @override
+  Future<Response<dynamic>> get(String path) async {
+    return _makeResponse('GET', path);
+  }
+
+  @override
+  Future<Response<dynamic>> post(String path, {Object? data}) async {
+    this.data = data;
+    return _makeResponse('POST', path);
+  }
+
+  @override
+  Future<Response<dynamic>> put(String path, {Object? data}) async {
+    this.data = data;
+    return _makeResponse('PUT', path);
+  }
+
+  @override
+  Future<Response<dynamic>> patch(String path, {Object? data}) async {
+    this.data = data;
+    return _makeResponse('PATCH', path);
+  }
+}

@@ -8,6 +8,7 @@ import 'features/auth/data/auth_api.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/state/auth_controller.dart';
 import 'features/dashboard/data/admin_dashboard_repository.dart';
+import 'features/users/data/user_management_repository.dart';
 
 void main() {
   const secureStorage = FlutterSecureStorage();
@@ -18,11 +19,13 @@ void main() {
     tokenStorage,
   );
   final dashboardRepository = LaravelAdminDashboardRepository(apiClient);
+  final userManagementRepository = LaravelUserManagementRepository(apiClient);
 
   runApp(
     MyApp(
       authController: AuthController(authRepository),
       adminDashboardRepository: dashboardRepository,
+      userManagementRepository: userManagementRepository,
     ),
   );
 }

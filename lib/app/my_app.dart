@@ -9,16 +9,19 @@ import '../features/auth/screens/role_home_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/dashboard/data/admin_dashboard_repository.dart';
 import '../features/dashboard/screens/admin_dashboard_screen.dart';
+import '../features/users/data/user_management_repository.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({
     super.key,
     required this.authController,
     required this.adminDashboardRepository,
+    required this.userManagementRepository,
   });
 
   final AuthController authController;
   final AdminDashboardRepository adminDashboardRepository;
+  final UserManagementRepository userManagementRepository;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -58,6 +61,7 @@ class _MyAppState extends State<MyApp> {
                 return AdminDashboardScreen(
                   user: user,
                   repository: widget.adminDashboardRepository,
+                  userManagementRepository: widget.userManagementRepository,
                   onLogout: widget.authController.logout,
                 );
               }
