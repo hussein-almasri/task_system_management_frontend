@@ -145,7 +145,7 @@ class UserListController extends ChangeNotifier {
   ) async {
     try {
       return _LoadResult<T>.success(await operation());
-    } on Exception catch (error, stackTrace) {
+    } catch (error, stackTrace) {
       if (kDebugMode) {
         final diagnostic = error is ApiException
             ? 'ApiException(statusCode: ${error.statusCode}, message: ${error.message})'

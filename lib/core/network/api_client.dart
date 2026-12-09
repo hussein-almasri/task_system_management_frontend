@@ -63,7 +63,9 @@ class ApiClient implements ApiRequester {
             exception.requestOptions,
             statusCode: exception.response?.statusCode,
             responseData: exception.response?.data,
-            exceptionMessage: exception.message,
+            exceptionType: exception.error?.runtimeType ?? exception.runtimeType,
+            exceptionMessage:
+                exception.message ?? exception.error?.toString() ?? 'No message',
           );
           handler.next(exception);
         },
@@ -81,6 +83,7 @@ class ApiClient implements ApiRequester {
     RequestOptions requestOptions, {
     required int? statusCode,
     required Object? responseData,
+    Object? exceptionType,
     String? exceptionMessage,
   }) {
     if (!kDebugMode || requestOptions.method.toUpperCase() != 'GET') {
@@ -114,7 +117,7 @@ class ApiClient implements ApiRequester {
     );
     if (exceptionMessage != null) {
       diagnostic
-        ..write(' exceptionType=DioException')
+        ..write(' exceptionType=$exceptionType')
         ..write(' exceptionMessage=$exceptionMessage');
     }
     debugPrint(diagnostic.toString());

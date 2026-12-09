@@ -72,6 +72,28 @@ void main() {
     expect(find.text('No users yet'), findsOneWidget);
   });
 
+  testWidgets('list recovers from parser errors that are Dart Errors', (
+    tester,
+  ) async {
+    final repository = _WidgetUserRepository(userLoadFailures: 1);
+    repository.userLoadError = StateError('invalid decoded response');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UserListScreen(
+          admin: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Users could not be loaded. Please try again.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('No users yet'), findsOneWidget);
+  });
+
   testWidgets('a failed roles request is reported separately from users', (
     tester,
   ) async {
@@ -339,12 +361,14 @@ class _WidgetUserRepository implements UserManagementRepository {
     this.onRequest,
     this.userLoadFailures = 0,
     this.roleLoadFailures = 0,
+    this.userLoadError,
   });
 
   final List<ManagedUser> users;
   final VoidCallback? onRequest;
   final int userLoadFailures;
   final int roleLoadFailures;
+  final Object? userLoadError;
   int _userLoadAttempts = 0;
   int _roleLoadAttempts = 0;
   UserStatus? lastStatus;
@@ -357,6 +381,10 @@ class _WidgetUserRepository implements UserManagementRepository {
   Future<List<ManagedUser>> getUsers() async {
     _requested();
     if (_userLoadAttempts++ < userLoadFailures) {
+      final error = userLoadError;
+      if (error != null) {
+        throw error;
+      }
       throw const FormatException('Malformed users list.');
     }
     return users;
