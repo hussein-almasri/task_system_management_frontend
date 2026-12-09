@@ -75,8 +75,10 @@ void main() {
   testWidgets('list recovers from parser errors that are Dart Errors', (
     tester,
   ) async {
-    final repository = _WidgetUserRepository(userLoadFailures: 1);
-    repository.userLoadError = StateError('invalid decoded response');
+    final repository = _WidgetUserRepository(
+      userLoadFailures: 1,
+      userLoadError: StateError('invalid decoded response'),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: UserListScreen(
@@ -88,7 +90,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Users could not be loaded. Please try again.'), findsOneWidget);
+    expect(
+      find.text('Users could not be loaded. Please try again.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('No users yet'), findsOneWidget);
