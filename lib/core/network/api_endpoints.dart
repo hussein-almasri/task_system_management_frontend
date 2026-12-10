@@ -12,6 +12,7 @@ class ApiEndpoints {
 
   static String user(int id) => '$users/$id';
   static String userStatus(int id) => '${user(id)}/status';
+  static String department(int id) => '$departments/$id';
   static String task(int id) => '$tasks/$id';
   static String taskStatus(int id) => '${task(id)}/status';
   static String taskAssignments(int id) => '${task(id)}/assignments';

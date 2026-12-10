@@ -10,12 +10,15 @@ import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
+import '../../departments/data/department_repository.dart';
+import '../../departments/screens/department_list_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({
     super.key,
     required this.user,
     required this.repository,
+    required this.departmentRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
     required this.onLogout,
@@ -23,6 +26,7 @@ class AdminDashboardScreen extends StatefulWidget {
 
   final AuthUser user;
   final AdminDashboardRepository repository;
+  final DepartmentRepository departmentRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
@@ -151,11 +155,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             },
                           ),
                           const SizedBox(height: 10),
-                          const _ComingSoonTile(
+                          _ComingSoonTile(
                             title: 'Department Management',
                             description:
-                                'View and organize company departments.',
+                                'Manage company departments and descriptions.',
                             icon: Icons.apartment_outlined,
+                            comingSoon: false,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => DepartmentListScreen(
+                                    user: widget.user,
+                                    repository: widget.departmentRepository,
+                                    onLogout: widget.onLogout,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 10),
                           _ComingSoonTile(

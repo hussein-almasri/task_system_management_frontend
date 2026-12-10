@@ -9,6 +9,7 @@ import '../features/auth/screens/role_home_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/dashboard/data/admin_dashboard_repository.dart';
 import '../features/dashboard/screens/admin_dashboard_screen.dart';
+import '../features/departments/data/department_repository.dart';
 import '../features/tasks/data/task_management_repository.dart';
 import '../features/users/data/user_management_repository.dart';
 
@@ -17,12 +18,14 @@ class MyApp extends StatefulWidget {
     super.key,
     required this.authController,
     required this.adminDashboardRepository,
+    required this.departmentRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
   });
 
   final AuthController authController;
   final AdminDashboardRepository adminDashboardRepository;
+  final DepartmentRepository departmentRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
 
@@ -64,6 +67,7 @@ class _MyAppState extends State<MyApp> {
                 return AdminDashboardScreen(
                   user: user,
                   repository: widget.adminDashboardRepository,
+                  departmentRepository: widget.departmentRepository,
                   taskManagementRepository: widget.taskManagementRepository,
                   userManagementRepository: widget.userManagementRepository,
                   onLogout: widget.authController.logout,

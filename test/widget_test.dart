@@ -7,6 +7,8 @@ import 'package:task_system_management_frontend/features/auth/data/auth_reposito
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
+import 'package:task_system_management_frontend/features/departments/models/department.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
@@ -21,6 +23,7 @@ void main() {
         MyApp(
           authController: controller,
           adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
           taskManagementRepository: _TestTaskRepository(),
           userManagementRepository: _TestUserRepository(),
         ),
@@ -48,6 +51,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -60,7 +64,7 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('User Management'), findsOneWidget);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing);
     expect(
       find.text('Some dashboard statistics are not available yet.'),
       findsOneWidget,
@@ -76,6 +80,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -106,6 +111,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -130,6 +136,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -150,6 +157,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _RetryDashboardRepository(),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -175,6 +183,7 @@ void main() {
         adminDashboardRepository: _FailingDashboardRepository(
           const ApiException('Unauthenticated.', statusCode: 401),
         ),
+        departmentRepository: _TestDepartmentRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -183,6 +192,51 @@ void main() {
 
     expect(find.text('Sign in'), findsOneWidget);
   });
+
+  testWidgets('admin dashboard opens Department Management', (tester) async {
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _adminUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(2),
+        departmentRepository: _TestDepartmentRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final departmentEntry = find.text('Department Management');
+    await tester.ensureVisible(departmentEntry);
+    await tester.pumpAndSettle();
+    await tester.tap(departmentEntry);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No departments yet.'), findsOneWidget);
+  });
+}
+
+class _TestDepartmentRepository implements DepartmentRepository {
+  @override
+  Future<List<Department>> getDepartments() async => [];
+
+  @override
+  Future<Department> getDepartment(int id) => throw UnimplementedError();
+
+  @override
+  Future<Department> createDepartment({
+    required String name,
+    required String? description,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Department> updateDepartment({
+    required int id,
+    required String name,
+    required String? description,
+  }) => throw UnimplementedError();
 }
 
 class _TestTaskRepository implements TaskManagementRepository {
