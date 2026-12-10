@@ -277,6 +277,23 @@ class _RecordingApiRequester implements ApiRequester {
   }
 
   @override
+  Future<Response<dynamic>> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+  }) async {
+    this.data = data;
+    return _makeResponse('POST', path);
+  }
+
+  @override
+  Future<Response<dynamic>> download(
+    String path, {
+    required String savePath,
+    ProgressCallback? onReceiveProgress,
+  }) async => _makeResponse('GET', path);
+
+  @override
   Future<Response<dynamic>> put(String path, {Object? data}) async {
     this.data = data;
     return _makeResponse('PUT', path);

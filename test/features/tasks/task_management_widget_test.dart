@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_assignment_sheet.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_details_screen.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_form_screen.dart';
@@ -143,6 +147,208 @@ void main() {
     expect(find.text('In progress'), findsWidgets);
   });
 
+  testWidgets('task collaboration shows comments and attachments', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 1,
+          comment: 'Please review this file.',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 1, name: 'Amina Admin'),
+        ),
+      ],
+      attachments: [_attachment],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Please review this file.'), findsOneWidget);
+    expect(find.text('Amina Admin'), findsWidgets);
+    expect(find.text('release.pdf'), findsOneWidget);
+    expect(find.textContaining('By Amina Admin'), findsOneWidget);
+    expect(find.byTooltip('Upload attachment'), findsOneWidget);
+    expect(find.byTooltip('Download and open release.pdf'), findsOneWidget);
+    expect(find.textContaining('private'), findsNothing);
+  });
+
+  testWidgets('comments can be retried and whitespace comments are rejected', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      commentFailures: 1,
+      attachmentFailures: 1,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Comments unavailable.'), findsOneWidget);
+    await tester.tap(find.text('Retry comments'));
+    await tester.pumpAndSettle();
+    expect(find.text('No comments yet.'), findsOneWidget);
+    expect(find.text('Attachments unavailable.'), findsOneWidget);
+    await tester.tap(find.text('Retry attachments'));
+    await tester.pumpAndSettle();
+    expect(find.text('No attachments yet.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).last, '   \n ');
+    await tester.tap(find.text('Post comment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a comment.'), findsOneWidget);
+    expect(repository.addCommentCalls, 0);
+  });
+
+  testWidgets('posting a comment trims it and refreshes the list', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, '  Looks good.  ');
+    await tester.tap(find.text('Post comment'));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastComment, 'Looks good.');
+    expect(find.text('Looks good.'), findsOneWidget);
+    expect(find.text('Comment added.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'prevents duplicate comment submission while request is pending',
+    (tester) async {
+      _useTallViewport(tester);
+      final repository = _TaskRepository(
+        task: _buildTask(assignments: [_assignmentFor(13)]),
+        pendingComment: Completer<TaskComment>(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TaskDetailsScreen(
+            taskId: 42,
+            user: _employee,
+            repository: repository,
+            userManagementRepository: _UserRepository(),
+            onLogout: () async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).last, 'One comment');
+      await tester.tap(find.text('Post comment'));
+      await tester.pump();
+      expect(repository.addCommentCalls, 1);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Post comment'),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      repository.pendingComment!.complete(
+        const TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 13,
+          comment: 'One comment',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.addCommentCalls, 1);
+    },
+  );
+
+  testWidgets('hides collaboration controls when backend denies access', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      collaborationError: const ApiException('Forbidden.', statusCode: 403),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Upload attachment'), findsNothing);
+    expect(find.text('Add a comment'), findsNothing);
+    expect(find.text('Forbidden.'), findsWidgets);
+  });
+
+  testWidgets('401 collaboration response invokes logout', (tester) async {
+    var loggedOut = false;
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      collaborationError: const ApiException(
+        'Unauthenticated.',
+        statusCode: 401,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {
+            loggedOut = true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(loggedOut, isTrue);
+  });
+
   testWidgets('assignment picker requires and sends one responsible assignee', (
     tester,
   ) async {
@@ -207,6 +413,13 @@ void main() {
     expect(find.text('Jordan Employee'), findsOneWidget);
     expect(find.text('Morgan Employee'), findsNothing);
   });
+}
+
+void _useTallViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
 }
 
 const _admin = AuthUser(
@@ -301,6 +514,16 @@ const _secondEmployeeRecord = ManagedUser(
   departmentName: 'Finance',
 );
 
+const _attachment = TaskAttachment(
+  id: 5,
+  taskId: 42,
+  uploadedBy: 1,
+  fileName: 'release.pdf',
+  mimeType: 'application/pdf',
+  fileSize: 1024,
+  uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+);
+
 class _UserRepository implements UserManagementRepository {
   _UserRepository({this.users = const []});
 
@@ -346,13 +569,31 @@ class _UserRepository implements UserManagementRepository {
 }
 
 class _TaskRepository implements TaskManagementRepository {
-  _TaskRepository({this.tasks = const [], ManagedTask? task, this.failures = 0})
-    : task = task ?? (tasks.isEmpty ? _pendingTask : tasks.first);
+  _TaskRepository({
+    this.tasks = const [],
+    ManagedTask? task,
+    this.failures = 0,
+    List<TaskComment> comments = const [],
+    this.attachments = const [],
+    this.commentFailures = 0,
+    this.attachmentFailures = 0,
+    this.collaborationError,
+    this.pendingComment,
+  }) : task = task ?? (tasks.isEmpty ? _pendingTask : tasks.first),
+       comments = List.of(comments);
 
   final List<ManagedTask> tasks;
   final ManagedTask task;
   final int failures;
+  final List<TaskComment> comments;
+  final List<TaskAttachment> attachments;
+  int commentFailures;
+  int attachmentFailures;
+  final ApiException? collaborationError;
+  final Completer<TaskComment>? pendingComment;
   int _loadCalls = 0;
+  int addCommentCalls = 0;
+  String? lastComment;
   TaskStatus? updatedStatus;
   List<int>? assignedUserIds;
   int? responsibleUserId;
@@ -368,6 +609,67 @@ class _TaskRepository implements TaskManagementRepository {
   @override
   Future<ManagedTask> getTask(int id) async =>
       updatedStatus == null ? task : _withStatus(task, updatedStatus!);
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) async {
+    if (collaborationError != null) {
+      throw collaborationError!;
+    }
+    if (commentFailures-- > 0) {
+      throw const ApiException('Comments unavailable.', statusCode: 500);
+    }
+    return comments;
+  }
+
+  @override
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  }) async {
+    addCommentCalls++;
+    lastComment = comment;
+    final pending = pendingComment;
+    if (pending != null) {
+      return pending.future;
+    }
+    final created = TaskComment(
+      id: 1,
+      taskId: taskId,
+      userId: 13,
+      comment: comment,
+    );
+    comments.add(created);
+    return created;
+  }
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) async {
+    if (collaborationError != null) {
+      throw collaborationError!;
+    }
+    if (attachmentFailures-- > 0) {
+      throw const ApiException('Attachments unavailable.', statusCode: 500);
+    }
+    return attachments;
+  }
+
+  @override
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  }) async => _attachment;
+
+  @override
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  }) async => const DownloadedTaskAttachment(
+    path: '/private/task-file.pdf',
+    fileName: 'task-file.pdf',
+  );
 
   @override
   Future<List<TaskAssignment>> getAssignments(int taskId) async =>

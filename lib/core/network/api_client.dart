@@ -9,6 +9,16 @@ import 'api_endpoints.dart';
 abstract interface class ApiRequester {
   Future<Response<dynamic>> get(String path);
   Future<Response<dynamic>> post(String path, {Object? data});
+  Future<Response<dynamic>> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+  });
+  Future<Response<dynamic>> download(
+    String path, {
+    required String savePath,
+    ProgressCallback? onReceiveProgress,
+  });
   Future<Response<dynamic>> put(String path, {Object? data});
   Future<Response<dynamic>> patch(String path, {Object? data});
   Future<Response<dynamic>> delete(String path);
@@ -135,6 +145,38 @@ class ApiClient implements ApiRequester {
   @override
   Future<Response<dynamic>> post(String path, {Object? data}) {
     return _send(() => _dio.post<dynamic>(path, data: data));
+  }
+
+  @override
+  Future<Response<dynamic>> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+  }) {
+    return _send(
+      () => _dio.post<dynamic>(
+        path,
+        data: data,
+        options: Options(contentType: Headers.multipartFormDataContentType),
+        onSendProgress: onSendProgress,
+      ),
+    );
+  }
+
+  @override
+  Future<Response<dynamic>> download(
+    String path, {
+    required String savePath,
+    ProgressCallback? onReceiveProgress,
+  }) {
+    return _send(
+      () => _dio.download(
+        path,
+        savePath,
+        options: Options(responseType: ResponseType.bytes),
+        onReceiveProgress: onReceiveProgress,
+      ),
+    );
   }
 
   @override

@@ -275,6 +275,20 @@ bool canUpdateTaskStatus(AuthUser user, ManagedTask task) {
       task.assignments.any((assignment) => assignment.userId == user.id);
 }
 
+bool canAccessTaskCollaboration(AuthUser user, ManagedTask task) {
+  if (user.role == AppRole.admin) {
+    return true;
+  }
+  if (user.department?.id != task.departmentId) {
+    return false;
+  }
+  if (user.role == AppRole.departmentManager) {
+    return true;
+  }
+  return user.role == AppRole.employee &&
+      task.assignments.any((assignment) => assignment.userId == user.id);
+}
+
 const Map<TaskStatus, List<TaskStatus>> taskStatusTransitions = {
   TaskStatus.pending: [
     TaskStatus.inProgress,

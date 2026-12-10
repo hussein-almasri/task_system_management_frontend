@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:open_filex/open_filex.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -8,6 +11,7 @@ import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
 import '../models/task.dart';
+import '../models/task_collaboration.dart';
 import 'task_assignment_sheet.dart';
 import 'task_form_screen.dart';
 
@@ -32,19 +36,39 @@ class TaskDetailsScreen extends StatefulWidget {
 }
 
 class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
+  final _commentFormKey = GlobalKey<FormState>();
+  final _commentController = TextEditingController();
   ManagedTask? _task;
   List<TaskHistoryEntry> _history = const [];
+  List<TaskComment> _comments = const [];
+  List<TaskAttachment> _attachments = const [];
   bool _isLoading = true;
   bool _isChangingStatus = false;
   bool _isDeleting = false;
+  bool _isLoadingComments = true;
+  bool _isLoadingAttachments = true;
+  bool _isPostingComment = false;
+  bool _isUploadingAttachment = false;
+  bool _collaborationAccessDenied = false;
+  int? _downloadingAttachmentId;
+  double? _uploadProgress;
   String? _errorMessage;
   String? _historyError;
+  String? _commentsError;
+  String? _attachmentsError;
+  String? _commentApiError;
   bool _logoutForExpiredSessionStarted = false;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -61,7 +85,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         _task = task;
         _isLoading = false;
       });
-      await _loadHistory();
+      await Future.wait([_loadHistory(), _loadComments(), _loadAttachments()]);
     } on ApiException catch (exception) {
       _handleSessionExpiry(exception);
       if (mounted) {
@@ -108,6 +132,276 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         setState(() => _historyError = exception.message);
       }
     }
+  }
+
+  Future<void> _loadComments() async {
+    setState(() {
+      _isLoadingComments = true;
+      _commentsError = null;
+    });
+    try {
+      final comments = await widget.repository.getComments(widget.taskId);
+      if (mounted) {
+        setState(() {
+          _comments = comments;
+          _isLoadingComments = false;
+        });
+      }
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      if (mounted) {
+        setState(() {
+          _commentsError = exception.message;
+          _isLoadingComments = false;
+        });
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _commentsError = exception.message;
+          _isLoadingComments = false;
+        });
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _commentsError = exception.message;
+          _isLoadingComments = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadAttachments() async {
+    setState(() {
+      _isLoadingAttachments = true;
+      _attachmentsError = null;
+    });
+    try {
+      final attachments = await widget.repository.getAttachments(widget.taskId);
+      if (mounted) {
+        setState(() {
+          _attachments = attachments;
+          _isLoadingAttachments = false;
+        });
+      }
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      if (mounted) {
+        setState(() {
+          _attachmentsError = exception.message;
+          _isLoadingAttachments = false;
+        });
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _attachmentsError = exception.message;
+          _isLoadingAttachments = false;
+        });
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _attachmentsError = exception.message;
+          _isLoadingAttachments = false;
+        });
+      }
+    }
+  }
+
+  void _handleCollaborationException(ApiException exception) {
+    _handleSessionExpiry(exception);
+    if (exception.statusCode == 403 || exception.statusCode == 404) {
+      _collaborationAccessDenied = true;
+    }
+  }
+
+  Future<void> _addComment() async {
+    if (_isPostingComment ||
+        !(_commentFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final comment = _commentController.text.trim();
+    setState(() {
+      _isPostingComment = true;
+      _commentApiError = null;
+    });
+    try {
+      await widget.repository.addComment(
+        taskId: widget.taskId,
+        comment: comment,
+      );
+      if (!mounted) {
+        return;
+      }
+      _commentController.clear();
+      await _loadComments();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Comment added.')));
+      }
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      final fieldError = exception.fieldErrors['comment'];
+      if (mounted) {
+        setState(() {
+          _commentApiError = fieldError == null || fieldError.isEmpty
+              ? null
+              : fieldError.first;
+        });
+        if (_commentApiError == null) {
+          _showError(exception.message);
+        }
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPostingComment = false);
+      }
+    }
+  }
+
+  Future<void> _pickAndUploadAttachment() async {
+    if (_isUploadingAttachment || !_canCollaborate) {
+      return;
+    }
+    setState(() {
+      _isUploadingAttachment = true;
+      _uploadProgress = null;
+    });
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: LaravelTaskManagementRepository
+            .allowedAttachmentExtensions
+            .toList(growable: false),
+      );
+      if (files.isEmpty) {
+        return;
+      }
+      final file = files.first;
+      final extension = file.extension?.toLowerCase();
+      if (extension == null ||
+          !LaravelTaskManagementRepository.allowedAttachmentExtensions.contains(
+            extension,
+          )) {
+        _showError('This file type is not supported.');
+        return;
+      }
+      final size = await file.length();
+      if (size == null) {
+        _showError('The selected file size could not be determined.');
+        return;
+      }
+      if (size > LaravelTaskManagementRepository.maxAttachmentBytes) {
+        _showError('Attachments must be 10 MB or smaller.');
+        return;
+      }
+      final filePath = file.path;
+      if (filePath == null) {
+        _showError('The selected file could not be accessed on this device.');
+        return;
+      }
+
+      await widget.repository.uploadAttachment(
+        taskId: widget.taskId,
+        filePath: filePath,
+        fileName: file.name,
+        onSendProgress: (sent, total) {
+          if (mounted) {
+            setState(() {
+              _uploadProgress = total > 0
+                  ? (sent / total).clamp(0, 1).toDouble()
+                  : null;
+            });
+          }
+        },
+      );
+      await _loadAttachments();
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Attachment uploaded.')));
+      }
+    } on PlatformException catch (exception) {
+      if (mounted) {
+        _showError(exception.message ?? 'The file picker could not be opened.');
+      }
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on Exception {
+      if (mounted) {
+        _showError('The attachment could not be uploaded.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUploadingAttachment = false;
+          _uploadProgress = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _downloadAndOpenAttachment(TaskAttachment attachment) async {
+    if (_downloadingAttachmentId != null) {
+      return;
+    }
+    setState(() => _downloadingAttachmentId = attachment.id);
+    try {
+      final downloaded = await widget.repository.downloadAttachment(
+        taskId: widget.taskId,
+        attachment: attachment,
+      );
+      final openResult = await OpenFilex.open(
+        downloaded.path,
+        type: attachment.mimeType,
+      );
+      if (openResult.type != ResultType.done && mounted) {
+        _showError(openResult.message);
+      }
+    } on PlatformException catch (exception) {
+      if (mounted) {
+        _showError(
+          exception.message ?? 'The downloaded file could not be opened.',
+        );
+      }
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on Exception {
+      if (mounted) {
+        _showError('The attachment could not be downloaded or opened.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _downloadingAttachmentId = null);
+      }
+    }
+  }
+
+  bool get _canCollaborate {
+    final task = _task;
+    return task != null &&
+        !_collaborationAccessDenied &&
+        canAccessTaskCollaboration(widget.user, task);
   }
 
   void _handleSessionExpiry(ApiException exception) {
@@ -409,7 +703,210 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               ..._history.map(_buildHistoryEntry),
           ],
         ),
+        const SizedBox(height: 14),
+        _buildCommentsSection(),
+        const SizedBox(height: 14),
+        _buildAttachmentsSection(),
       ],
+    );
+  }
+
+  Widget _buildCommentsSection() {
+    final canComment = _canCollaborate;
+    return _SectionCard(
+      title: 'Comments',
+      trailing: IconButton(
+        tooltip: 'Refresh comments',
+        onPressed: _isLoadingComments ? null : _loadComments,
+        icon: const Icon(Icons.refresh),
+      ),
+      children: [
+        if (_isLoadingComments)
+          const Center(child: CircularProgressIndicator())
+        else if (_commentsError != null)
+          _CollaborationError(
+            message: _commentsError!,
+            retryLabel: 'Retry comments',
+            onRetry: _loadComments,
+          )
+        else if (_comments.isEmpty)
+          const Text('No comments yet.')
+        else
+          ..._comments.map(_buildComment),
+        if (canComment) ...[
+          const Divider(height: 24),
+          Form(
+            key: _commentFormKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _commentController,
+                  minLines: 2,
+                  maxLines: 5,
+                  maxLength: 2000,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: 'Add a comment',
+                    alignLabelWithHint: true,
+                    errorText: _commentApiError,
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Enter a comment.';
+                    }
+                    return value.trim().length > 2000
+                        ? 'Comments must be 2,000 characters or fewer.'
+                        : null;
+                  },
+                  onChanged: (_) {
+                    if (_commentApiError != null) {
+                      setState(() => _commentApiError = null);
+                    }
+                  },
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: _isPostingComment ? null : _addComment,
+                    icon: _isPostingComment
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.send_outlined),
+                    label: const Text('Post comment'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildComment(TaskComment comment) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: CircleAvatar(
+        backgroundColor: const Color(0xFFEAF0F7),
+        child: Text(
+          _initialFor(comment.user?.name ?? 'U'),
+          style: const TextStyle(
+            color: AppTheme.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      title: Text(comment.user?.name ?? 'User ${comment.userId}'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(comment.comment),
+            if (comment.createdAt != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                _formatDateTimeWithTime(comment.createdAt!),
+                style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttachmentsSection() {
+    final canUpload = _canCollaborate;
+    return _SectionCard(
+      title: 'Attachments',
+      trailing: canUpload
+          ? IconButton(
+              tooltip: 'Upload attachment',
+              onPressed: _isUploadingAttachment
+                  ? null
+                  : _pickAndUploadAttachment,
+              icon: _isUploadingAttachment
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.attach_file),
+            )
+          : null,
+      children: [
+        if (_isUploadingAttachment) ...[
+          LinearProgressIndicator(value: _uploadProgress),
+          const SizedBox(height: 8),
+          Text(
+            _uploadProgress == null
+                ? 'Uploading attachment...'
+                : 'Uploading ${(100 * _uploadProgress!).round()}%',
+            style: const TextStyle(color: AppTheme.mutedText),
+          ),
+        ],
+        if (_isLoadingAttachments)
+          const Center(child: CircularProgressIndicator())
+        else if (_attachmentsError != null)
+          _CollaborationError(
+            message: _attachmentsError!,
+            retryLabel: 'Retry attachments',
+            onRetry: _loadAttachments,
+          )
+        else if (_attachments.isEmpty)
+          const Text('No attachments yet.')
+        else
+          ..._attachments.map(_buildAttachment),
+      ],
+    );
+  }
+
+  Widget _buildAttachment(TaskAttachment attachment) {
+    final isDownloading = _downloadingAttachmentId == attachment.id;
+    final fileType =
+        attachment.mimeType ??
+        _fileExtension(attachment.fileName).toUpperCase();
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(
+        Icons.insert_drive_file_outlined,
+        color: AppTheme.navyLight,
+      ),
+      title: Text(
+        attachment.fileName,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        [
+          fileType,
+          _formatFileSize(attachment.fileSize),
+          if (attachment.uploader != null) 'By ${attachment.uploader!.name}',
+          if (attachment.createdAt != null)
+            _formatDateTimeWithTime(attachment.createdAt!),
+        ].join(' · '),
+      ),
+      trailing: IconButton(
+        tooltip: 'Download and open ${attachment.fileName}',
+        onPressed: _downloadingAttachmentId != null
+            ? null
+            : () => _downloadAndOpenAttachment(attachment),
+        icon: isDownloading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.download_outlined),
+      ),
     );
   }
 
@@ -580,6 +1077,33 @@ class _HistoryError extends StatelessWidget {
   }
 }
 
+class _CollaborationError extends StatelessWidget {
+  const _CollaborationError({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message),
+        TextButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: Text(retryLabel),
+        ),
+      ],
+    );
+  }
+}
+
 String _humanizeAction(String action) => action
     .split('_')
     .map(
@@ -588,6 +1112,26 @@ String _humanizeAction(String action) => action
     )
     .join(' ');
 
+String _initialFor(String name) {
+  final trimmed = name.trim();
+  return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
+}
+
+String _fileExtension(String fileName) {
+  final separator = fileName.lastIndexOf('.');
+  return separator < 0 ? '' : fileName.substring(separator + 1);
+}
+
+String _formatFileSize(int bytes) {
+  if (bytes < 1024) {
+    return '$bytes B';
+  }
+  if (bytes < 1024 * 1024) {
+    return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  }
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
 String _formatDate(DateTime? date) {
   if (date == null) {
     return 'Not set';
@@ -595,6 +1139,13 @@ String _formatDate(DateTime? date) {
   final local = date.toLocal();
   return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
       '${local.day.toString().padLeft(2, '0')}';
+}
+
+String _formatDateTimeWithTime(DateTime date) {
+  final local = date.toLocal();
+  final hour = local.hour.toString().padLeft(2, '0');
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '${_formatDate(local)} $hour:$minute';
 }
 
 String _formatDateTime(DateTime? date) {

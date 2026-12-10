@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/app/my_app.dart';
 import 'package:task_system_management_frontend/features/auth/data/auth_repository.dart';
@@ -11,6 +12,7 @@ import 'package:task_system_management_frontend/features/departments/data/depart
 import 'package:task_system_management_frontend/features/departments/models/department.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
@@ -245,6 +247,35 @@ class _TestTaskRepository implements TaskManagementRepository {
 
   @override
   Future<ManagedTask> getTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  }) => throw UnimplementedError();
 
   @override
   Future<List<TaskAssignment>> getAssignments(int taskId) =>

@@ -1,12 +1,33 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/task.dart';
+import '../models/task_collaboration.dart';
 
 abstract interface class TaskManagementRepository {
   Future<List<ManagedTask>> getTasks();
   Future<ManagedTask> getTask(int id);
+  Future<List<TaskComment>> getComments(int taskId);
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  });
+  Future<List<TaskAttachment>> getAttachments(int taskId);
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  });
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  });
   Future<List<TaskAssignment>> getAssignments(int taskId);
   Future<List<TaskHistoryEntry>> getHistory(int taskId);
   Future<ManagedTask> createTask({
@@ -34,9 +55,26 @@ abstract interface class TaskManagementRepository {
 }
 
 class LaravelTaskManagementRepository implements TaskManagementRepository {
-  LaravelTaskManagementRepository(this._api);
+  LaravelTaskManagementRepository(this._api, {this.downloadDirectory});
 
   final ApiRequester _api;
+  final Directory? downloadDirectory;
+
+  static const maxAttachmentBytes = 10 * 1024 * 1024;
+  static const allowedAttachmentExtensions = {
+    'pdf',
+    'doc',
+    'docx',
+    'xls',
+    'xlsx',
+    'csv',
+    'txt',
+    'png',
+    'jpg',
+    'jpeg',
+    'webp',
+    'zip',
+  };
 
   @override
   Future<List<ManagedTask>> getTasks() async {
@@ -48,6 +86,74 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
   Future<ManagedTask> getTask(int id) async {
     final response = await _api.get(ApiEndpoints.task(id));
     return ManagedTask.fromJson(_readResource(response.data, 'task'));
+  }
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) async {
+    final response = await _api.get(ApiEndpoints.taskComments(taskId));
+    return _readCollection(response, TaskComment.fromJson, 'task comments');
+  }
+
+  @override
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  }) async {
+    final response = await _api.post(
+      ApiEndpoints.taskComments(taskId),
+      data: {'comment': comment},
+    );
+    return TaskComment.fromJson(_readResource(response.data, 'task comment'));
+  }
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) async {
+    final response = await _api.get(ApiEndpoints.taskAttachments(taskId));
+    return _readCollection(response, TaskAttachment.fromJson, 'attachments');
+  }
+
+  @override
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  }) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath, filename: fileName),
+    });
+    final response = await _api.upload(
+      ApiEndpoints.taskAttachments(taskId),
+      formData,
+      onSendProgress: onSendProgress,
+    );
+    return TaskAttachment.fromJson(
+      _readResource(response.data, 'task attachment'),
+    );
+  }
+
+  @override
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final directory =
+        downloadDirectory ?? await getApplicationDocumentsDirectory();
+    final taskDirectory = Directory(
+      '${directory.path}${Platform.pathSeparator}task_attachments'
+      '${Platform.pathSeparator}$taskId'
+      '${Platform.pathSeparator}${attachment.id}',
+    );
+    await taskDirectory.create(recursive: true);
+    final fileName = _safeFileName(attachment.fileName, attachment.id);
+    final savePath = '${taskDirectory.path}${Platform.pathSeparator}$fileName';
+    await _api.download(
+      ApiEndpoints.taskAttachmentDownload(taskId, attachment.id),
+      savePath: savePath,
+      onReceiveProgress: onReceiveProgress,
+    );
+    return DownloadedTaskAttachment(path: savePath, fileName: fileName);
   }
 
   @override
@@ -163,6 +269,14 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
       return Map<String, dynamic>.from(value);
     }
     throw FormatException('The $field response contains an invalid item.');
+  }
+
+  static String _safeFileName(String fileName, int attachmentId) {
+    final safeName = fileName
+        .replaceAll(RegExp(r'[\x00-\x1F<>:"/\\|?*]'), '_')
+        .replaceAll(RegExp(r'^\.+'), '')
+        .trim();
+    return safeName.isEmpty ? 'attachment-$attachmentId' : safeName;
   }
 
   static String? _formatDate(DateTime? date) {
