@@ -230,6 +230,12 @@ void main() {
     expect(tester.widget<TextFormField>(nameField).controller!.text, isEmpty);
     expect(tester.widget<TextFormField>(emailField).controller!.text, isEmpty);
 
+    await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the user’s name.'), findsOneWidget);
+    expect(find.text('Enter an email address.'), findsOneWidget);
+    expect(repository.updateCalled, isFalse);
+
     await tester.enterText(nameField, 'Legacy User Corrected');
     await tester.enterText(emailField, 'legacy.corrected@example.com');
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
@@ -389,8 +395,8 @@ const _manager = ManagedUser(
 
 const _legacyUser = ManagedUser(
   id: 10,
-  name: '',
-  email: '',
+  name: '  ',
+  email: '\t',
   status: UserStatus.active,
   roleId: 3,
   roleName: 'employee',

@@ -35,11 +35,17 @@ void main() {
 
     test('parses legacy users with blank or missing name and email', () {
       final blankFields = ManagedUser.fromJson(
-        _userJson(id: 10, name: '', email: ''),
+        _userJson(id: 10, name: ' \t ', email: '  '),
       );
-      final missingFieldsJson = _userJson(id: 11)..remove('name')
+      final missingFieldsJson = _userJson(id: 11)
+        ..remove('name')
         ..remove('email');
       final missingFields = ManagedUser.fromJson(missingFieldsJson);
+      final nullFields = ManagedUser.fromJson(
+        _userJson(id: 12)
+          ..['name'] = null
+          ..['email'] = null,
+      );
 
       expect(blankFields.id, 10);
       expect(blankFields.name, isEmpty);
@@ -49,6 +55,41 @@ void main() {
       expect(missingFields.id, 11);
       expect(missingFields.displayName, 'Unnamed user');
       expect(missingFields.displayEmail, 'No email provided');
+      expect(nullFields.id, 12);
+      expect(nullFields.displayName, 'Unnamed user');
+      expect(nullFields.displayEmail, 'No email provided');
+    });
+
+    test('trims valid user names and emails', () {
+      final user = ManagedUser.fromJson(
+        _userJson(name: '  Jordan Employee \t', email: ' jordan@example.com '),
+      );
+
+      expect(user.name, 'Jordan Employee');
+      expect(user.email, 'jordan@example.com');
+      expect(user.displayName, 'Jordan Employee');
+      expect(user.displayEmail, 'jordan@example.com');
+    });
+
+    test('rejects invalid IDs and malformed user, role, or status fields', () {
+      final invalidId = _userJson()..['id'] = '13';
+      final invalidName = _userJson()..['name'] = 13;
+      final invalidEmail = _userJson()..['email'] = false;
+      final invalidRole = _userJson()..['role'] = {'id': 3, 'name': 13};
+      final invalidStatus = _userJson()..['status'] = 'paused';
+
+      for (final json in [
+        invalidId,
+        invalidName,
+        invalidEmail,
+        invalidRole,
+        invalidStatus,
+      ]) {
+        expect(
+          () => ManagedUser.fromJson(json),
+          throwsA(isA<FormatException>()),
+        );
+      }
     });
 
     test('rejects unknown status instead of guessing', () {

@@ -71,9 +71,9 @@ class ManagedUser {
   final DateTime? updatedAt;
 
   String get roleLabel => _formatLabel(roleName);
-  String get displayName => name.trim().isEmpty ? 'Unnamed user' : name;
+  String get displayName => name.trim().isEmpty ? 'Unnamed user' : name.trim();
   String get displayEmail =>
-      email.trim().isEmpty ? 'No email provided' : email;
+      email.trim().isEmpty ? 'No email provided' : email.trim();
 
   factory ManagedUser.fromJson(Map<String, dynamic> json) {
     final role = json['role'];
@@ -95,8 +95,8 @@ class ManagedUser {
 
     return ManagedUser(
       id: _readInt(json['id'], 'user.id'),
-      name: _readLegacyUserString(json['name']),
-      email: _readLegacyUserString(json['email']),
+      name: _readLegacyUserString(json['name'], 'user.name'),
+      email: _readLegacyUserString(json['email'], 'user.email'),
       status: UserStatus.parse(json['status']),
       roleId: _readInt(json['role_id'], 'user.role_id'),
       roleName: _readString(roleData['name'], 'user.role.name'),
@@ -151,14 +151,14 @@ String _readString(Object? value, String field) {
   throw FormatException('The response contains an invalid $field.');
 }
 
-String _readLegacyUserString(Object? value) {
+String _readLegacyUserString(Object? value, String field) {
   if (value == null) {
     return '';
   }
   if (value is String) {
-    return value;
+    return value.trim();
   }
-  throw const FormatException('The response contains an invalid user field.');
+  throw FormatException('The response contains an invalid $field.');
 }
 
 DateTime? _readDateTime(Object? value) {

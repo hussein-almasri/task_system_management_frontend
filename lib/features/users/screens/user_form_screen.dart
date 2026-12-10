@@ -60,8 +60,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
   void initState() {
     super.initState();
     final user = widget.user;
-    _nameController = TextEditingController(text: user?.name ?? '');
-    _emailController = TextEditingController(text: user?.email ?? '');
+    _nameController = TextEditingController(text: user?.name.trim() ?? '');
+    _emailController = TextEditingController(text: user?.email.trim() ?? '');
     _roleId = user?.roleId;
     _departmentId = user?.departmentId;
   }
@@ -134,16 +134,14 @@ class _UserFormScreenState extends State<UserFormScreen> {
           );
         });
         if (exception.fieldErrors.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(exception.message)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(exception.message)));
         }
       }
     } on AppException catch (exception) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(exception.message)));
       }
     } on FormatException {
       if (mounted) {
@@ -207,7 +205,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                           prefixIcon: const Icon(Icons.person_outline),
                           errorText: _fieldErrors['name'],
                         ),
-                        validator: (value) => value == null || value.trim().isEmpty
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
                             ? 'Enter the user’s name.'
                             : null,
                         onChanged: (_) => _clearFieldError('name'),
@@ -271,9 +270,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                               ),
                             )
                             .toList(),
-                        validator: (value) => value == null
-                            ? 'Select a role.'
-                            : null,
+                        validator: (value) =>
+                            value == null ? 'Select a role.' : null,
                         onChanged: (value) {
                           setState(() {
                             _roleId = value;
@@ -310,7 +308,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                             ),
                           ),
                         ],
-                        validator: (value) => departmentsEnabled && value == null
+                        validator: (value) =>
+                            departmentsEnabled && value == null
                             ? 'Select a department.'
                             : null,
                         onChanged: departmentsEnabled
@@ -373,9 +372,6 @@ class _UserFormScreenState extends State<UserFormScreen> {
     }
   }
 
-  bool _isSupportedRole(String role) => const {
-    'admin',
-    'department_manager',
-    'employee',
-  }.contains(role);
+  bool _isSupportedRole(String role) =>
+      const {'admin', 'department_manager', 'employee'}.contains(role);
 }
