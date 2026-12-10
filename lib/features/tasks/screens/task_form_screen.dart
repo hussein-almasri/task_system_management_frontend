@@ -125,7 +125,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       lastDate: DateTime(2100),
     );
     if (selectedDate != null && mounted) {
-      setState(() => _dueDate = selectedDate);
+      setState(() {
+        _dueDate = selectedDate;
+        _fieldErrors.remove('due_date');
+      });
     }
   }
 
@@ -208,6 +211,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         : null;
   }
 
+  String? _validateTitle(String? value) {
+    final requiredError = _validateRequired(value, 'title');
+    if (requiredError != null) {
+      return requiredError;
+    }
+    return value!.trim().length > 255
+        ? 'Task title must be 255 characters or fewer.'
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!canManageTasks(widget.user) ||
@@ -251,7 +264,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                           prefixIcon: const Icon(Icons.task_alt),
                           errorText: _fieldErrors['title'],
                         ),
-                        validator: (value) => _validateRequired(value, 'title'),
+                        validator: _validateTitle,
                         onChanged: (_) => _clearFieldError('title'),
                       ),
                       const SizedBox(height: 12),
@@ -295,9 +308,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       ),
                       const SizedBox(height: 14),
                       InputDecorator(
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Due date (optional)',
                           border: OutlineInputBorder(),
+                          errorText: _fieldErrors['due_date'],
                         ),
                         child: Row(
                           children: [
@@ -322,7 +336,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                                   : 'Clear due date',
                               onPressed: _dueDate == null
                                   ? _selectDueDate
-                                  : () => setState(() => _dueDate = null),
+                                  : () => setState(() {
+                                      _dueDate = null;
+                                      _fieldErrors.remove('due_date');
+                                    }),
                               icon: Icon(
                                 _dueDate == null
                                     ? Icons.calendar_month_outlined

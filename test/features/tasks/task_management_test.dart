@@ -154,6 +154,20 @@ void main() {
           'department_id': 7,
         });
 
+        await repository.createTask(
+          title: 'Department task',
+          description: 'Complete department work.',
+          priority: TaskPriority.medium,
+          dueDate: null,
+          departmentId: null,
+        );
+        expect(api.data, {
+          'title': 'Department task',
+          'description': 'Complete department work.',
+          'priority': 'medium',
+          'due_date': null,
+        });
+
         await repository.updateTask(
           id: 42,
           title: 'Prepare release',

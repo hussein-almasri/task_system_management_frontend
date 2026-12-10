@@ -94,8 +94,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Create task'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Create task'));
+    final createButton = find.widgetWithText(FilledButton, 'Create task');
+    await tester.dragUntilVisible(
+      createButton,
+      find.byType(ListView).first,
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(createButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Enter a task title.'), findsOneWidget);
@@ -177,6 +183,30 @@ void main() {
     expect(repository.assignedUserIds, [13, 14]);
     expect(repository.responsibleUserId, 14);
   });
+
+  testWidgets('department managers only see employees in their department', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskAssignmentSheet(
+            task: _pendingTask,
+            user: _manager,
+            repository: _TaskRepository(),
+            userManagementRepository: _UserRepository(
+              users: [_employeeRecord, _secondEmployeeRecord],
+            ),
+            onLogout: () async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jordan Employee'), findsOneWidget);
+    expect(find.text('Morgan Employee'), findsNothing);
+  });
 }
 
 const _admin = AuthUser(
@@ -192,6 +222,14 @@ const _employee = AuthUser(
   name: 'Jordan Employee',
   email: 'employee@example.test',
   role: AppRole.employee,
+  department: DepartmentProfile(id: 7, name: 'Engineering'),
+);
+
+const _manager = AuthUser(
+  id: 2,
+  name: 'Engineering Manager',
+  email: 'manager@example.test',
+  role: AppRole.departmentManager,
   department: DepartmentProfile(id: 7, name: 'Engineering'),
 );
 
