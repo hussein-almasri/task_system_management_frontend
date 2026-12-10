@@ -7,6 +7,8 @@ import 'package:task_system_management_frontend/features/auth/data/auth_reposito
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
+import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
@@ -19,6 +21,7 @@ void main() {
         MyApp(
           authController: controller,
           adminDashboardRepository: _TestDashboardRepository(0),
+          taskManagementRepository: _TestTaskRepository(),
           userManagementRepository: _TestUserRepository(),
         ),
       );
@@ -45,6 +48,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -56,7 +60,7 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('User Management'), findsOneWidget);
-    expect(find.text('Coming soon'), findsNWidgets(2));
+    expect(find.text('Coming soon'), findsOneWidget);
     expect(
       find.text('Some dashboard statistics are not available yet.'),
       findsOneWidget,
@@ -72,6 +76,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -101,6 +106,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -124,6 +130,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(0),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -143,6 +150,7 @@ void main() {
       MyApp(
         authController: controller,
         adminDashboardRepository: _RetryDashboardRepository(),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -167,6 +175,7 @@ void main() {
         adminDashboardRepository: _FailingDashboardRepository(
           const ApiException('Unauthenticated.', statusCode: 401),
         ),
+        taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
@@ -174,6 +183,55 @@ void main() {
 
     expect(find.text('Sign in'), findsOneWidget);
   });
+}
+
+class _TestTaskRepository implements TaskManagementRepository {
+  @override
+  Future<List<ManagedTask>> getTasks() async => [];
+
+  @override
+  Future<ManagedTask> getTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> getAssignments(int taskId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskHistoryEntry>> getHistory(int taskId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> createTask({
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    required int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> updateTask({
+    required int id,
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> updateStatus(int id, TaskStatus status) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> assignUsers({
+    required int taskId,
+    required List<int> userIds,
+    required int responsibleUserId,
+  }) => throw UnimplementedError();
 }
 
 AuthUser _adminUser() {

@@ -1,0 +1,442 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../auth/models/auth_user.dart';
+import '../../users/data/user_management_repository.dart';
+import '../../users/models/managed_user.dart';
+import '../data/task_management_repository.dart';
+import '../models/task.dart';
+
+class TaskFormScreen extends StatefulWidget {
+  const TaskFormScreen({
+    super.key,
+    required this.user,
+    required this.repository,
+    required this.userManagementRepository,
+    required this.onLogout,
+    this.task,
+  });
+
+  final AuthUser user;
+  final TaskManagementRepository repository;
+  final UserManagementRepository userManagementRepository;
+  final Future<void> Function() onLogout;
+  final ManagedTask? task;
+
+  @override
+  State<TaskFormScreen> createState() => _TaskFormScreenState();
+}
+
+class _TaskFormScreenState extends State<TaskFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+  final Map<String, String> _fieldErrors = {};
+  List<UserDepartmentOption> _departments = const [];
+  TaskPriority _priority = TaskPriority.medium;
+  DateTime? _dueDate;
+  int? _departmentId;
+  bool _isLoadingDepartments = false;
+  bool _isSaving = false;
+  String? _departmentError;
+  bool _logoutForExpiredSessionStarted = false;
+
+  bool get _isEditing => widget.task != null;
+  bool get _isAdmin => widget.user.role == AppRole.admin;
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.task;
+    _titleController = TextEditingController(text: task?.title ?? '');
+    _descriptionController = TextEditingController(
+      text: task?.description ?? '',
+    );
+    _priority = task?.priority ?? TaskPriority.medium;
+    _dueDate = task?.dueDate;
+    _departmentId = task?.departmentId;
+    if (_isAdmin) {
+      unawaited(_loadDepartments());
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadDepartments() async {
+    setState(() {
+      _isLoadingDepartments = true;
+      _departmentError = null;
+    });
+    try {
+      final departments = await widget.userManagementRepository
+          .getDepartments();
+      if (mounted) {
+        setState(() {
+          _departments = departments;
+          _isLoadingDepartments = false;
+        });
+      }
+    } on ApiException catch (exception) {
+      _handleSessionExpiry(exception);
+      if (mounted) {
+        setState(() {
+          _departmentError = exception.message;
+          _isLoadingDepartments = false;
+        });
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _departmentError = exception.message;
+          _isLoadingDepartments = false;
+        });
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        setState(() {
+          _departmentError = exception.message;
+          _isLoadingDepartments = false;
+        });
+      }
+    }
+  }
+
+  void _handleSessionExpiry(ApiException exception) {
+    if (exception.statusCode == 401 && !_logoutForExpiredSessionStarted) {
+      _logoutForExpiredSessionStarted = true;
+      unawaited(widget.onLogout());
+    }
+  }
+
+  Future<void> _selectDueDate() async {
+    final now = DateTime.now();
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: _dueDate ?? now,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (selectedDate != null && mounted) {
+      setState(() => _dueDate = selectedDate);
+    }
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    setState(_fieldErrors.clear);
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    if (_isAdmin && _departmentId == null) {
+      setState(() => _fieldErrors['department_id'] = 'Select a department.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final title = _titleController.text.trim();
+      final description = _descriptionController.text.trim();
+      if (_isEditing) {
+        await widget.repository.updateTask(
+          id: widget.task!.id,
+          title: title,
+          description: description,
+          priority: _priority,
+          dueDate: _dueDate,
+          departmentId: _isAdmin ? _departmentId : null,
+        );
+      } else {
+        await widget.repository.createTask(
+          title: title,
+          description: description,
+          priority: _priority,
+          dueDate: _dueDate,
+          departmentId: _isAdmin ? _departmentId : null,
+        );
+      }
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    } on ApiException catch (exception) {
+      _handleSessionExpiry(exception);
+      if (mounted) {
+        setState(() {
+          _fieldErrors.addAll(
+            exception.fieldErrors.map(
+              (key, messages) => MapEntry(
+                key,
+                messages.isEmpty ? exception.message : messages.first,
+              ),
+            ),
+          );
+        });
+        if (exception.fieldErrors.isEmpty) {
+          _showError(exception.message);
+        }
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String? _validateRequired(String? value, String label) {
+    return value == null || value.trim().isEmpty
+        ? 'Enter a task $label.'
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!canManageTasks(widget.user) ||
+        (!_isEditing && !canCreateTasks(widget.user))) {
+      return Scaffold(
+        appBar: AppBar(title: Text(_isEditing ? 'Edit task' : 'Create task')),
+        body: const Center(
+          child: Text('You do not have permission to manage tasks.'),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(_isEditing ? 'Edit task' : 'Create task')),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        _isEditing ? 'Update task information' : 'Add a task',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _titleController,
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLength: 255,
+                        decoration: InputDecoration(
+                          labelText: 'Title',
+                          prefixIcon: const Icon(Icons.task_alt),
+                          errorText: _fieldErrors['title'],
+                        ),
+                        validator: (value) => _validateRequired(value, 'title'),
+                        onChanged: (_) => _clearFieldError('title'),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _descriptionController,
+                        minLines: 4,
+                        maxLines: 8,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: 'Description',
+                          alignLabelWithHint: true,
+                          errorText: _fieldErrors['description'],
+                        ),
+                        validator: (value) =>
+                            _validateRequired(value, 'description'),
+                        onChanged: (_) => _clearFieldError('description'),
+                      ),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<TaskPriority>(
+                        initialValue: _priority,
+                        decoration: InputDecoration(
+                          labelText: 'Priority',
+                          errorText: _fieldErrors['priority'],
+                        ),
+                        items: TaskPriority.values
+                            .map(
+                              (priority) => DropdownMenuItem<TaskPriority>(
+                                value: priority,
+                                child: Text(priority.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              _priority = value;
+                              _fieldErrors.remove('priority');
+                            });
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      InputDecorator(
+                        decoration: const InputDecoration(
+                          labelText: 'Due date (optional)',
+                          border: OutlineInputBorder(),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: _selectDueDate,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Text(
+                                    _dueDate == null
+                                        ? 'No due date'
+                                        : _formatDate(_dueDate!),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: _dueDate == null
+                                  ? 'Choose due date'
+                                  : 'Clear due date',
+                              onPressed: _dueDate == null
+                                  ? _selectDueDate
+                                  : () => setState(() => _dueDate = null),
+                              icon: Icon(
+                                _dueDate == null
+                                    ? Icons.calendar_month_outlined
+                                    : Icons.close,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      if (_isAdmin) _buildDepartmentField(),
+                      if (!_isAdmin)
+                        InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Department',
+                            border: OutlineInputBorder(),
+                          ),
+                          child: Text(
+                            widget.user.department?.name ??
+                                'Your department is unavailable.',
+                          ),
+                        ),
+                      if (!_isAdmin) const SizedBox(height: 8),
+                      if (_fieldErrors['task'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            _fieldErrors['task']!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _isSaving || _isLoadingDepartments
+                            ? null
+                            : _save,
+                        child: _isSaving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(_isEditing ? 'Save changes' : 'Create task'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDepartmentField() {
+    final error = _departmentError;
+    if (error != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            error,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton.icon(
+            onPressed: _isLoadingDepartments ? null : _loadDepartments,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
+      );
+    }
+    if (_isLoadingDepartments) {
+      return const LinearProgressIndicator();
+    }
+    return DropdownButtonFormField<int>(
+      initialValue: _departmentId,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'Department',
+        prefixIcon: const Icon(Icons.business_outlined),
+        errorText: _fieldErrors['department_id'],
+      ),
+      items: _departments
+          .map(
+            (department) => DropdownMenuItem<int>(
+              value: department.id,
+              child: Text(department.name, overflow: TextOverflow.ellipsis),
+            ),
+          )
+          .toList(growable: false),
+      validator: (value) => value == null ? 'Select a department.' : null,
+      onChanged: (value) => setState(() {
+        _departmentId = value;
+        _fieldErrors.remove('department_id');
+      }),
+    );
+  }
+
+  void _clearFieldError(String key) {
+    if (_fieldErrors.containsKey(key)) {
+      setState(() => _fieldErrors.remove(key));
+    }
+  }
+}
+
+String _formatDate(DateTime date) {
+  final local = date.toLocal();
+  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+      '${local.day.toString().padLeft(2, '0')}';
+}

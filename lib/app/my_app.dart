@@ -9,6 +9,7 @@ import '../features/auth/screens/role_home_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/dashboard/data/admin_dashboard_repository.dart';
 import '../features/dashboard/screens/admin_dashboard_screen.dart';
+import '../features/tasks/data/task_management_repository.dart';
 import '../features/users/data/user_management_repository.dart';
 
 class MyApp extends StatefulWidget {
@@ -16,11 +17,13 @@ class MyApp extends StatefulWidget {
     super.key,
     required this.authController,
     required this.adminDashboardRepository,
+    required this.taskManagementRepository,
     required this.userManagementRepository,
   });
 
   final AuthController authController;
   final AdminDashboardRepository adminDashboardRepository;
+  final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
 
   @override
@@ -61,12 +64,15 @@ class _MyAppState extends State<MyApp> {
                 return AdminDashboardScreen(
                   user: user,
                   repository: widget.adminDashboardRepository,
+                  taskManagementRepository: widget.taskManagementRepository,
                   userManagementRepository: widget.userManagementRepository,
                   onLogout: widget.authController.logout,
                 );
               }
               return RoleHomeScreen(
                 user: user,
+                taskManagementRepository: widget.taskManagementRepository,
+                userManagementRepository: widget.userManagementRepository,
                 onLogout: widget.authController.logout,
               );
           }
@@ -81,10 +87,6 @@ class _SessionLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

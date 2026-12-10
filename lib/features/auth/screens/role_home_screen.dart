@@ -1,16 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../tasks/data/task_management_repository.dart';
+import '../../tasks/screens/task_list_screen.dart';
+import '../../users/data/user_management_repository.dart';
 import '../models/auth_user.dart';
 
 class RoleHomeScreen extends StatelessWidget {
   const RoleHomeScreen({
     super.key,
     required this.user,
+    required this.taskManagementRepository,
+    required this.userManagementRepository,
     required this.onLogout,
   });
 
   final AuthUser user;
+  final TaskManagementRepository taskManagementRepository;
+  final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
 
   @override
@@ -58,10 +65,11 @@ class RoleHomeScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     Text(
                       workspaceTitle,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppTheme.navy,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: AppTheme.navy,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -81,12 +89,27 @@ class RoleHomeScreen extends StatelessWidget {
                       value: user.department?.name ?? 'Not assigned',
                     ),
                     const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TaskListScreen(
+                              user: user,
+                              repository: taskManagementRepository,
+                              userManagementRepository:
+                                  userManagementRepository,
+                              onLogout: onLogout,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.task_alt_outlined),
+                      label: const Text('Open tasks'),
+                    ),
+                    const SizedBox(height: 12),
                     const Text(
-                      'Your authenticated workspace is ready. Role dashboards will be added in a later milestone.',
-                      style: TextStyle(
-                        color: AppTheme.mutedText,
-                        height: 1.5,
-                      ),
+                      'View the tasks available to your account.',
+                      style: TextStyle(color: AppTheme.mutedText, height: 1.5),
                     ),
                   ],
                 ),

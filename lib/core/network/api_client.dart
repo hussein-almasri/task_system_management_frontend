@@ -11,6 +11,7 @@ abstract interface class ApiRequester {
   Future<Response<dynamic>> post(String path, {Object? data});
   Future<Response<dynamic>> put(String path, {Object? data});
   Future<Response<dynamic>> patch(String path, {Object? data});
+  Future<Response<dynamic>> delete(String path);
 }
 
 class ApiClient implements ApiRequester {
@@ -63,9 +64,12 @@ class ApiClient implements ApiRequester {
             exception.requestOptions,
             statusCode: exception.response?.statusCode,
             responseData: exception.response?.data,
-            exceptionType: exception.error?.runtimeType ?? exception.runtimeType,
+            exceptionType:
+                exception.error?.runtimeType ?? exception.runtimeType,
             exceptionMessage:
-                exception.message ?? exception.error?.toString() ?? 'No message',
+                exception.message ??
+                exception.error?.toString() ??
+                'No message',
           );
           handler.next(exception);
         },
@@ -141,6 +145,11 @@ class ApiClient implements ApiRequester {
   @override
   Future<Response<dynamic>> patch(String path, {Object? data}) {
     return _send(() => _dio.patch<dynamic>(path, data: data));
+  }
+
+  @override
+  Future<Response<dynamic>> delete(String path) {
+    return _send(() => _dio.delete<dynamic>(path));
   }
 
   Future<void> checkBackendConnectivity() async {

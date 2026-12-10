@@ -287,4 +287,9 @@ class _RecordingApiRequester implements ApiRequester {
     this.data = data;
     return _makeResponse('PATCH', path);
   }
+
+  @override
+  Future<Response<dynamic>> delete(String path) async {
+    return _makeResponse('DELETE', path);
+  }
 }

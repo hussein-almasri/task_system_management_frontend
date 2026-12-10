@@ -8,18 +8,22 @@ import '../data/admin_dashboard_repository.dart';
 import '../state/admin_dashboard_controller.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
+import '../../tasks/data/task_management_repository.dart';
+import '../../tasks/screens/task_list_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({
     super.key,
     required this.user,
     required this.repository,
+    required this.taskManagementRepository,
     required this.userManagementRepository,
     required this.onLogout,
   });
 
   final AuthUser user;
   final AdminDashboardRepository repository;
+  final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
 
@@ -154,10 +158,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             icon: Icons.apartment_outlined,
                           ),
                           const SizedBox(height: 10),
-                          const _ComingSoonTile(
+                          _ComingSoonTile(
                             title: 'Task Management',
                             description: 'Create and track work across teams.',
                             icon: Icons.task_alt_outlined,
+                            comingSoon: false,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TaskListScreen(
+                                    user: widget.user,
+                                    repository: widget.taskManagementRepository,
+                                    userManagementRepository:
+                                        widget.userManagementRepository,
+                                    onLogout: widget.onLogout,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
