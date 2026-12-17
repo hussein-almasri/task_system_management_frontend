@@ -8,6 +8,7 @@ class ApiEndpoints {
   static const users = 'users';
   static const roles = 'roles';
   static const tasks = 'tasks';
+  static const reports = 'reports';
   static const notifications = 'notifications';
   static const notificationsReadAll = '$notifications/read-all';
   static const healthCheck = '/up';

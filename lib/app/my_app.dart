@@ -11,6 +11,7 @@ import '../features/dashboard/data/admin_dashboard_repository.dart';
 import '../features/dashboard/screens/admin_dashboard_screen.dart';
 import '../features/departments/data/department_repository.dart';
 import '../features/notifications/data/notifications_repository.dart';
+import '../features/reports/data/reports_repository.dart';
 import '../features/tasks/data/task_management_repository.dart';
 import '../features/users/data/user_management_repository.dart';
 
@@ -21,6 +22,7 @@ class MyApp extends StatefulWidget {
     required this.adminDashboardRepository,
     required this.departmentRepository,
     required this.notificationsRepository,
+    required this.reportsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
   });
@@ -29,6 +31,7 @@ class MyApp extends StatefulWidget {
   final AdminDashboardRepository adminDashboardRepository;
   final DepartmentRepository departmentRepository;
   final NotificationsRepository notificationsRepository;
+  final ReportsRepository reportsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
 
@@ -74,6 +77,7 @@ class _MyAppState extends State<MyApp> {
                   notificationsRepository: widget.notificationsRepository,
                   taskManagementRepository: widget.taskManagementRepository,
                   userManagementRepository: widget.userManagementRepository,
+                  reportsRepository: widget.reportsRepository,
                   onLogout: widget.authController.logout,
                 );
               }
@@ -82,6 +86,7 @@ class _MyAppState extends State<MyApp> {
                 notificationsRepository: widget.notificationsRepository,
                 taskManagementRepository: widget.taskManagementRepository,
                 userManagementRepository: widget.userManagementRepository,
+                reportsRepository: widget.reportsRepository,
                 onLogout: widget.authController.logout,
               );
           }

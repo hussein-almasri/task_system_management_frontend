@@ -14,6 +14,8 @@ import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
 import '../../departments/data/department_repository.dart';
 import '../../departments/screens/department_list_screen.dart';
+import '../../reports/data/reports_repository.dart';
+import '../../reports/screens/reports_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({
@@ -24,6 +26,7 @@ class AdminDashboardScreen extends StatefulWidget {
     required this.notificationsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
+    required this.reportsRepository,
     required this.onLogout,
   });
 
@@ -33,6 +36,7 @@ class AdminDashboardScreen extends StatefulWidget {
   final NotificationsRepository notificationsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
+  final ReportsRepository reportsRepository;
   final Future<void> Function() onLogout;
 
   @override
@@ -196,6 +200,29 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   builder: (_) => TaskListScreen(
                                     user: widget.user,
                                     repository: widget.taskManagementRepository,
+                                    userManagementRepository:
+                                        widget.userManagementRepository,
+                                    onLogout: widget.onLogout,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 10),
+                          _ComingSoonTile(
+                            title: 'Reports & Analytics',
+                            description:
+                                'Review task trends and team statistics.',
+                            icon: Icons.analytics_outlined,
+                            comingSoon: false,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ReportsScreen(
+                                    user: widget.user,
+                                    repository: widget.reportsRepository,
+                                    departmentRepository:
+                                        widget.departmentRepository,
                                     userManagementRepository:
                                         widget.userManagementRepository,
                                     onLogout: widget.onLogout,

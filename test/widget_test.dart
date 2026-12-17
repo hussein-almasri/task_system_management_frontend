@@ -13,6 +13,9 @@ import 'package:task_system_management_frontend/features/departments/data/depart
 import 'package:task_system_management_frontend/features/departments/models/department.dart';
 import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
 import 'package:task_system_management_frontend/features/notifications/models/task_notification.dart';
+import 'package:task_system_management_frontend/features/reports/data/reports_repository.dart';
+import 'package:task_system_management_frontend/features/reports/models/reports_filters.dart';
+import 'package:task_system_management_frontend/features/reports/models/reports_report.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
@@ -30,6 +33,7 @@ void main() {
           adminDashboardRepository: _TestDashboardRepository(0),
           departmentRepository: _TestDepartmentRepository(),
           notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
           taskManagementRepository: _TestTaskRepository(),
           userManagementRepository: _TestUserRepository(),
         ),
@@ -59,6 +63,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -89,6 +94,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -121,6 +127,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -147,6 +154,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(0),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -169,6 +177,7 @@ void main() {
         adminDashboardRepository: _RetryDashboardRepository(),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -196,6 +205,7 @@ void main() {
         ),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -215,6 +225,7 @@ void main() {
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -248,6 +259,7 @@ void main() {
           adminDashboardRepository: _TestDashboardRepository(0),
           departmentRepository: _TestDepartmentRepository(),
           notificationsRepository: _TestNotificationsRepository(unreadCount: 2),
+          reportsRepository: _TestReportsRepository(),
           taskManagementRepository: _TestTaskRepository(),
           userManagementRepository: _TestUserRepository(),
         ),
@@ -266,6 +278,42 @@ void main() {
         findsOneWidget,
         reason: user.role.label,
       );
+    }
+  });
+
+  testWidgets('reports entry point opens a report for every role', (
+    tester,
+  ) async {
+    for (final user in [
+      _adminUser(),
+      _departmentManagerUser(),
+      _employeeUser(),
+    ]) {
+      final controller = AuthController(
+        _TestAuthRepository(restoredUser: user),
+      );
+      await tester.pumpWidget(
+        MyApp(
+          key: ValueKey<String>('reports-${user.role.apiName}'),
+          authController: controller,
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final entry = find.text('Reports & Analytics');
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Total tasks'), findsOneWidget, reason: user.role.label);
+      expect(tester.takeException(), isNull);
     }
   });
 }
@@ -443,6 +491,49 @@ class _TestNotificationsRepository implements NotificationsRepository {
   @override
   Future<int> markAllAsRead() {
     throw UnimplementedError();
+  }
+}
+
+class _TestReportsRepository implements ReportsRepository {
+  @override
+  Future<ReportsReport> getReport(ReportsFilters filters) async {
+    return ReportsReport.fromResponse({
+      'data': {
+        'filters_applied': {
+          'from': null,
+          'to': null,
+          'department_id': null,
+          'employee_id': null,
+          'status': null,
+          'priority': null,
+          'interval': 'day',
+          'snapshot_range': 'all_time',
+          'trend_from': '2026-12-01',
+          'trend_to': '2026-12-30',
+          'overdue_as_of': '2026-12-30',
+          'timezone': 'UTC',
+        },
+        'generated_at': '2026-12-30T12:30:00+00:00',
+        'overview': {
+          'total_tasks': 1,
+          'completed_tasks': 0,
+          'pending_tasks': 1,
+          'in_progress_tasks': 0,
+          'on_hold_tasks': 0,
+          'cancelled_tasks': 0,
+          'overdue_tasks': 0,
+        },
+        'status_distribution': [
+          {'status': 'pending', 'count': 1},
+        ],
+        'priority_distribution': [
+          {'priority': 'low', 'count': 1},
+        ],
+        'completion_trend': [],
+        'department_statistics': [],
+        'employee_statistics': [],
+      },
+    });
   }
 }
 

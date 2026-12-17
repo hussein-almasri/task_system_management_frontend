@@ -5,6 +5,8 @@ import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
 import '../../notifications/data/notifications_repository.dart';
 import '../../notifications/screens/notification_entry_button.dart';
+import '../../reports/data/reports_repository.dart';
+import '../../reports/screens/reports_screen.dart';
 import '../../users/data/user_management_repository.dart';
 import '../models/auth_user.dart';
 
@@ -15,6 +17,7 @@ class RoleHomeScreen extends StatelessWidget {
     required this.notificationsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
+    required this.reportsRepository,
     required this.onLogout,
   });
 
@@ -22,6 +25,7 @@ class RoleHomeScreen extends StatelessWidget {
   final NotificationsRepository notificationsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
+  final ReportsRepository reportsRepository;
   final Future<void> Function() onLogout;
 
   @override
@@ -121,6 +125,24 @@ class RoleHomeScreen extends StatelessWidget {
                     const Text(
                       'View the tasks available to your account.',
                       style: TextStyle(color: AppTheme.mutedText, height: 1.5),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ReportsScreen(
+                              user: user,
+                              repository: reportsRepository,
+                              userManagementRepository:
+                                  userManagementRepository,
+                              onLogout: onLogout,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.analytics_outlined),
+                      label: const Text('Reports & Analytics'),
                     ),
                   ],
                 ),
