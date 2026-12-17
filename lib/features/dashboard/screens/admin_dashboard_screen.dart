@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
@@ -312,7 +314,7 @@ class _AccountCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${user.role.label} · ${user.department?.name ?? 'No department'}',
+                    '${AppLocalizations.of(context).appRole(user.role)} · ${user.department?.name ?? AppLocalizations.of(context).noDepartmentOption}',
                     style: const TextStyle(
                       color: AppTheme.navyLight,
                       fontSize: 12,
@@ -374,7 +376,11 @@ class _MetricGrid extends StatelessWidget {
               child: _MetricCard(
                 title: AppLocalizations.of(context)
                     .fromEnglishSource('Total departments'),
-                value: departmentCount?.toString() ?? '—',
+                value: departmentCount == null
+                    ? '—'
+                    : intl.NumberFormat.decimalPattern(
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ).format(departmentCount),
                 caption: 'Company departments',
                 icon: Icons.apartment_outlined,
               ),

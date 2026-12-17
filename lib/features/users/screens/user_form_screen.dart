@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
+import 'package:task_system_management_frontend/l10n/localized_error.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -88,11 +90,19 @@ class _UserFormScreenState extends State<UserFormScreen> {
     }
     final role = _selectedRole;
     if (role == null || !_isSupportedRole(role.name)) {
-      setState(() => _fieldErrors['role_id'] = 'Select a supported role.');
+      setState(
+        () =>
+            _fieldErrors['role_id'] = AppLocalizations.of(context)
+                .selectSupportedRole,
+      );
       return;
     }
     if (_departmentRequired && _departmentId == null) {
-      setState(() => _fieldErrors['department_id'] = 'Select a department.');
+      setState(
+        () =>
+            _fieldErrors['department_id'] = AppLocalizations.of(context)
+                .selectDepartmentError,
+      );
       return;
     }
 
@@ -129,31 +139,36 @@ class _UserFormScreenState extends State<UserFormScreen> {
         setState(() {
           _fieldErrors.addAll(
             exception.fieldErrors.map(
-              (key, messages) => MapEntry(
-                key,
-                messages.isEmpty ? exception.message : messages.first,
-              ),
+              (key, messages) =>
+                  MapEntry(key, AppLocalizations.of(context).validationFailed),
             ),
           );
         });
         if (exception.fieldErrors.isEmpty) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(exception.message)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                localizedError(
+                  context,
+                  exception.message,
+                  statusCode: exception.statusCode,
+                ),
+              ),
+            ),
+          );
         }
       }
     } on AppException catch (exception) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(exception.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedError(context, exception.message))),
+        );
       }
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              AppLocalizations.of(context)
-                  .fromEnglishSource('The saved user could not be read.'),
-            ),
+            content: Text(AppLocalizations.of(context).userSavedReadError),
           ),
         );
       }
@@ -172,7 +187,13 @@ class _UserFormScreenState extends State<UserFormScreen> {
   Widget build(BuildContext context) {
     if (widget.admin.role != AppRole.admin) {
       return Scaffold(
-        appBar: AppBar(title: Text(_isEditing ? 'Edit user' : 'Create user')),
+        appBar: AppBar(
+          title: Text(
+            _isEditing
+                ? AppLocalizations.of(context).editUser
+                : AppLocalizations.of(context).createUser,
+          ),
+        ),
         body: Center(
           child: Text(
             AppLocalizations.of(
@@ -186,7 +207,13 @@ class _UserFormScreenState extends State<UserFormScreen> {
     final roles = widget.roles.where((role) => _isSupportedRole(role.name));
     final departmentsEnabled = _departmentRequired;
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit user' : 'Create user')),
+      appBar: AppBar(
+        title: Text(
+          _isEditing
+              ? AppLocalizations.of(context).editUser
+              : AppLocalizations.of(context).createUser,
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -201,8 +228,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                     children: [
                       Text(
                         _isEditing
-                            ? 'Update account information'
-                            : 'Add a new account',
+                            ? AppLocalizations.of(context).updateAccountInfo
+                            : AppLocalizations.of(context).addNewAccount,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppTheme.navy,
                           fontWeight: FontWeight.w700,
@@ -213,23 +240,20 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         title: AppLocalizations.of(context)
                             .fromEnglishSource('Account details'),
                         subtitle: AppLocalizations.of(context)
-                            .fromEnglishSource(
-                              'Enter the account holder’s identity and sign-in details.',
-                            ),
+                            .accountIdentityDetails,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)
-                              .fromEnglishSource('Full name'),
+                          labelText: AppLocalizations.of(context).fullName,
                           prefixIcon: const Icon(Icons.person_outline),
                           errorText: _fieldErrors['name'],
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? 'Enter the user’s name.'
+                            ? AppLocalizations.of(context).userNameRequired
                             : null,
                         onChanged: (_) => _clearFieldError('name'),
                       ),
@@ -255,8 +279,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         enableSuggestions: false,
                         decoration: InputDecoration(
                           labelText: _isEditing
-                              ? 'New password (optional)'
-                              : 'Password',
+                              ? AppLocalizations.of(context).newPasswordOptional
+                              : AppLocalizations.of(context).password,
                           prefixIcon: const Icon(Icons.lock_outline),
                           errorText: _fieldErrors['password'],
                           suffixIcon: IconButton(
@@ -281,9 +305,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         title: AppLocalizations.of(context)
                             .fromEnglishSource('Access and department'),
                         subtitle: AppLocalizations.of(context)
-                            .fromEnglishSource(
-                              'Choose the role and required department.',
-                            ),
+                            .chooseRoleDepartment,
                       ),
                       const SizedBox(height: 14),
                       DropdownButtonFormField<int>(
@@ -299,12 +321,16 @@ class _UserFormScreenState extends State<UserFormScreen> {
                             .map(
                               (role) => DropdownMenuItem<int>(
                                 value: role.id,
-                                child: Text(role.label),
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .roleApiName(role.name),
+                                ),
                               ),
                             )
                             .toList(),
-                        validator: (value) =>
-                            value == null ? 'Select a role.' : null,
+                        validator: (value) => value == null
+                            ? AppLocalizations.of(context).selectRole
+                            : null,
                         onChanged: (value) {
                           setState(() {
                             _roleId = value;
@@ -321,8 +347,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: departmentsEnabled
-                              ? 'Department'
-                              : 'Department (not required for administrators)',
+                              ? AppLocalizations.of(context).department
+                              : AppLocalizations.of(context)
+                                    .departmentNotRequiredForAdmins,
                           prefixIcon: const Icon(Icons.business_outlined),
                           errorText: _fieldErrors['department_id'],
                         ),
@@ -346,7 +373,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         ],
                         validator: (value) =>
                             departmentsEnabled && value == null
-                            ? 'Select a department.'
+                            ? AppLocalizations.of(context).selectDepartmentError
                             : null,
                         onChanged: departmentsEnabled
                             ? (value) {
@@ -369,7 +396,11 @@ class _UserFormScreenState extends State<UserFormScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(_isEditing ? 'Save changes' : 'Create user'),
+                            : Text(
+                                _isEditing
+                                    ? AppLocalizations.of(context).saveChanges
+                                    : AppLocalizations.of(context).createUser,
+                              ),
                       ),
                     ],
                   ),
@@ -385,19 +416,21 @@ class _UserFormScreenState extends State<UserFormScreen> {
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) {
-      return 'Enter an email address.';
+      return AppLocalizations.of(context).emailEnter;
     }
     final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    return emailPattern.hasMatch(email) ? null : 'Enter a valid email address.';
+    return emailPattern.hasMatch(email)
+        ? null
+        : AppLocalizations.of(context).emailInvalid;
   }
 
   String? _validatePassword(String? value) {
     final password = value ?? '';
     if (!_isEditing && password.isEmpty) {
-      return 'Enter a password.';
+      return AppLocalizations.of(context).passwordEnter;
     }
     if (password.isNotEmpty && (password.length < 8 || password.length > 128)) {
-      return 'Password must be between 8 and 128 characters.';
+      return AppLocalizations.of(context).passwordLength;
     }
     return null;
   }

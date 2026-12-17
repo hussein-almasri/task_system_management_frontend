@@ -1,3 +1,4 @@
+import 'package:task_system_management_frontend/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
@@ -166,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create user'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter the user’s name.'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().userNameRequired), findsOneWidget);
     expect(find.text('Enter an email address.'), findsOneWidget);
     expect(find.text('Enter a password.'), findsOneWidget);
     expect(find.text('Select a role.'), findsOneWidget);
@@ -248,7 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter the user’s name.'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().userNameRequired), findsOneWidget);
     expect(find.text('Enter an email address.'), findsOneWidget);
     expect(repository.updateCalled, isFalse);
 

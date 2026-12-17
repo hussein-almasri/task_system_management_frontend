@@ -159,7 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTasks => 'No tasks found';
 
   @override
-  String get noNotifications => 'You’re all caught up';
+  String get noNotifications => 'You are all caught up';
 
   @override
   String get applyFilters => 'Apply filters';
@@ -425,7 +425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendInterval => 'Trend interval';
 
   @override
-  String get searchDepartments => 'Search departments';
+  String get searchDepartments => 'Search departments by name';
 
   @override
   String get permissionTaskManage =>
@@ -491,13 +491,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDepartmentsConfigured => 'No departments are configured yet.';
 
   @override
-  String get loadingDepartmentSummary => 'Loading department summary…';
+  String get loadingDepartmentSummary => 'Loading department summary...';
 
   @override
   String get reportsUnavailable => 'Reports are unavailable right now.';
 
   @override
-  String get emptyNotifications => 'You’re all caught up';
+  String get emptyNotifications => 'You are all caught up';
 
   @override
   String get unreadNotifications => 'Unread notifications';
@@ -685,7 +685,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completion => 'Completion';
 
   @override
-  String get noDepartmentStatistics => 'No department statistics available';
+  String get noDepartmentStatistics =>
+      'No department statistics for the selected filters.';
 
   @override
   String get departmentStatisticsDescription =>
@@ -937,4 +938,270 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userNoAccess => 'You do not have permission to view this user.';
+
+  @override
+  String get myWorkspace => 'My workspace';
+
+  @override
+  String get notAvailableYet => 'Not available yet';
+
+  @override
+  String get systemOverview => 'System overview';
+
+  @override
+  String get totalUsers => 'Total users';
+
+  @override
+  String get employeeStatistics => 'Employee statistics';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get fromDate => 'From date';
+
+  @override
+  String get toDate => 'To date';
+
+  @override
+  String get employeeStatsEmpty =>
+      'No employee statistics for the selected filters.';
+
+  @override
+  String get taskReports => 'Task reports';
+
+  @override
+  String get createdBy => 'Created by';
+
+  @override
+  String get updateStatus => 'Update status';
+
+  @override
+  String usersCount(Object count) {
+    return '$count users';
+  }
+
+  @override
+  String userCount(Object count) {
+    return '$count user';
+  }
+
+  @override
+  String get accountHolderDescription =>
+      'Enter the account holder?s identity and sign-in details.';
+
+  @override
+  String get updateAccountInfo => 'Update account information';
+
+  @override
+  String get addNewAccount => 'Add a new account';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get userNameRequired => 'Enter your name.';
+
+  @override
+  String get newPasswordOptional => 'New password (optional)';
+
+  @override
+  String get departmentNotRequiredForAdmins =>
+      'Department (not required for administrators)';
+
+  @override
+  String get emailEnter => 'Enter an email address.';
+
+  @override
+  String get passwordEnter => 'Enter a password.';
+
+  @override
+  String get passwordLength => 'Password must be between 8 and 128 characters.';
+
+  @override
+  String get accountCannotDeactivate => 'Your account cannot be deactivated';
+
+  @override
+  String get unnamedUser => 'Unnamed user';
+
+  @override
+  String get emailNotProvided => 'No email provided';
+
+  @override
+  String get accountStatus => 'Account status';
+
+  @override
+  String get usersCouldNotLoad => 'Users could not be loaded.';
+
+  @override
+  String get searchNameEmail => 'Search name or email';
+
+  @override
+  String get filterByDepartment => 'Filter by department';
+
+  @override
+  String get noMatchingUsers => 'No matching users';
+
+  @override
+  String get adjustSearchFilters => 'Try adjusting your search or filters.';
+
+  @override
+  String get anyDate => 'Any date';
+
+  @override
+  String totalTasksMetric(Object count) {
+    return 'Total tasks: $count';
+  }
+
+  @override
+  String statusMetric(Object count, Object status) {
+    return '$status: $count';
+  }
+
+  @override
+  String overdueTasksMetric(Object count) {
+    return 'Overdue tasks: $count';
+  }
+
+  @override
+  String completionRate(Object rate) {
+    return 'Completion rate: $rate%';
+  }
+
+  @override
+  String assignedTasksMetric(Object count) {
+    return 'Assigned tasks: $count';
+  }
+
+  @override
+  String responsibleTasksMetric(Object count) {
+    return 'Responsible tasks: $count';
+  }
+
+  @override
+  String overdueAssignedTasksMetric(Object count) {
+    return 'Overdue assigned tasks: $count';
+  }
+
+  @override
+  String get completionRateLabel => 'Completion rate';
+
+  @override
+  String get reportStatusDistribution => 'Status distribution';
+
+  @override
+  String get reportPriorityDistribution => 'Priority distribution';
+
+  @override
+  String get completionTransitions => 'Recorded completion transitions';
+
+  @override
+  String get completionTransitionsDescription =>
+      'Based on available task history; this may not represent complete historical performance.';
+
+  @override
+  String get departmentStatistics => 'Department statistics';
+
+  @override
+  String get currentAssignmentsOnly =>
+      'Current assignments only; counts are not productivity or effort measures.';
+
+  @override
+  String get snapshotMetricDescription =>
+      'Snapshot metrics use task creation dates. Completion trends show recorded status transitions.';
+
+  @override
+  String get noCompletionTransitions =>
+      'No recorded completion transitions for this period.';
+
+  @override
+  String get adminWorkspace => 'Administrator workspace';
+
+  @override
+  String get managerWorkspace => 'Department manager workspace';
+
+  @override
+  String signedInAs(Object name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get viewTasksAccount => 'View the tasks available to your account.';
+
+  @override
+  String chooseDateLabel(Object label) {
+    return 'Choose $label';
+  }
+
+  @override
+  String get accountIdentityDetails =>
+      'Enter the account holder\'s identity and sign-in details.';
+
+  @override
+  String get chooseRoleDepartment => 'Choose the role and required department.';
+
+  @override
+  String get assignedUsers => 'Assigned users';
+
+  @override
+  String get refreshComments => 'Refresh comments';
+
+  @override
+  String get addComment => 'Add a comment';
+
+  @override
+  String get uploadAttachment => 'Upload attachment';
+
+  @override
+  String get departmentId => 'Department ID';
+
+  @override
+  String get departmentFormIntro =>
+      'Add a recognizable name and optional description.';
+
+  @override
+  String get departmentName => 'Department name';
+
+  @override
+  String get optionalDescription => 'Description (optional)';
+
+  @override
+  String get refreshDepartments => 'Refresh departments';
+
+  @override
+  String get managementSection => 'Management';
+
+  @override
+  String get manageAccountsAccess => 'Manage company accounts and access.';
+
+  @override
+  String get manageDepartmentsDescriptions =>
+      'Manage company departments and descriptions.';
+
+  @override
+  String get taskManagementSection => 'Task Management';
+
+  @override
+  String get createTrackWork => 'Create and track work across teams.';
+
+  @override
+  String get reviewTaskTrends => 'Review task trends and team statistics.';
+
+  @override
+  String get organizationOverview =>
+      'Here is an overview of your organization.';
+
+  @override
+  String get totalDepartmentsLabel => 'Total departments';
+
+  @override
+  String get departmentCountExplanation =>
+      'The department total is based on the complete API collection.';
+
+  @override
+  String get dashboardStatsUnavailable =>
+      'Some dashboard statistics are not available yet.';
+
+  @override
+  String get comingSoonLabel => 'Coming soon';
 }

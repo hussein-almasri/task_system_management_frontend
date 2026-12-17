@@ -159,7 +159,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noTasks => 'لم يتم العثور على مهام';
 
   @override
-  String get noNotifications => 'لا توجد إشعارات جديدة';
+  String get noNotifications => 'أنت مطّلع على كل جديد';
 
   @override
   String get applyFilters => 'تطبيق عوامل التصفية';
@@ -425,7 +425,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trendInterval => 'الفترة الزمنية للمخطط';
 
   @override
-  String get searchDepartments => 'ابحث في الأقسام';
+  String get searchDepartments => 'البحث عن الأقسام بالاسم';
 
   @override
   String get permissionTaskManage => 'ليس لديك صلاحية لإدارة المهام.';
@@ -485,13 +485,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDepartmentsConfigured => 'لم يتم إعداد أي أقسام بعد.';
 
   @override
-  String get loadingDepartmentSummary => 'جارٍ تحميل ملخص الأقسام…';
+  String get loadingDepartmentSummary => 'جارٍ تحميل ملخص الأقسام...';
 
   @override
   String get reportsUnavailable => 'التقارير غير متاحة الآن.';
 
   @override
-  String get emptyNotifications => 'لا توجد إشعارات جديدة';
+  String get emptyNotifications => 'أنت مطّلع على كل جديد';
 
   @override
   String get unreadNotifications => 'إشعارات غير مقروءة';
@@ -674,7 +674,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get completion => 'الإنجاز';
 
   @override
-  String get noDepartmentStatistics => 'لا تتوفر إحصاءات للأقسام';
+  String get noDepartmentStatistics =>
+      'لا توجد إحصاءات للأقسام وفق عوامل التصفية المحددة.';
 
   @override
   String get departmentStatisticsDescription =>
@@ -918,4 +919,267 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get userNoAccess => 'ليس لديك صلاحية لعرض هذا المستخدم.';
+
+  @override
+  String get myWorkspace => 'مساحة عملي';
+
+  @override
+  String get notAvailableYet => 'غير متاح حاليًا';
+
+  @override
+  String get systemOverview => 'نظرة عامة على النظام';
+
+  @override
+  String get totalUsers => 'إجمالي المستخدمين';
+
+  @override
+  String get employeeStatistics => 'إحصاءات الموظف';
+
+  @override
+  String get filters => 'عوامل التصفية';
+
+  @override
+  String get fromDate => 'من تاريخ';
+
+  @override
+  String get toDate => 'إلى تاريخ';
+
+  @override
+  String get employeeStatsEmpty =>
+      'لا توجد إحصاءات للموظف وفق عوامل التصفية المحددة.';
+
+  @override
+  String get taskReports => 'تقارير المهام';
+
+  @override
+  String get createdBy => 'أنشأه';
+
+  @override
+  String get updateStatus => 'تحديث الحالة';
+
+  @override
+  String usersCount(Object count) {
+    return '$count مستخدمين';
+  }
+
+  @override
+  String userCount(Object count) {
+    return 'مستخدم واحد ($count)';
+  }
+
+  @override
+  String get accountHolderDescription =>
+      'أدخل بيانات صاحب الحساب وبيانات تسجيل الدخول.';
+
+  @override
+  String get updateAccountInfo => 'تحديث معلومات الحساب';
+
+  @override
+  String get addNewAccount => 'إضافة حساب جديد';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get userNameRequired => 'أدخل الاسم.';
+
+  @override
+  String get newPasswordOptional => 'كلمة مرور جديدة (اختياري)';
+
+  @override
+  String get departmentNotRequiredForAdmins => 'القسم (غير مطلوب للمسؤولين)';
+
+  @override
+  String get emailEnter => 'أدخل عنوان البريد الإلكتروني.';
+
+  @override
+  String get passwordEnter => 'أدخل كلمة المرور.';
+
+  @override
+  String get passwordLength => 'يجب أن تتراوح كلمة المرور بين 8 و128 حرفًا.';
+
+  @override
+  String get accountCannotDeactivate => 'لا يمكن تعطيل هذا الحساب';
+
+  @override
+  String get unnamedUser => 'مستخدم بلا اسم';
+
+  @override
+  String get emailNotProvided => 'لم يُقدّم عنوان بريد إلكتروني';
+
+  @override
+  String get accountStatus => 'حالة الحساب';
+
+  @override
+  String get usersCouldNotLoad => 'تعذّر تحميل المستخدمين.';
+
+  @override
+  String get searchNameEmail => 'البحث بالاسم أو البريد الإلكتروني';
+
+  @override
+  String get filterByDepartment => 'تصفية حسب القسم';
+
+  @override
+  String get noMatchingUsers => 'لا يوجد مستخدمون مطابقون';
+
+  @override
+  String get adjustSearchFilters => 'جرّب تعديل البحث أو عوامل التصفية.';
+
+  @override
+  String get anyDate => 'أي تاريخ';
+
+  @override
+  String totalTasksMetric(Object count) {
+    return 'إجمالي المهام: $count';
+  }
+
+  @override
+  String statusMetric(Object count, Object status) {
+    return '$status: $count';
+  }
+
+  @override
+  String overdueTasksMetric(Object count) {
+    return 'المهام المتأخرة: $count';
+  }
+
+  @override
+  String completionRate(Object rate) {
+    return 'نسبة الإنجاز: $rate٪';
+  }
+
+  @override
+  String assignedTasksMetric(Object count) {
+    return 'المهام المسندة: $count';
+  }
+
+  @override
+  String responsibleTasksMetric(Object count) {
+    return 'المهام المسندة إليّ: $count';
+  }
+
+  @override
+  String overdueAssignedTasksMetric(Object count) {
+    return 'المهام المسندة المتأخرة: $count';
+  }
+
+  @override
+  String get completionRateLabel => 'نسبة الإنجاز';
+
+  @override
+  String get reportStatusDistribution => 'توزيع الحالات';
+
+  @override
+  String get reportPriorityDistribution => 'توزيع الأولويات';
+
+  @override
+  String get completionTransitions => 'انتقالات المهام إلى حالة الإنجاز';
+
+  @override
+  String get completionTransitionsDescription =>
+      'يعرض هذا المخطط عدد المهام التي انتقلت إلى حالة الإنجاز خلال الفترة المحددة.';
+
+  @override
+  String get departmentStatistics => 'إحصاءات الأقسام';
+
+  @override
+  String get currentAssignmentsOnly =>
+      'تعرض الإحصاءات الحالية فقط الإسنادات النشطة في وقت الطلب.';
+
+  @override
+  String get snapshotMetricDescription =>
+      'المهام المسندة والمهام المتأخرة ونسبة الإنجاز هي مقاييس حالية. أما عدد المهام المكتملة فيعتمد على الفترة المحددة.';
+
+  @override
+  String get noCompletionTransitions =>
+      'لم تُسجّل انتقالات إلى حالة الإنجاز ضمن هذه الفترة.';
+
+  @override
+  String get adminWorkspace => 'مساحة عمل المسؤول';
+
+  @override
+  String get managerWorkspace => 'مساحة عمل مدير القسم';
+
+  @override
+  String signedInAs(Object name) {
+    return 'تم تسجيل الدخول باسم $name';
+  }
+
+  @override
+  String get viewTasksAccount => 'عرض المهام وإدارة الحساب.';
+
+  @override
+  String chooseDateLabel(Object label) {
+    return 'اختيار $label';
+  }
+
+  @override
+  String get accountIdentityDetails =>
+      'أدخل بيانات صاحب الحساب وبيانات تسجيل الدخول.';
+
+  @override
+  String get chooseRoleDepartment => 'اختر الدور والقسم المطلوب.';
+
+  @override
+  String get assignedUsers => 'المستخدمون المعيّنون';
+
+  @override
+  String get refreshComments => 'تحديث التعليقات';
+
+  @override
+  String get addComment => 'إضافة تعليق';
+
+  @override
+  String get uploadAttachment => 'رفع مرفق';
+
+  @override
+  String get departmentId => 'معرّف القسم';
+
+  @override
+  String get departmentFormIntro =>
+      'Add a recognizable name and optional description.';
+
+  @override
+  String get departmentName => 'اسم القسم';
+
+  @override
+  String get optionalDescription => 'الوصف (اختياري)';
+
+  @override
+  String get refreshDepartments => 'تحديث الأقسام';
+
+  @override
+  String get managementSection => 'الإدارة';
+
+  @override
+  String get manageAccountsAccess => 'إدارة حسابات الشركة وصلاحيات الوصول.';
+
+  @override
+  String get manageDepartmentsDescriptions => 'إدارة أقسام الشركة وأوصافها.';
+
+  @override
+  String get taskManagementSection => 'إدارة المهام';
+
+  @override
+  String get createTrackWork => 'إنشاء الأعمال ومتابعتها بين الفرق.';
+
+  @override
+  String get reviewTaskTrends => 'مراجعة اتجاهات المهام وإحصاءات الفرق.';
+
+  @override
+  String get organizationOverview => 'إليك نظرة عامة على مؤسستك.';
+
+  @override
+  String get totalDepartmentsLabel => 'إجمالي الأقسام';
+
+  @override
+  String get departmentCountExplanation =>
+      'يعتمد إجمالي الأقسام على مجموعة بيانات API الكاملة.';
+
+  @override
+  String get dashboardStatsUnavailable =>
+      'بعض إحصاءات لوحة المعلومات غير متاحة بعد.';
+
+  @override
+  String get comingSoonLabel => 'قريبًا';
 }

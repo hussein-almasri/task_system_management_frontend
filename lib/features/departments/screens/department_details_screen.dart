@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
@@ -206,12 +207,12 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
                 _DepartmentDetailRow(
                   label: AppLocalizations.of(context)
                       .fromEnglishSource('Created'),
-                  value: _formatDate(department.createdAt),
+                  value: _formatDate(context, department.createdAt),
                 ),
                 _DepartmentDetailRow(
                   label: AppLocalizations.of(context)
                       .fromEnglishSource('Last updated'),
-                  value: _formatDate(department.updatedAt),
+                  value: _formatDate(context, department.updatedAt),
                 ),
               ],
             ),
@@ -307,11 +308,8 @@ class _DepartmentDetailsDenied extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime? date) {
-  if (date == null) {
-    return 'Unavailable';
-  }
-  final local = date.toLocal();
-  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
-      '${local.day.toString().padLeft(2, '0')}';
+String _formatDate(BuildContext context, DateTime? date) {
+  if (date == null) return AppLocalizations.of(context).dateUnavailable;
+  return intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+      .format(date.toLocal());
 }

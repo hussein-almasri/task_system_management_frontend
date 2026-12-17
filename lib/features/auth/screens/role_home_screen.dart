@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
 
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
@@ -34,9 +35,9 @@ class RoleHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final workspaceTitle = switch (user.role) {
-      AppRole.admin => 'Administrator workspace',
-      AppRole.departmentManager => 'Department manager workspace',
-      AppRole.employee => 'My workspace',
+      AppRole.admin => AppLocalizations.of(context).adminWorkspace,
+      AppRole.departmentManager => AppLocalizations.of(context).managerWorkspace,
+      AppRole.employee => AppLocalizations.of(context).myWorkspace,
     };
 
     return Scaffold(
@@ -79,7 +80,7 @@ class RoleHomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Signed in as ${user.name}',
+                      AppLocalizations.of(context).signedInAs(user.name),
                       style: const TextStyle(
                         color: AppTheme.mutedText,
                         fontSize: 16,
@@ -96,12 +97,12 @@ class RoleHomeScreen extends StatelessWidget {
                     _ProfileRow(
                       label: AppLocalizations.of(context)
                           .fromEnglishSource('Role'),
-                      value: user.role.label,
+                      value: AppLocalizations.of(context).appRole(user.role),
                     ),
                     _ProfileRow(
                       label: AppLocalizations.of(context)
                           .fromEnglishSource('Department'),
-                      value: user.department?.name ?? 'Not assigned',
+                      value: user.department?.name ?? AppLocalizations.of(context).notAssigned,
                     ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
@@ -127,7 +128,7 @@ class RoleHomeScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       AppLocalizations.of(context).fromEnglishSource(
-                        'View the tasks available to your account.',
+                        AppLocalizations.of(context).viewTasksAccount,
                       ),
                       style: TextStyle(color: AppTheme.mutedText, height: 1.5),
                     ),

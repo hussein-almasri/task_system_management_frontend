@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
+import 'package:task_system_management_frontend/l10n/localized_error.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -100,15 +103,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
         _isLoadingFilterOptions = false;
       });
     } on ApiException catch (exception) {
-      _setFilterOptionsError(exception.message);
+      _setFilterOptionsError(localizedError(context, exception.message, statusCode: exception.statusCode));
       if (exception.statusCode == 401) {
         _logoutForExpiredSessionStarted = true;
         unawaited(widget.onLogout());
       }
     } on AppException catch (exception) {
-      _setFilterOptionsError(exception.message);
+      _setFilterOptionsError(localizedError(context, exception.message));
     } on FormatException {
-      _setFilterOptionsError('Filter options could not be read.');
+      _setFilterOptionsError(AppLocalizations.of(context).unknownError);
     }
   }
 
@@ -196,7 +199,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           children: [
             const SizedBox(height: 100),
             _ErrorNotice(
-              message: state.errorMessage ?? 'Reports could not be loaded.',
+              message: localizedError(context, state.errorMessage ?? AppLocalizations.of(context).unknownError),
               onRetry: _controller.load,
             ),
           ],
@@ -227,9 +230,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    AppLocalizations.of(context).fromEnglishSource(
-                      'Snapshot metrics use task creation dates. Completion trends show recorded status transitions.',
-                    ),
+                    AppLocalizations.of(context).snapshotMetricDescription,
                     style: TextStyle(color: AppTheme.mutedText, height: 1.4),
                   ),
                   if (state.isRefreshing) ...[
@@ -254,12 +255,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 16),
                   _ReportsSection(
                     title: AppLocalizations.of(context)
-                        .fromEnglishSource('Status distribution'),
+                        .reportStatusDistribution,
                     child: _DistributionList(
                       rows: [
                         for (final status in TaskStatus.values)
                           _DistributionRow(
-                            label: status.label,
+                            label: AppLocalizations.of(context).taskStatus(status),
                             count: _statusCount(
                               report.statusDistribution,
                               status,
@@ -271,12 +272,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 16),
                   _ReportsSection(
                     title: AppLocalizations.of(context)
-                        .fromEnglishSource('Priority distribution'),
+                        .reportPriorityDistribution,
                     child: _DistributionList(
                       rows: [
                         for (final priority in TaskPriority.values)
                           _DistributionRow(
-                            label: priority.label,
+                            label: AppLocalizations.of(context).taskPriority(priority),
                             count: _priorityCount(
                               report.priorityDistribution,
                               priority,
@@ -288,17 +289,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 16),
                   _ReportsSection(
                     title: AppLocalizations.of(context)
-                        .fromEnglishSource('Recorded completion transitions'),
-                    subtitle: AppLocalizations.of(context).fromEnglishSource(
-                      'Based on available task history; this may not represent complete historical performance.',
-                    ),
+                        .completionTransitions,
+                    subtitle: AppLocalizations.of(context).completionTransitionsDescription,
                     child: _CompletionTrend(points: report.completionTrend),
                   ),
                   if (report.departmentStatistics != null) ...[
                     const SizedBox(height: 16),
                     _ReportsSection(
                       title: AppLocalizations.of(context)
-                          .fromEnglishSource('Department statistics'),
+                          .departmentStatistics,
                       child: _DepartmentStatisticsList(
                         departments: report.departmentStatistics!,
                       ),
@@ -308,9 +307,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   _ReportsSection(
                     title: AppLocalizations.of(context)
                         .fromEnglishSource('Employee statistics'),
-                    subtitle: AppLocalizations.of(context).fromEnglishSource(
-                      'Current assignments only; counts are not productivity or effort measures.',
-                    ),
+                    subtitle: AppLocalizations.of(context).currentAssignmentsOnly,
                     child: _EmployeeStatisticsList(
                       employees: report.employeeStatistics,
                     ),
@@ -432,7 +429,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               .fromEnglishSource('Department'),
                         ),
                         child: Text(
-                          widget.user.department?.name ?? 'Not assigned',
+                          widget.user.department?.name ?? AppLocalizations.of(context).notAssigned,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -497,7 +494,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         for (final status in TaskStatus.values)
                           DropdownMenuItem<TaskStatus?>(
                             value: status,
-                            child: Text(status.label),
+                            child: Text(AppLocalizations.of(context).taskStatus(status)),
                           ),
                       ],
                       onChanged: (status) => _updateDraft(
@@ -531,7 +528,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         for (final priority in TaskPriority.values)
                           DropdownMenuItem<TaskPriority?>(
                             value: priority,
-                            child: Text(priority.label),
+                            child: Text(AppLocalizations.of(context).taskPriority(priority)),
                           ),
                       ],
                       onChanged: (priority) => _updateDraft(
@@ -558,7 +555,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         for (final interval in ReportInterval.values)
                           DropdownMenuItem<ReportInterval>(
                             value: interval,
-                            child: Text(interval.label),
+                            child: Text(AppLocalizations.of(context).reportInterval(interval)),
                           ),
                       ],
                       onChanged: (interval) {
@@ -744,7 +741,7 @@ class _OverviewCard extends StatelessWidget {
           Icon(item.icon, color: AppTheme.navy, size: 20),
           const SizedBox(height: 10),
           Text(
-            item.count.toString(),
+            _formatNumber(context, item.count),
             style: const TextStyle(
               color: AppTheme.navy,
               fontSize: 22,
@@ -796,7 +793,7 @@ class _DistributionList extends StatelessWidget {
                 ),
               ),
               Text(
-                row.count.toString(),
+                _formatNumber(context, row.count),
                 style: const TextStyle(
                   color: AppTheme.navy,
                   fontWeight: FontWeight.w700,
@@ -827,9 +824,7 @@ class _CompletionTrend extends StatelessWidget {
   Widget build(BuildContext context) {
     if (points.isEmpty) {
       return Text(
-        AppLocalizations.of(context).fromEnglishSource(
-          'No recorded completion transitions for this period.',
-        ),
+        AppLocalizations.of(context).noCompletionTransitions,
         style: TextStyle(color: AppTheme.mutedText),
       );
     }
@@ -853,7 +848,7 @@ class _CompletionTrend extends StatelessWidget {
                 ),
               ),
               Text(
-                point.completionCount.toString(),
+                _formatNumber(context, point.completionCount),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
@@ -908,11 +903,18 @@ class _DepartmentStatisticsCard extends StatelessWidget {
     return _StatisticsCard(
       title: department.departmentName,
       lines: [
-        'Total tasks: ${department.totalTasks}',
+        AppLocalizations.of(context).totalTasksMetric(
+          department.totalTasks,
+        ),
         for (final status in TaskStatus.values)
-          '${status.label}: ${department.statusCounts[status] ?? 0}',
-        'Overdue tasks: ${department.overdueTasks}',
-        'Completion rate: ${department.completionRate.toStringAsFixed(2)}%',
+          AppLocalizations.of(context).statusMetric(
+            AppLocalizations.of(context).taskStatus(status),
+            department.statusCounts[status] ?? 0,
+          ),
+        AppLocalizations.of(context).overdueTasksMetric(department.overdueTasks),
+        AppLocalizations.of(context).completionRate(
+          department.completionRate.toStringAsFixed(2),
+        ),
       ],
     );
   }
@@ -954,11 +956,14 @@ class _EmployeeStatisticsCard extends StatelessWidget {
     return _StatisticsCard(
       title: employee.employeeName,
       lines: [
-        'Assigned tasks: ${employee.assignedTaskCount}',
-        'Responsible tasks: ${employee.responsibleTaskCount}',
+        AppLocalizations.of(context).assignedTasksMetric(employee.assignedTaskCount),
+        AppLocalizations.of(context).responsibleTasksMetric(employee.responsibleTaskCount),
         for (final status in TaskStatus.values)
-          '${status.label}: ${employee.statusCounts[status] ?? 0}',
-        'Overdue assigned tasks: ${employee.overdueAssignedTasks}',
+          AppLocalizations.of(context).statusMetric(
+            AppLocalizations.of(context).taskStatus(status),
+            employee.statusCounts[status] ?? 0,
+          ),
+        AppLocalizations.of(context).overdueAssignedTasksMetric(employee.overdueAssignedTasks),
       ],
     );
   }
@@ -1021,9 +1026,10 @@ class _DateFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final dateText = date == null
-        ? 'Any date'
-        : '${date!.year}-${date!.month.toString().padLeft(2, '0')}-${date!.day.toString().padLeft(2, '0')}';
+        ? AppLocalizations.of(context).anyDate
+        : intl.DateFormat.yMMMd(locale).format(date!.toLocal());
     return InputDecorator(
       decoration: InputDecoration(labelText: label),
       child: Row(
@@ -1043,7 +1049,7 @@ class _DateFilterButton extends StatelessWidget {
           ),
           if (onClear != null)
             IconButton(
-              tooltip: 'Clear $label',
+              tooltip: AppLocalizations.of(context).clearDate(label),
               visualDensity: VisualDensity.compact,
               onPressed: onClear,
               icon: const Icon(Icons.close, size: 18),
@@ -1059,6 +1065,11 @@ class _DateFilterButton extends StatelessWidget {
     );
   }
 }
+
+String _formatNumber(BuildContext context, num value) =>
+    intl.NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(value);
 
 class _ErrorNotice extends StatelessWidget {
   const _ErrorNotice({required this.message, required this.onRetry});

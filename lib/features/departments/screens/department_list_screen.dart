@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
@@ -178,8 +179,11 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                       children: [
                         Text(
-                          '${_departments.length} '
-                          '${_departments.length == 1 ? 'department' : 'departments'}',
+                          AppLocalizations.of(context).departmentCount(
+                            intl.NumberFormat.decimalPattern(
+                              Localizations.localeOf(context).toLanguageTag(),
+                            ).format(_departments.length),
+                          ),
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: AppTheme.navy,
@@ -267,7 +271,12 @@ class _DepartmentCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-        trailing: const Icon(Icons.chevron_right, color: AppTheme.mutedText),
+        trailing: Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_left
+              : Icons.chevron_right,
+          color: AppTheme.mutedText,
+        ),
       ),
     );
   }

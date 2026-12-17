@@ -818,7 +818,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                   },
                 ),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: FilledButton.icon(
                     onPressed: _isPostingComment ? null : _addComment,
                     icon: _isPostingComment

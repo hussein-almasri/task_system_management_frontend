@@ -8,7 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
 
-// ignore_for_file: type=lint, deprecated_member_use
+// ignore_for_file: type=lint
 
 /// Callers can lookup localized strings with an instance of AppLocalizations
 /// returned by `AppLocalizations.of(context)`.
@@ -68,8 +68,7 @@ abstract class AppLocalizations {
   final String localeName;
 
   static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        AppLocalizationsEn();
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -384,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @noNotifications.
   ///
   /// In en, this message translates to:
-  /// **'You’re all caught up'**
+  /// **'You are all caught up'**
   String get noNotifications;
 
   /// No description provided for @applyFilters.
@@ -888,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchDepartments.
   ///
   /// In en, this message translates to:
-  /// **'Search departments'**
+  /// **'Search departments by name'**
   String get searchDepartments;
 
   /// No description provided for @permissionTaskManage.
@@ -1008,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingDepartmentSummary.
   ///
   /// In en, this message translates to:
-  /// **'Loading department summary…'**
+  /// **'Loading department summary...'**
   String get loadingDepartmentSummary;
 
   /// No description provided for @reportsUnavailable.
@@ -1020,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyNotifications.
   ///
   /// In en, this message translates to:
-  /// **'You’re all caught up'**
+  /// **'You are all caught up'**
   String get emptyNotifications;
 
   /// No description provided for @unreadNotifications.
@@ -1362,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDepartmentStatistics.
   ///
   /// In en, this message translates to:
-  /// **'No department statistics available'**
+  /// **'No department statistics for the selected filters.'**
   String get noDepartmentStatistics;
 
   /// No description provided for @departmentStatisticsDescription.
@@ -1796,6 +1795,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You do not have permission to view this user.'**
   String get userNoAccess;
+
+  /// No description provided for @myWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'My workspace'**
+  String get myWorkspace;
+
+  /// No description provided for @notAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get notAvailableYet;
+
+  /// No description provided for @systemOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'System overview'**
+  String get systemOverview;
+
+  /// No description provided for @totalUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total users'**
+  String get totalUsers;
+
+  /// No description provided for @employeeStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee statistics'**
+  String get employeeStatistics;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @fromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get fromDate;
+
+  /// No description provided for @toDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get toDate;
+
+  /// No description provided for @employeeStatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No employee statistics for the selected filters.'**
+  String get employeeStatsEmpty;
+
+  /// No description provided for @taskReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Task reports'**
+  String get taskReports;
+
+  /// No description provided for @createdBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get createdBy;
+
+  /// No description provided for @updateStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get updateStatus;
+
+  /// No description provided for @usersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} users'**
+  String usersCount(Object count);
+
+  /// No description provided for @userCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} user'**
+  String userCount(Object count);
+
+  /// No description provided for @accountHolderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the account holder?s identity and sign-in details.'**
+  String get accountHolderDescription;
+
+  /// No description provided for @updateAccountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update account information'**
+  String get updateAccountInfo;
+
+  /// No description provided for @addNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new account'**
+  String get addNewAccount;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @userNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get userNameRequired;
+
+  /// No description provided for @newPasswordOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (optional)'**
+  String get newPasswordOptional;
+
+  /// No description provided for @departmentNotRequiredForAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Department (not required for administrators)'**
+  String get departmentNotRequiredForAdmins;
+
+  /// No description provided for @emailEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address.'**
+  String get emailEnter;
+
+  /// No description provided for @passwordEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password.'**
+  String get passwordEnter;
+
+  /// No description provided for @passwordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be between 8 and 128 characters.'**
+  String get passwordLength;
+
+  /// No description provided for @accountCannotDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account cannot be deactivated'**
+  String get accountCannotDeactivate;
+
+  /// No description provided for @unnamedUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed user'**
+  String get unnamedUser;
+
+  /// No description provided for @emailNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No email provided'**
+  String get emailNotProvided;
+
+  /// No description provided for @accountStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status'**
+  String get accountStatus;
+
+  /// No description provided for @usersCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Users could not be loaded.'**
+  String get usersCouldNotLoad;
+
+  /// No description provided for @searchNameEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or email'**
+  String get searchNameEmail;
+
+  /// No description provided for @filterByDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by department'**
+  String get filterByDepartment;
+
+  /// No description provided for @noMatchingUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching users'**
+  String get noMatchingUsers;
+
+  /// No description provided for @adjustSearchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search or filters.'**
+  String get adjustSearchFilters;
+
+  /// No description provided for @anyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get anyDate;
+
+  /// No description provided for @totalTasksMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tasks: {count}'**
+  String totalTasksMetric(Object count);
+
+  /// No description provided for @statusMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'{status}: {count}'**
+  String statusMetric(Object count, Object status);
+
+  /// No description provided for @overdueTasksMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue tasks: {count}'**
+  String overdueTasksMetric(Object count);
+
+  /// No description provided for @completionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rate: {rate}%'**
+  String completionRate(Object rate);
+
+  /// No description provided for @assignedTasksMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned tasks: {count}'**
+  String assignedTasksMetric(Object count);
+
+  /// No description provided for @responsibleTasksMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible tasks: {count}'**
+  String responsibleTasksMetric(Object count);
+
+  /// No description provided for @overdueAssignedTasksMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue assigned tasks: {count}'**
+  String overdueAssignedTasksMetric(Object count);
+
+  /// No description provided for @completionRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rate'**
+  String get completionRateLabel;
+
+  /// No description provided for @reportStatusDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Status distribution'**
+  String get reportStatusDistribution;
+
+  /// No description provided for @reportPriorityDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority distribution'**
+  String get reportPriorityDistribution;
+
+  /// No description provided for @completionTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded completion transitions'**
+  String get completionTransitions;
+
+  /// No description provided for @completionTransitionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on available task history; this may not represent complete historical performance.'**
+  String get completionTransitionsDescription;
+
+  /// No description provided for @departmentStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Department statistics'**
+  String get departmentStatistics;
+
+  /// No description provided for @currentAssignmentsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Current assignments only; counts are not productivity or effort measures.'**
+  String get currentAssignmentsOnly;
+
+  /// No description provided for @snapshotMetricDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot metrics use task creation dates. Completion trends show recorded status transitions.'**
+  String get snapshotMetricDescription;
+
+  /// No description provided for @noCompletionTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded completion transitions for this period.'**
+  String get noCompletionTransitions;
+
+  /// No description provided for @adminWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator workspace'**
+  String get adminWorkspace;
+
+  /// No description provided for @managerWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Department manager workspace'**
+  String get managerWorkspace;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String signedInAs(Object name);
+
+  /// No description provided for @viewTasksAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'View the tasks available to your account.'**
+  String get viewTasksAccount;
+
+  /// No description provided for @chooseDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {label}'**
+  String chooseDateLabel(Object label);
+
+  /// No description provided for @accountIdentityDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the account holder\'s identity and sign-in details.'**
+  String get accountIdentityDetails;
+
+  /// No description provided for @chooseRoleDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the role and required department.'**
+  String get chooseRoleDepartment;
+
+  /// No description provided for @assignedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned users'**
+  String get assignedUsers;
+
+  /// No description provided for @refreshComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh comments'**
+  String get refreshComments;
+
+  /// No description provided for @addComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get addComment;
+
+  /// No description provided for @uploadAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload attachment'**
+  String get uploadAttachment;
+
+  /// No description provided for @departmentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Department ID'**
+  String get departmentId;
+
+  /// No description provided for @departmentFormIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a recognizable name and optional description.'**
+  String get departmentFormIntro;
+
+  /// No description provided for @departmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Department name'**
+  String get departmentName;
+
+  /// No description provided for @optionalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get optionalDescription;
+
+  /// No description provided for @refreshDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh departments'**
+  String get refreshDepartments;
+
+  /// No description provided for @managementSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get managementSection;
+
+  /// No description provided for @manageAccountsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage company accounts and access.'**
+  String get manageAccountsAccess;
+
+  /// No description provided for @manageDepartmentsDescriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage company departments and descriptions.'**
+  String get manageDepartmentsDescriptions;
+
+  /// No description provided for @taskManagementSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Management'**
+  String get taskManagementSection;
+
+  /// No description provided for @createTrackWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and track work across teams.'**
+  String get createTrackWork;
+
+  /// No description provided for @reviewTaskTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Review task trends and team statistics.'**
+  String get reviewTaskTrends;
+
+  /// No description provided for @organizationOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is an overview of your organization.'**
+  String get organizationOverview;
+
+  /// No description provided for @totalDepartmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total departments'**
+  String get totalDepartmentsLabel;
+
+  /// No description provided for @departmentCountExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'The department total is based on the complete API collection.'**
+  String get departmentCountExplanation;
+
+  /// No description provided for @dashboardStatsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some dashboard statistics are not available yet.'**
+  String get dashboardStatsUnavailable;
+
+  /// No description provided for @comingSoonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonLabel;
 }
 
 class _AppLocalizationsDelegate

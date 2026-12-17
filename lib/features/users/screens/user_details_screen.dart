@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
+import 'package:task_system_management_frontend/l10n/localized_error.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -126,10 +129,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     if (user.status == UserStatus.active && user.id == widget.admin.id) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppLocalizations.of(context)
-                .fromEnglishSource('You cannot deactivate your own account.'),
-          ),
+            content: Text(AppLocalizations.of(context).userDeactivateSelf),
         ),
       );
       return;
@@ -142,24 +142,18 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(
-            AppLocalizations.of(context).fromEnglishSource('Deactivate user?'),
-          ),
+          title: Text(AppLocalizations.of(context).deactivateUserConfirm),
           content: Text(
             '${user.displayName} will no longer be able to access the system.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(
-                AppLocalizations.of(context).fromEnglishSource('Cancel'),
-              ),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(
-                AppLocalizations.of(context).fromEnglishSource('Deactivate'),
-              ),
+              child: Text(AppLocalizations.of(context).userActionDeactivate),
             ),
           ],
         ),
@@ -180,8 +174,8 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
           SnackBar(
             content: Text(
               newStatus == UserStatus.active
-                  ? 'User activated successfully.'
-                  : 'User deactivated successfully.',
+                  ? AppLocalizations.of(context).userActivated
+                  : AppLocalizations.of(context).userDeactivated,
             ),
           ),
         );
@@ -192,21 +186,19 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(exception.message)));
+            .showSnackBar(SnackBar(content: Text(localizedError(context, exception.message, statusCode: exception.statusCode))));
       }
     } on AppException catch (exception) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(exception.message)));
+            .showSnackBar(SnackBar(content: Text(localizedError(context, exception.message))));
       }
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).fromEnglishSource(
-                'The updated user details could not be read.',
-              ),
+              AppLocalizations.of(context).userUpdatedReadError,
             ),
           ),
         );
@@ -300,21 +292,23 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
           children: [
             _DetailRow(
               label: AppLocalizations.of(context).fromEnglishSource('User ID'),
-              value: user.id.toString(),
+              value: intl.NumberFormat.decimalPattern(
+                Localizations.localeOf(context).toLanguageTag(),
+              ).format(user.id),
             ),
             _DetailRow(
               label: AppLocalizations.of(context).fromEnglishSource('Role'),
-              value: user.roleLabel,
+              value: AppLocalizations.of(context).roleApiName(user.roleName),
             ),
             _DetailRow(
               label: AppLocalizations.of(context)
                   .fromEnglishSource('Department'),
-              value: user.departmentName ?? 'Not assigned',
+              value: user.departmentName ?? AppLocalizations.of(context).notAssigned,
             ),
             _DetailRow(
               label: AppLocalizations.of(context)
                   .fromEnglishSource('Account status'),
-              value: user.status.label,
+              value: AppLocalizations.of(context).userStatus(user.status),
               valueColor: user.status == UserStatus.active
                   ? AppTheme.success
                   : AppTheme.warning,
@@ -323,13 +317,13 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
               _DetailRow(
                 label: AppLocalizations.of(context)
                     .fromEnglishSource('Created'),
-                value: _formatDate(user.createdAt!),
+                value: _formatDate(context, user.createdAt!),
               ),
             if (user.updatedAt != null)
               _DetailRow(
                 label: AppLocalizations.of(context)
                     .fromEnglishSource('Last updated'),
-                value: _formatDate(user.updatedAt!),
+                value: _formatDate(context, user.updatedAt!),
               ),
           ],
         ),
@@ -349,26 +343,20 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                 ),
           label: Text(
             isSelf
-                ? 'Your account cannot be deactivated'
+                ? AppLocalizations.of(context).accountCannotDeactivate
                 : user.status == UserStatus.active
-                ? 'Deactivate user'
-                : 'Activate user',
+                ? AppLocalizations.of(context).deactivateUser
+                : AppLocalizations.of(context).activateUser,
           ),
         ),
       ],
     );
   }
 
-  String _formatDate(DateTime dateTime) {
-    final local = dateTime.toLocal();
-    final date =
-        '${local.day.toString().padLeft(2, '0')}/'
-        '${local.month.toString().padLeft(2, '0')}/${local.year}';
-    final time =
-        '${local.hour.toString().padLeft(2, '0')}:'
-        '${local.minute.toString().padLeft(2, '0')}';
-    return '$date at $time';
-  }
+  String _formatDate(BuildContext context, DateTime dateTime) =>
+      intl.DateFormat.yMMMd(
+        Localizations.localeOf(context).toLanguageTag(),
+      ).add_jm().format(dateTime.toLocal());
 }
 
 class _DetailCard extends StatelessWidget {

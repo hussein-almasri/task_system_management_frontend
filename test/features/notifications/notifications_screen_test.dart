@@ -1,3 +1,5 @@
+import 'package:task_system_management_frontend/l10n/app_localizations_en.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +31,7 @@ void main() {
       const NotificationFeed(notifications: [], unreadCount: 0),
     );
     await tester.pumpAndSettle();
-    expect(find.text('You are all caught up'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().noNotifications), findsOneWidget);
 
     repository.loadError = const ApiException('Service unavailable.');
     await controller.load();
@@ -39,7 +41,7 @@ void main() {
     repository.loadError = null;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('You are all caught up'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().noNotifications), findsOneWidget);
     controller.dispose();
   });
 

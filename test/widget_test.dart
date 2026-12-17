@@ -1,9 +1,12 @@
+import 'package:task_system_management_frontend/l10n/app_localizations_en.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
+import 'package:task_system_management_frontend/core/localization/locale_controller.dart';
 import 'package:task_system_management_frontend/app/my_app.dart';
 import 'package:task_system_management_frontend/features/auth/data/auth_repository.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
@@ -77,7 +80,7 @@ void main() {
     expect(find.text('Total tasks'), findsOneWidget);
     expect(find.text('Departments'), findsOneWidget);
     expect(find.text('Quick actions'), findsOneWidget);
-    expect(find.text('Priority overview'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().priorityLabel), findsOneWidget);
     expect(find.text('Operations'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -265,7 +268,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('No department statistics available'), findsOneWidget);
+    expect(
+      find.text(AppLocalizationsEn().noDepartmentStatistics),
+      findsOneWidget,
+    );
   });
   testWidgets('dashboard retries after a reports API error', (tester) async {
     final controller = AuthController(
@@ -463,6 +469,70 @@ void main() {
 
     expect(find.text('Sign in'), findsOneWidget);
   });
+
+  testWidgets(
+    'Arabic dashboards use RTL for every role and switching keeps the session',
+    (tester) async {
+      for (final user in [
+        _adminUser(),
+        _departmentManagerUser(),
+        _employeeUser(),
+      ]) {
+        final authController = AuthController(
+          _TestAuthRepository(restoredUser: user),
+        );
+        final localeController = LocaleController(
+          preferenceStore: MemoryLocalePreferenceStore(),
+          deviceLocale: const Locale('ar'),
+        );
+        await tester.pumpWidget(
+          MyApp(
+            key: ValueKey('localized-${user.role}'),
+            authController: authController,
+            localeController: localeController,
+            adminDashboardRepository: _TestDashboardRepository(0),
+            departmentRepository: _TestDepartmentRepository(),
+            notificationsRepository: _TestNotificationsRepository(),
+            reportsRepository: _TestReportsRepository(),
+            taskManagementRepository: _TestTaskRepository(),
+            userManagementRepository: _TestUserRepository(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final overview = find.text('نظرة عامة').first;
+        expect(overview, findsOneWidget);
+        expect(Directionality.of(tester.element(overview)), TextDirection.rtl);
+        expect(authController.state.status, AuthStatus.authenticated);
+
+        if (user.role == AppRole.admin) {
+          await tester.tap(find.text('المزيد').last);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('الملف الشخصي'));
+        } else {
+          await tester.tap(find.text('الملف الشخصي').last);
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(DropdownButton<Locale>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('English').last);
+        await tester.pumpAndSettle();
+
+        expect(localeController.locale, const Locale('en'));
+        expect(authController.state.status, AuthStatus.authenticated);
+        expect(authController.state.user?.id, user.id);
+        if (user.role == AppRole.admin) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Overview').first, findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text('Overview').first)),
+          TextDirection.ltr,
+        );
+      }
+    },
+  );
 }
 
 class _TestDepartmentRepository implements DepartmentRepository {

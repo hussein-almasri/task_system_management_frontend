@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../core/localization/locale_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/app_localization_config.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/app_navigation_shell.dart';
 import '../features/auth/state/auth_controller.dart';
@@ -69,7 +70,7 @@ class _MyAppState extends State<MyApp> {
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         locale: _localeController.locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: AppLocalizationConfig.delegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         home: AnimatedBuilder(

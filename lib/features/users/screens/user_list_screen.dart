@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_values.dart';
+import 'package:task_system_management_frontend/l10n/localized_error.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
@@ -159,7 +161,10 @@ class _UserListScreenState extends State<UserListScreen> {
             }
             if (state.status == UserListStatus.error) {
               return _ErrorState(
-                message: state.errorMessage ?? 'Users could not be loaded.',
+                message: localizedError(
+                  context,
+                  state.errorMessage ?? AppLocalizations.of(context).unknownError,
+                ),
                 onRetry: _controller.load,
               );
             }
@@ -184,7 +189,9 @@ class _UserListScreenState extends State<UserListScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            '${state.users.length} ${state.users.length == 1 ? 'user' : 'users'}',
+                            state.users.length == 1
+                                ? AppLocalizations.of(context).userCount(state.users.length)
+                                : AppLocalizations.of(context).usersCount(state.users.length),
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   color: AppTheme.navy,
@@ -242,7 +249,7 @@ class _UserListScreenState extends State<UserListScreen> {
                           ),
                           if (_hasFilters) ...[
                             Align(
-                              alignment: Alignment.centerRight,
+                              alignment: AlignmentDirectional.centerEnd,
                               child: TextButton.icon(
                                 onPressed: _clearFilters,
                                 icon: const Icon(Icons.filter_alt_off),
@@ -345,7 +352,7 @@ class _FilterDropdowns extends StatelessWidget {
             ...roles.map(
               (role) => DropdownMenuItem<int?>(
                 value: role.id,
-                child: Text(role.label),
+              child: Text(AppLocalizations.of(context).roleApiName(role.name)),
               ),
             ),
           ],
@@ -396,7 +403,7 @@ class _FilterDropdowns extends StatelessWidget {
             ...UserStatus.values.map(
               (status) => DropdownMenuItem<UserStatus?>(
                 value: status,
-                child: Text(status.label),
+                child: Text(AppLocalizations.of(context).userStatus(status)),
               ),
             ),
           ],
@@ -451,7 +458,7 @@ class _UserTile extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                '${user.roleLabel} · ${user.departmentName ?? 'No department'}',
+                '${AppLocalizations.of(context).roleApiName(user.roleName)} · ${user.departmentName ?? AppLocalizations.of(context).noDepartmentOption}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
@@ -469,7 +476,7 @@ class _UserTile extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              user.status.label,
+              AppLocalizations.of(context).userStatus(user.status),
               style: TextStyle(
                 color: isActive ? AppTheme.success : AppTheme.warning,
                 fontSize: 11,
