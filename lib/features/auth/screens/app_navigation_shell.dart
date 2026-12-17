@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/locale_controller.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_values.dart';
 import '../../dashboard/data/admin_dashboard_repository.dart';
 import '../../dashboard/screens/role_dashboard_screen.dart';
 import '../../departments/data/department_repository.dart';
@@ -124,6 +127,7 @@ class AppNavigationShell extends StatefulWidget {
     required this.userManagementRepository,
     required this.reportsRepository,
     required this.onLogout,
+    required this.localeController,
   });
 
   final AuthUser user;
@@ -134,6 +138,7 @@ class AppNavigationShell extends StatefulWidget {
   final UserManagementRepository userManagementRepository;
   final ReportsRepository reportsRepository;
   final Future<void> Function() onLogout;
+  final LocaleController localeController;
 
   @override
   State<AppNavigationShell> createState() => _AppNavigationShellState();
@@ -217,10 +222,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       departmentRepository: widget.departmentRepository,
       userManagementRepository: widget.userManagementRepository,
       onLogout: widget.onLogout,
+      localeController: widget.localeController,
     ),
     RoleDestination.profile => _ProfileScreen(
       user: widget.user,
       onLogout: widget.onLogout,
+      localeController: widget.localeController,
     ),
   };
 
@@ -238,7 +245,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                   selected: true,
                 )
               : Icon(_selectedIcon(destination.id)),
-          label: destination.label,
+          label: _localizedDestinationLabel(context, destination.id),
         ),
     ];
 
@@ -275,7 +282,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                               NavigationRailDestination(
                                 icon: items[i].icon,
                                 selectedIcon: items[i].selectedIcon,
-                                label: Text(_destinations[i].label),
+                                label: Text(
+                                  _localizedDestinationLabel(
+                                    context,
+                                    _destinations[i].id,
+                                  ),
+                                ),
                               ),
                           ],
                         ),
@@ -320,6 +332,19 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     RoleDestination.more => Icons.more_horiz,
     RoleDestination.profile => Icons.account_circle,
   };
+
+  String _localizedDestinationLabel(BuildContext context, RoleDestination id) {
+    final l10n = AppLocalizations.of(context);
+    return switch (id) {
+      RoleDestination.overview => l10n.overview,
+      RoleDestination.tasks =>
+        widget.user.role == AppRole.employee ? l10n.myTasks : l10n.tasks,
+      RoleDestination.reports => l10n.reports,
+      RoleDestination.notifications => l10n.notifications,
+      RoleDestination.more => l10n.more,
+      RoleDestination.profile => l10n.profile,
+    };
+  }
 }
 
 class _NotificationIcon extends StatelessWidget {
@@ -346,15 +371,17 @@ class _AdminMoreScreen extends StatelessWidget {
     required this.departmentRepository,
     required this.userManagementRepository,
     required this.onLogout,
+    required this.localeController,
   });
   final AuthUser user;
   final DepartmentRepository departmentRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
+  final LocaleController localeController;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('More')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).more)),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -366,8 +393,8 @@ class _AdminMoreScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.people_outline),
-                  title: const Text('User Management'),
-                  trailing: const Icon(Icons.chevron_right),
+                  title: Text(AppLocalizations.of(context).userManagement),
+                  trailing: Icon(_forwardIcon(context)),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => UserListScreen(
@@ -381,8 +408,10 @@ class _AdminMoreScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.apartment_outlined),
-                  title: const Text('Department Management'),
-                  trailing: const Icon(Icons.chevron_right),
+                  title: Text(
+                    AppLocalizations.of(context).departmentManagement,
+                  ),
+                  trailing: Icon(_forwardIcon(context)),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => DepartmentListScreen(
@@ -396,12 +425,15 @@ class _AdminMoreScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.account_circle_outlined),
-                  title: const Text('Profile'),
-                  trailing: const Icon(Icons.chevron_right),
+                  title: Text(AppLocalizations.of(context).profile),
+                  trailing: Icon(_forwardIcon(context)),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) =>
-                          _ProfileScreen(user: user, onLogout: onLogout),
+                      builder: (_) => _ProfileScreen(
+                        user: user,
+                        onLogout: onLogout,
+                        localeController: localeController,
+                      ),
                     ),
                   ),
                 ),
@@ -412,7 +444,7 @@ class _AdminMoreScreen extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onLogout,
             icon: const Icon(Icons.logout),
-            label: const Text('Sign out'),
+            label: Text(AppLocalizations.of(context).signOut),
           ),
         ],
       ),
@@ -421,13 +453,18 @@ class _AdminMoreScreen extends StatelessWidget {
 }
 
 class _ProfileScreen extends StatelessWidget {
-  const _ProfileScreen({required this.user, required this.onLogout});
+  const _ProfileScreen({
+    required this.user,
+    required this.onLogout,
+    required this.localeController,
+  });
   final AuthUser user;
   final Future<void> Function() onLogout;
+  final LocaleController localeController;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Profile')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).profile)),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -437,24 +474,37 @@ class _ProfileScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                _ProfileField(label: 'Name', value: user.name),
-                const Divider(height: 1),
-                _ProfileField(label: 'Email', value: user.email),
-                const Divider(height: 1),
-                _ProfileField(label: 'Role', value: user.role.label),
+                _ProfileField(
+                  label: AppLocalizations.of(context).name,
+                  value: user.name,
+                ),
                 const Divider(height: 1),
                 _ProfileField(
-                  label: 'Department',
-                  value: user.department?.name ?? 'Not assigned',
+                  label: AppLocalizations.of(context).email,
+                  value: user.email,
+                ),
+                const Divider(height: 1),
+                _ProfileField(
+                  label: AppLocalizations.of(context).role,
+                  value: AppLocalizations.of(context).appRole(user.role),
+                ),
+                const Divider(height: 1),
+                _ProfileField(
+                  label: AppLocalizations.of(context).department,
+                  value:
+                      user.department?.name ??
+                      AppLocalizations.of(context).notAssigned,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
+          _LanguageSelector(localeController: localeController),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: onLogout,
             icon: const Icon(Icons.logout),
-            label: const Text('Sign out'),
+            label: Text(AppLocalizations.of(context).signOut),
           ),
         ],
       ),
@@ -493,3 +543,42 @@ class _ProfileField extends StatelessWidget {
     subtitle: Text(value, style: Theme.of(context).textTheme.bodyLarge),
   );
 }
+
+class _LanguageSelector extends StatelessWidget {
+  const _LanguageSelector({required this.localeController});
+
+  final LocaleController localeController;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.language),
+        title: Text(l10n.language),
+        trailing: DropdownButton<Locale>(
+          value: localeController.locale,
+          underline: const SizedBox.shrink(),
+          items: [
+            DropdownMenuItem(
+              value: const Locale('en'),
+              child: Text(l10n.english),
+            ),
+            DropdownMenuItem(
+              value: const Locale('ar'),
+              child: Text(l10n.arabic),
+            ),
+          ],
+          onChanged: (locale) {
+            if (locale != null) localeController.setLocale(locale);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+IconData _forwardIcon(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+    ? Icons.chevron_left
+    : Icons.chevron_right;

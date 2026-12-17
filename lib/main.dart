@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app/my_app.dart';
 import 'core/network/api_client.dart';
+import 'core/localization/locale_controller.dart';
 import 'core/storage/token_storage.dart';
 import 'features/auth/data/auth_api.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -32,6 +33,9 @@ void main() {
   runApp(
     MyApp(
       authController: AuthController(authRepository),
+      localeController: LocaleController(
+        preferenceStore: SecureLocalePreferenceStore(secureStorage),
+      ),
       adminDashboardRepository: dashboardRepository,
       departmentRepository: departmentRepository,
       notificationsRepository: notificationsRepository,

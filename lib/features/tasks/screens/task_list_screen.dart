@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_values.dart';
+import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
@@ -68,21 +72,25 @@ class _TaskListScreenState extends State<TaskListScreen> {
       _handleSessionExpiry(exception);
       if (mounted) {
         setState(() {
-          _errorMessage = exception.message;
+          _errorMessage = localizedError(
+            context,
+            exception.message,
+            statusCode: exception.statusCode,
+          );
           _isLoading = false;
         });
       }
     } on AppException catch (exception) {
       if (mounted) {
         setState(() {
-          _errorMessage = exception.message;
+          _errorMessage = localizedError(context, exception.message);
           _isLoading = false;
         });
       }
     } on FormatException catch (exception) {
       if (mounted) {
         setState(() {
-          _errorMessage = exception.message;
+          _errorMessage = localizedError(context, exception.message);
           _isLoading = false;
         });
       }
@@ -138,16 +146,16 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tasks'),
+        title: Text(AppLocalizations.of(context).tasks),
         actions: [
           if (canCreateTasks(widget.user))
             IconButton(
-              tooltip: 'Create task',
+              tooltip: AppLocalizations.of(context).createTaskTooltip,
               onPressed: _createTask,
               icon: const Icon(Icons.add_task),
             ),
           IconButton(
-            tooltip: 'Refresh tasks',
+            tooltip: AppLocalizations.of(context).refreshTasks,
             onPressed: _isLoading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -167,12 +175,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
                         controller: _searchController,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          labelText: 'Search tasks by title',
+                          labelText: AppLocalizations.of(context).searchTasks,
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: _searchController.text.isEmpty
                               ? null
                               : IconButton(
-                                  tooltip: 'Clear search',
+                                  tooltip: AppLocalizations.of(context)
+                                      .clearSearch,
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() {});
@@ -189,18 +198,24 @@ class _TaskListScreenState extends State<TaskListScreen> {
                             child: DropdownButtonFormField<TaskStatus?>(
                               initialValue: _status,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Status',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context)
+                                    .statusLabel,
                               ),
                               items: [
-                                const DropdownMenuItem<TaskStatus?>(
+                                DropdownMenuItem<TaskStatus?>(
                                   value: null,
-                                  child: Text('All statuses'),
+                                  child: Text(
+                                    AppLocalizations.of(context).allStatuses,
+                                  ),
                                 ),
                                 ...TaskStatus.values.map(
                                   (status) => DropdownMenuItem<TaskStatus?>(
                                     value: status,
-                                    child: Text(status.label),
+                                    child: Text(
+                                      AppLocalizations.of(context)
+                                          .taskStatus(status),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -212,18 +227,24 @@ class _TaskListScreenState extends State<TaskListScreen> {
                             child: DropdownButtonFormField<TaskPriority?>(
                               initialValue: _priority,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Priority',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context)
+                                    .priorityLabel,
                               ),
                               items: [
-                                const DropdownMenuItem<TaskPriority?>(
+                                DropdownMenuItem<TaskPriority?>(
                                   value: null,
-                                  child: Text('All priorities'),
+                                  child: Text(
+                                    AppLocalizations.of(context).allPriorities,
+                                  ),
                                 ),
                                 ...TaskPriority.values.map(
                                   (priority) => DropdownMenuItem<TaskPriority?>(
                                     value: priority,
-                                    child: Text(priority.label),
+                                    child: Text(
+                                      AppLocalizations.of(context)
+                                          .taskPriority(priority),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -237,18 +258,25 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                 DropdownButtonFormField<TaskStatus?>(
                                   initialValue: _status,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Status',
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context)
+                                        .statusLabel,
                                   ),
                                   items: [
-                                    const DropdownMenuItem<TaskStatus?>(
+                                    DropdownMenuItem<TaskStatus?>(
                                       value: null,
-                                      child: Text('All statuses'),
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .allStatuses,
+                                      ),
                                     ),
                                     ...TaskStatus.values.map(
                                       (status) => DropdownMenuItem<TaskStatus?>(
                                         value: status,
-                                        child: Text(status.label),
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .taskStatus(status),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -259,19 +287,26 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                 DropdownButtonFormField<TaskPriority?>(
                                   initialValue: _priority,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Priority',
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context)
+                                        .priorityLabel,
                                   ),
                                   items: [
-                                    const DropdownMenuItem<TaskPriority?>(
+                                    DropdownMenuItem<TaskPriority?>(
                                       value: null,
-                                      child: Text('All priorities'),
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .allPriorities,
+                                      ),
                                     ),
                                     ...TaskPriority.values.map(
                                       (priority) =>
                                           DropdownMenuItem<TaskPriority?>(
                                             value: priority,
-                                            child: Text(priority.label),
+                                            child: Text(
+                                              AppLocalizations.of(context)
+                                                  .taskPriority(priority),
+                                            ),
                                           ),
                                     ),
                                   ],
@@ -295,7 +330,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                           _searchController.text.trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Wrap(
                             spacing: 8,
                             runSpacing: 4,
@@ -303,20 +338,30 @@ class _TaskListScreenState extends State<TaskListScreen> {
                             children: [
                               if (_status case final status?)
                                 InputChip(
-                                  label: Text('Status: ${status.label}'),
+                                  label: Text(
+                                    AppLocalizations.of(context).statusFilter(
+                                      AppLocalizations.of(context)
+                                          .taskStatus(status),
+                                    ),
+                                  ),
                                   onDeleted: () =>
                                       setState(() => _status = null),
                                 ),
                               if (_priority case final priority?)
                                 InputChip(
-                                  label: Text('Priority: ${priority.label}'),
+                                  label: Text(
+                                    AppLocalizations.of(context).priorityFilter(
+                                      AppLocalizations.of(context)
+                                          .taskPriority(priority),
+                                    ),
+                                  ),
                                   onDeleted: () =>
                                       setState(() => _priority = null),
                                 ),
                               if (_searchController.text.trim().isNotEmpty)
                                 InputChip(
                                   label: Text(
-                                    'Search: ${_searchController.text.trim()}',
+                                    '${AppLocalizations.of(context).search}: ${_searchController.text.trim()}',
                                   ),
                                   onDeleted: () {
                                     _searchController.clear();
@@ -331,7 +376,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                     _priority = null;
                                   });
                                 },
-                                child: const Text('Clear all'),
+                                child: Text(
+                                  AppLocalizations.of(context).clearAll,
+                                ),
                               ),
                             ],
                           ),
@@ -351,13 +398,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   Widget _buildBody(List<ManagedTask> tasks) {
     if (_isLoading && _tasks.isEmpty) {
-      return const AppLoadingState();
+      return AppLoadingState();
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _tasks.isEmpty) {
       return AppErrorState(
         message: errorMessage,
-        actionLabel: 'Try again',
+        actionLabel: AppLocalizations.of(context).tryAgain,
         onRetry: () => unawaited(_load()),
       );
     }
@@ -368,10 +415,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
           _priority != null;
       return AppEmptyState(
         title: hasFilters
-            ? 'No tasks match these filters.'
-            : 'No tasks available.',
+            ? AppLocalizations.of(context).searchTaskEmpty
+            : AppLocalizations.of(context).noTasks,
         icon: Icons.task_outlined,
-        actionLabel: hasFilters ? 'Clear filters' : null,
+        actionLabel: hasFilters
+            ? AppLocalizations.of(context).clearFilters
+            : null,
         onAction: hasFilters
             ? () {
                 _searchController.clear();
@@ -423,7 +472,7 @@ class _InlineTaskError extends StatelessWidget {
       leading: const Icon(Icons.error_outline, color: AppTheme.error),
       title: Text(message, style: const TextStyle(color: AppTheme.errorText)),
       trailing: IconButton(
-        tooltip: 'Retry',
+        tooltip: AppLocalizations.of(context).retry,
         onPressed: onRetry,
         icon: const Icon(Icons.refresh),
       ),
@@ -466,7 +515,7 @@ class _TaskCard extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   AppStatusBadge(
-                    label: task.status.label,
+                    label: AppLocalizations.of(context).taskStatus(task.status),
                     tone: switch (task.status) {
                       TaskStatus.pending => AppTaskStatusTone.pending,
                       TaskStatus.inProgress => AppTaskStatusTone.inProgress,
@@ -476,7 +525,9 @@ class _TaskCard extends StatelessWidget {
                     },
                   ),
                   AppPriorityBadge(
-                    label: '${task.priority.label} priority',
+                    label: AppLocalizations.of(context).prioritySuffix(
+                      AppLocalizations.of(context).taskPriority(task.priority),
+                    ),
                     tone: switch (task.priority) {
                       TaskPriority.low => AppTaskPriorityTone.low,
                       TaskPriority.medium => AppTaskPriorityTone.medium,
@@ -488,8 +539,8 @@ class _TaskCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${task.department?.name ?? 'Department unavailable'}'
-                ' · ${task.creator?.name ?? 'Creator unavailable'}',
+                '${task.department?.name ?? AppLocalizations.of(context).noDepartment}'
+                ' · ${task.creator?.name ?? AppLocalizations.of(context).creatorUnavailable}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -506,7 +557,10 @@ class _TaskCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      '${overdue ? 'Overdue · ' : 'Due '}${_formatDate(dueDate)}',
+                      overdue
+                          ? '${AppLocalizations.of(context).overdue} · ${_formatDate(context, dueDate)}'
+                          : AppLocalizations.of(context)
+                                .dueOn(_formatDate(context, dueDate)),
                       style: TextStyle(
                         color: overdue
                             ? AppTheme.error
@@ -517,11 +571,19 @@ class _TaskCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (responsible != null) Text('Responsible: $responsible'),
+              if (responsible != null)
+                Text(
+                  '${AppLocalizations.of(context).responsible}: $responsible',
+                ),
             ],
           ),
         ),
-        trailing: const Icon(Icons.chevron_right, color: AppTheme.mutedText),
+        trailing: Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_left
+              : Icons.chevron_right,
+          color: AppTheme.mutedText,
+        ),
       ),
     );
   }
@@ -543,8 +605,6 @@ bool _isTaskOverdue(ManagedTask task) {
   ).isBefore(DateTime(now.year, now.month, now.day));
 }
 
-String _formatDate(DateTime date) {
-  final local = date.toLocal();
-  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
-      '${local.day.toString().padLeft(2, '0')}';
-}
+String _formatDate(BuildContext context, DateTime date) =>
+    intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+        .format(date.toLocal());

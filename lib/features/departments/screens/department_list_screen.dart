@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -119,7 +121,12 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Department created successfully.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('Department created successfully.'),
+            ),
+          ),
         );
       }
     }
@@ -137,15 +144,20 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Department Management'),
+        title: Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('Department Management'),
+        ),
         actions: [
           IconButton(
-            tooltip: 'Create department',
+            tooltip: AppLocalizations.of(context)
+                .fromEnglishSource('Create department'),
             onPressed: _createDepartment,
             icon: const Icon(Icons.add_business_outlined),
           ),
           IconButton(
-            tooltip: 'Refresh departments',
+            tooltip: AppLocalizations.of(context)
+                .fromEnglishSource('Refresh departments'),
             onPressed: _isLoading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -156,7 +168,7 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
             child: _isLoading && _departments.isEmpty
-                ? const Center(child: CircularProgressIndicator())
+                ? Center(child: CircularProgressIndicator())
                 : _errorMessage != null && _departments.isEmpty
                 ? _DepartmentError(message: _errorMessage!, onRetry: _load)
                 : RefreshIndicator(
@@ -179,12 +191,15 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
                           controller: _searchController,
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
-                            hintText: 'Search departments by name',
+                            hintText: AppLocalizations.of(
+                              context,
+                            ).fromEnglishSource('Search departments by name'),
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: _searchController.text.isEmpty
                                 ? null
                                 : IconButton(
-                                    tooltip: 'Clear search',
+                                    tooltip: AppLocalizations.of(context)
+                                        .fromEnglishSource('Clear search'),
                                     onPressed: () {
                                       _searchController.clear();
                                       setState(() {});
@@ -299,7 +314,9 @@ class _DepartmentError extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(
+                AppLocalizations.of(context).fromEnglishSource('Retry'),
+              ),
             ),
           ],
         ),
@@ -321,7 +338,7 @@ class _RefreshErrorNotice extends StatelessWidget {
       child: ListTile(
         title: Text(message),
         trailing: IconButton(
-          tooltip: 'Retry',
+          tooltip: AppLocalizations.of(context).fromEnglishSource('Retry'),
           onPressed: onRetry,
           icon: const Icon(Icons.refresh),
         ),
@@ -336,9 +353,18 @@ class _DepartmentAccessDenied extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Department Management')),
-      body: const Center(
-        child: Text('You do not have permission to manage departments.'),
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('Department Management'),
+        ),
+      ),
+      body: Center(
+        child: Text(
+          AppLocalizations.of(context).fromEnglishSource(
+            'You do not have permission to manage departments.',
+          ),
+        ),
       ),
     );
   }

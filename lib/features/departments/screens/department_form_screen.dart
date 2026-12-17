@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -150,8 +152,12 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         appBar: AppBar(
           title: Text(_isEditing ? 'Edit department' : 'Create department'),
         ),
-        body: const Center(
-          child: Text('You do not have permission to manage departments.'),
+        body: Center(
+          child: Text(
+            AppLocalizations.of(context).fromEnglishSource(
+              'You do not have permission to manage departments.',
+            ),
+          ),
         ),
       );
     }
@@ -182,10 +188,12 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      const AppSectionHeader(
-                        title: 'Department information',
-                        subtitle:
-                            'Add a recognizable name and optional description.',
+                      AppSectionHeader(
+                        title: AppLocalizations.of(context)
+                            .fromEnglishSource('Department information'),
+                        subtitle: AppLocalizations.of(context).fromEnglishSource(
+                          'Add a recognizable name and optional description.',
+                        ),
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -193,7 +201,8 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                         textCapitalization: TextCapitalization.words,
                         maxLength: 255,
                         decoration: InputDecoration(
-                          labelText: 'Department name',
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Department name'),
                           prefixIcon: const Icon(Icons.apartment_outlined),
                           errorText: _fieldErrors['name'],
                         ),
@@ -208,7 +217,8 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                         maxLines: 6,
                         maxLength: 255,
                         decoration: InputDecoration(
-                          labelText: 'Description (optional)',
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Description (optional)'),
                           alignLabelWithHint: true,
                           errorText: _fieldErrors['description'],
                         ),

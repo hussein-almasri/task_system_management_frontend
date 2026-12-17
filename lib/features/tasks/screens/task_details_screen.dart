@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:open_filex/open_filex.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_values.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
@@ -239,8 +243,9 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       _commentController.clear();
       await _loadComments();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Comment added.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).commentAdded)),
+        );
       }
     } on ApiException catch (exception) {
       _handleCollaborationException(exception);
@@ -324,9 +329,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       );
       await _loadAttachments();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Attachment uploaded.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).attachmentUploaded),
+          ),
+        );
       }
     } on PlatformException catch (exception) {
       if (mounted) {
@@ -492,7 +499,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete task?'),
+        title: Text(AppLocalizations.of(context).deleteTaskConfirm),
         content: Text(
           '“${task.title}” will be removed from task lists. '
           'Its history and related records will be retained.',
@@ -500,11 +507,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete task'),
+            child: Text(AppLocalizations.of(context).deleteTask),
           ),
         ],
       ),
@@ -546,23 +553,26 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final canManage = canManageTasks(widget.user);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Task details'),
+        title: Text(AppLocalizations.of(context).taskDetails),
         actions: [
           if (task != null && canManage)
             IconButton(
-              tooltip: 'Manage assignees',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Manage assignees'),
               onPressed: _manageAssignments,
               icon: const Icon(Icons.group_add_outlined),
             ),
           if (task != null && canManage)
             IconButton(
-              tooltip: 'Edit task',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Edit task'),
               onPressed: _isDeleting ? null : _editTask,
               icon: const Icon(Icons.edit_outlined),
             ),
           if (task != null && canManage)
             IconButton(
-              tooltip: 'Delete task',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Delete task'),
               onPressed: _isDeleting ? null : _confirmDelete,
               icon: _isDeleting
                   ? const SizedBox(
@@ -576,11 +586,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       ),
       body: SafeArea(
         child: _isLoading && task == null
-            ? const Center(child: CircularProgressIndicator())
+            ? Center(child: CircularProgressIndicator())
             : _errorMessage != null && task == null
             ? _DetailsMessage(message: _errorMessage!, onRetry: _load)
             : task == null
-            ? const Center(child: Text('Task not found.'))
+            ? Center(child: Text(AppLocalizations.of(context).noTaskFound))
             : _buildDetails(task),
       ),
     );
@@ -604,16 +614,19 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           runSpacing: 8,
           children: [
             AppStatusBadge(
-              label: task.status.label,
+              label: AppLocalizations.of(context).taskStatus(task.status),
               tone: _statusTone(task.status),
             ),
             AppPriorityBadge(
-              label: '${task.priority.label} priority',
+              label: AppLocalizations.of(context).prioritySuffix(
+                AppLocalizations.of(context).taskPriority(task.priority),
+              ),
               tone: _priorityTone(task.priority),
             ),
             if (_isTaskOverdue(task))
-              const AppPriorityBadge(
-                label: 'Overdue',
+              AppPriorityBadge(
+                label: AppLocalizations.of(context)
+                    .fromEnglishSource('Overdue'),
                 tone: AppTaskPriorityTone.urgent,
               ),
           ],
@@ -623,58 +636,81 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           DropdownButtonFormField<TaskStatus>(
             key: ValueKey('status-${task.id}-${task.status.apiValue}'),
             initialValue: task.status,
-            decoration: const InputDecoration(labelText: 'Update status'),
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)
+                  .fromEnglishSource('Update status'),
+            ),
             items: [
               DropdownMenuItem<TaskStatus>(
                 value: task.status,
-                child: Text(task.status.label),
+                child: Text(
+                  AppLocalizations.of(context).taskStatus(task.status),
+                ),
               ),
               ...transitions.map(
                 (status) => DropdownMenuItem<TaskStatus>(
                   value: status,
-                  child: Text(status.label),
+                  child: Text(AppLocalizations.of(context).taskStatus(status)),
                 ),
               ),
             ],
             onChanged: _isChangingStatus ? null : _changeStatus,
           ),
         const SizedBox(height: 20),
-        _SectionCard(title: 'Description', children: [Text(task.description)]),
+        _SectionCard(
+          title: AppLocalizations.of(context).description,
+          children: [Text(task.description)],
+        ),
         const SizedBox(height: 14),
         _SectionCard(
-          title: 'Task information',
+          title: AppLocalizations.of(context)
+              .fromEnglishSource('Task information'),
           children: [
             _InfoRow(
-              label: 'Department',
+              label: AppLocalizations.of(context)
+                  .fromEnglishSource('Department'),
               value: task.department?.name ?? 'Unavailable',
             ),
             _InfoRow(
-              label: 'Created by',
+              label: AppLocalizations.of(context)
+                  .fromEnglishSource('Created by'),
               value: task.creator?.name ?? 'Unavailable',
             ),
-            _InfoRow(label: 'Created', value: _formatDateTime(task.createdAt)),
-            _InfoRow(label: 'Due date', value: _formatDate(task.dueDate)),
+            _InfoRow(
+              label: AppLocalizations.of(context).created,
+              value: _formatDateTime(context, task.createdAt),
+            ),
+            _InfoRow(
+              label: AppLocalizations.of(context).dueDate,
+              value: _formatDate(context, task.dueDate),
+            ),
             if (task.commentsCount != null)
-              _InfoRow(label: 'Comments', value: task.commentsCount.toString()),
+              _InfoRow(
+                label: AppLocalizations.of(context)
+                    .fromEnglishSource('Comments'),
+                value: task.commentsCount.toString(),
+              ),
             if (task.attachmentsCount != null)
               _InfoRow(
-                label: 'Attachments',
+                label: AppLocalizations.of(context)
+                    .fromEnglishSource('Attachments'),
                 value: task.attachmentsCount.toString(),
               ),
           ],
         ),
         const SizedBox(height: 14),
         _SectionCard(
-          title: 'Assigned users',
+          title: AppLocalizations.of(context)
+              .fromEnglishSource('Assigned users'),
           trailing: canManage
               ? TextButton.icon(
                   onPressed: _manageAssignments,
                   icon: const Icon(Icons.manage_accounts_outlined),
-                  label: const Text('Manage'),
+                  label: Text(AppLocalizations.of(context).manage),
                 )
               : null,
           children: task.assignments.isEmpty
-              ? [const Text('No users are assigned yet.')]
+              ? [Text(AppLocalizations.of(context).noAssignments)]
               : task.assignments
                     .map((assignment) {
                       final name =
@@ -694,8 +730,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                             ? null
                             : Text(assignment.user!.email!),
                         trailing: assignment.isResponsible
-                            ? const Chip(
-                                label: Text('Responsible'),
+                            ? Chip(
+                                label: Text(
+                                  AppLocalizations.of(context).responsible,
+                                ),
                                 visualDensity: VisualDensity.compact,
                               )
                             : null,
@@ -705,12 +743,12 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         ),
         const SizedBox(height: 14),
         _SectionCard(
-          title: 'History',
+          title: AppLocalizations.of(context).fromEnglishSource('History'),
           children: [
             if (_historyError != null)
               _HistoryError(message: _historyError!, onRetry: _loadHistory)
             else if (_history.isEmpty)
-              const Text('No task history is available.')
+              Text(AppLocalizations.of(context).noTaskHistory)
             else
               ..._history.map(_buildHistoryEntry),
           ],
@@ -726,15 +764,16 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   Widget _buildCommentsSection() {
     final canComment = _canCollaborate;
     return _SectionCard(
-      title: 'Comments',
+      title: AppLocalizations.of(context).fromEnglishSource('Comments'),
       trailing: IconButton(
-        tooltip: 'Refresh comments',
+        tooltip: AppLocalizations.of(context)
+            .fromEnglishSource('Refresh comments'),
         onPressed: _isLoadingComments ? null : _loadComments,
         icon: const Icon(Icons.refresh),
       ),
       children: [
         if (_isLoadingComments)
-          const Center(child: CircularProgressIndicator())
+          Center(child: CircularProgressIndicator())
         else if (_commentsError != null)
           _CollaborationError(
             message: _commentsError!,
@@ -742,7 +781,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             onRetry: _loadComments,
           )
         else if (_comments.isEmpty)
-          const Text('No comments yet.')
+          Text(AppLocalizations.of(context).noComments)
         else
           ..._comments.map(_buildComment),
         if (canComment) ...[
@@ -759,7 +798,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                   maxLength: 2000,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: 'Add a comment',
+                    labelText: AppLocalizations.of(context)
+                        .fromEnglishSource('Add a comment'),
                     alignLabelWithHint: true,
                     errorText: _commentApiError,
                   ),
@@ -791,7 +831,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                             ),
                           )
                         : const Icon(Icons.send_outlined),
-                    label: const Text('Post comment'),
+                    label: Text(AppLocalizations.of(context).postComment),
                   ),
                 ),
               ],
@@ -825,7 +865,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             if (comment.createdAt != null) ...[
               const SizedBox(height: 4),
               Text(
-                _formatDateTimeWithTime(comment.createdAt!),
+                _formatDateTimeWithTime(context, comment.createdAt!),
                 style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
               ),
             ],
@@ -838,10 +878,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   Widget _buildAttachmentsSection() {
     final canUpload = _canCollaborate;
     return _SectionCard(
-      title: 'Attachments',
+      title: AppLocalizations.of(context).fromEnglishSource('Attachments'),
       trailing: canUpload
           ? IconButton(
-              tooltip: 'Upload attachment',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Upload attachment'),
               onPressed: _isUploadingAttachment
                   ? null
                   : _pickAndUploadAttachment,
@@ -866,7 +907,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           ),
         ],
         if (_isLoadingAttachments)
-          const Center(child: CircularProgressIndicator())
+          Center(child: CircularProgressIndicator())
         else if (_attachmentsError != null)
           _CollaborationError(
             message: _attachmentsError!,
@@ -874,7 +915,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             onRetry: _loadAttachments,
           )
         else if (_attachments.isEmpty)
-          const Text('No attachments yet.')
+          Text(AppLocalizations.of(context).noAttachments)
         else
           ..._attachments.map(_buildAttachment),
       ],
@@ -903,7 +944,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           _formatFileSize(attachment.fileSize),
           if (attachment.uploader != null) 'By ${attachment.uploader!.name}',
           if (attachment.createdAt != null)
-            _formatDateTimeWithTime(attachment.createdAt!),
+            _formatDateTimeWithTime(context, attachment.createdAt!),
         ].join(' · '),
       ),
       trailing: IconButton(
@@ -928,13 +969,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.history, color: AppTheme.navyLight),
-      title: Text(_humanizeAction(entry.action)),
+      title: Text(_localizedAction(context, entry.action)),
       subtitle: Text(
         [?userName, if (beforeAfter.isNotEmpty) beforeAfter].join(' · '),
       ),
       trailing: entry.createdAt == null
           ? null
-          : Text(_formatDate(entry.createdAt)),
+          : Text(_formatDate(context, entry.createdAt)),
     );
   }
 }
@@ -1073,7 +1114,7 @@ class _DetailsMessage extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(AppLocalizations.of(context).tryAgain),
             ),
           ],
         ),
@@ -1097,7 +1138,7 @@ class _HistoryError extends StatelessWidget {
         TextButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh),
-          label: const Text('Retry history'),
+          label: Text(AppLocalizations.of(context).retry),
         ),
       ],
     );
@@ -1131,14 +1172,6 @@ class _CollaborationError extends StatelessWidget {
   }
 }
 
-String _humanizeAction(String action) => action
-    .split('_')
-    .map(
-      (part) =>
-          part.isEmpty ? part : '${part[0].toUpperCase()}${part.substring(1)}',
-    )
-    .join(' ');
-
 String _initialFor(String name) {
   final trimmed = name.trim();
   return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
@@ -1159,25 +1192,36 @@ String _formatFileSize(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-String _formatDate(DateTime? date) {
+String _formatDate(BuildContext context, DateTime? date) {
   if (date == null) {
-    return 'Not set';
+    return AppLocalizations.of(context).notSet;
   }
-  final local = date.toLocal();
-  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
-      '${local.day.toString().padLeft(2, '0')}';
+  return intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+      .format(date.toLocal());
 }
 
-String _formatDateTimeWithTime(DateTime date) {
-  final local = date.toLocal();
-  final hour = local.hour.toString().padLeft(2, '0');
-  final minute = local.minute.toString().padLeft(2, '0');
-  return '${_formatDate(local)} $hour:$minute';
+String _formatDateTimeWithTime(BuildContext context, DateTime date) {
+  return intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+      .add_jm()
+      .format(date.toLocal());
 }
 
-String _formatDateTime(DateTime? date) {
+String _formatDateTime(BuildContext context, DateTime? date) {
   if (date == null) {
-    return 'Unavailable';
+    return AppLocalizations.of(context).unknownError;
   }
-  return _formatDate(date);
+  return _formatDate(context, date);
+}
+
+String _localizedAction(BuildContext context, String action) {
+  final l10n = AppLocalizations.of(context);
+  return switch (action) {
+    'created' => l10n.taskCreatedAction,
+    'updated' => l10n.taskUpdatedAction,
+    'status_changed' => l10n.statusChangedAction,
+    'assigned' => l10n.taskAssignedAction,
+    'comment_added' => l10n.commentAddedAction,
+    'attachment_uploaded' => l10n.attachmentAddedAction,
+    _ => l10n.taskUpdatedAction,
+  };
 }

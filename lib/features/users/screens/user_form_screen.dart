@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -147,7 +149,12 @@ class _UserFormScreenState extends State<UserFormScreen> {
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The saved user could not be read.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('The saved user could not be read.'),
+            ),
+          ),
         );
       }
     } finally {
@@ -166,8 +173,12 @@ class _UserFormScreenState extends State<UserFormScreen> {
     if (widget.admin.role != AppRole.admin) {
       return Scaffold(
         appBar: AppBar(title: Text(_isEditing ? 'Edit user' : 'Create user')),
-        body: const Center(
-          child: Text('You do not have permission to manage users.'),
+        body: Center(
+          child: Text(
+            AppLocalizations.of(
+              context,
+            ).fromEnglishSource('You do not have permission to manage users.'),
+          ),
         ),
       );
     }
@@ -198,16 +209,21 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      const AppSectionHeader(
-                        title: 'Account details',
-                        subtitle: 'Enter the account holder’s identity and sign-in details.',
+                      AppSectionHeader(
+                        title: AppLocalizations.of(context)
+                            .fromEnglishSource('Account details'),
+                        subtitle: AppLocalizations.of(context)
+                            .fromEnglishSource(
+                              'Enter the account holder’s identity and sign-in details.',
+                            ),
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          labelText: 'Full name',
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Full name'),
                           prefixIcon: const Icon(Icons.person_outline),
                           errorText: _fieldErrors['name'],
                         ),
@@ -223,7 +239,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
                         decoration: InputDecoration(
-                          labelText: 'Email address',
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Email address'),
                           prefixIcon: const Icon(Icons.email_outlined),
                           errorText: _fieldErrors['email'],
                         ),
@@ -260,16 +277,21 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         onChanged: (_) => _clearFieldError('password'),
                       ),
                       const SizedBox(height: 22),
-                      const AppSectionHeader(
-                        title: 'Access and department',
-                        subtitle: 'Choose the role and required department.',
+                      AppSectionHeader(
+                        title: AppLocalizations.of(context)
+                            .fromEnglishSource('Access and department'),
+                        subtitle: AppLocalizations.of(context)
+                            .fromEnglishSource(
+                              'Choose the role and required department.',
+                            ),
                       ),
                       const SizedBox(height: 14),
                       DropdownButtonFormField<int>(
                         initialValue: _roleId,
                         isExpanded: true,
                         decoration: InputDecoration(
-                          labelText: 'Role',
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Role'),
                           prefixIcon: const Icon(Icons.badge_outlined),
                           errorText: _fieldErrors['role_id'],
                         ),
@@ -305,9 +327,12 @@ class _UserFormScreenState extends State<UserFormScreen> {
                           errorText: _fieldErrors['department_id'],
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(
+                          DropdownMenuItem(
                             value: null,
-                            child: Text('Select a department'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .fromEnglishSource('Select a department'),
+                            ),
                           ),
                           ...widget.departments.map(
                             (department) => DropdownMenuItem<int?>(

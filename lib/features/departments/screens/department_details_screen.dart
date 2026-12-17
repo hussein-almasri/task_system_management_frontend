@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -104,7 +106,12 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Department updated successfully.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('Department updated successfully.'),
+            ),
+          ),
         );
       }
     }
@@ -118,11 +125,14 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
     final department = _department;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Department details'),
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource('Department details'),
+        ),
         actions: [
           if (department != null)
             IconButton(
-              tooltip: 'Edit department',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Edit department'),
               onPressed: _editDepartment,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -130,11 +140,16 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
       ),
       body: SafeArea(
         child: _isLoading && department == null
-            ? const Center(child: CircularProgressIndicator())
+            ? Center(child: CircularProgressIndicator())
             : _errorMessage != null && department == null
             ? _DepartmentDetailsError(message: _errorMessage!, onRetry: _load)
             : department == null
-            ? const Center(child: Text('Department not found.'))
+            ? Center(
+                child: Text(
+                  AppLocalizations.of(context)
+                      .fromEnglishSource('Department not found.'),
+                ),
+              )
             : _buildDetails(department),
       ),
     );
@@ -167,8 +182,8 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Description',
+                Text(
+                  AppLocalizations.of(context).fromEnglishSource('Description'),
                   style: TextStyle(
                     color: AppTheme.navy,
                     fontSize: 16,
@@ -184,15 +199,18 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
                 ),
                 const SizedBox(height: 18),
                 _DepartmentDetailRow(
-                  label: 'Department ID',
+                  label: AppLocalizations.of(context)
+                      .fromEnglishSource('Department ID'),
                   value: department.id.toString(),
                 ),
                 _DepartmentDetailRow(
-                  label: 'Created',
+                  label: AppLocalizations.of(context)
+                      .fromEnglishSource('Created'),
                   value: _formatDate(department.createdAt),
                 ),
                 _DepartmentDetailRow(
-                  label: 'Last updated',
+                  label: AppLocalizations.of(context)
+                      .fromEnglishSource('Last updated'),
                   value: _formatDate(department.updatedAt),
                 ),
               ],
@@ -257,7 +275,9 @@ class _DepartmentDetailsError extends StatelessWidget {
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text(
+              AppLocalizations.of(context).fromEnglishSource('Retry'),
+            ),
           ),
         ],
       ),
@@ -271,9 +291,17 @@ class _DepartmentDetailsDenied extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Department details')),
-      body: const Center(
-        child: Text('You do not have permission to view this department.'),
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource('Department details'),
+        ),
+      ),
+      body: Center(
+        child: Text(
+          AppLocalizations.of(context).fromEnglishSource(
+            'You do not have permission to view this department.',
+          ),
+        ),
       ),
     );
   }

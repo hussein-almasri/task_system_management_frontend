@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -161,10 +163,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final state = _controller.state;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Reports & Analytics'),
+            title: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('Reports & Analytics'),
+            ),
             actions: [
               IconButton(
-                tooltip: 'Sign out',
+                tooltip: AppLocalizations.of(context)
+                    .fromEnglishSource('Sign out'),
                 onPressed: widget.onLogout,
                 icon: const Icon(Icons.logout),
               ),
@@ -179,7 +185,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _buildBody(ReportsState state) {
     if (state.status == ReportsStatus.loading && state.report == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator());
     }
     if (state.status == ReportsStatus.error || state.report == null) {
       return RefreshIndicator(
@@ -212,15 +218,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Task reports',
+                    AppLocalizations.of(context)
+                        .fromEnglishSource('Task reports'),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: AppTheme.navy,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Snapshot metrics use task creation dates. Completion trends show recorded status transitions.',
+                  Text(
+                    AppLocalizations.of(context).fromEnglishSource(
+                      'Snapshot metrics use task creation dates. Completion trends show recorded status transitions.',
+                    ),
                     style: TextStyle(color: AppTheme.mutedText, height: 1.4),
                   ),
                   if (state.isRefreshing) ...[
@@ -238,12 +247,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   _buildFilters(state),
                   const SizedBox(height: 20),
                   _ReportsSection(
-                    title: 'Overview',
+                    title: AppLocalizations.of(context)
+                        .fromEnglishSource('Overview'),
                     child: _OverviewGrid(overview: report.overview),
                   ),
                   const SizedBox(height: 16),
                   _ReportsSection(
-                    title: 'Status distribution',
+                    title: AppLocalizations.of(context)
+                        .fromEnglishSource('Status distribution'),
                     child: _DistributionList(
                       rows: [
                         for (final status in TaskStatus.values)
@@ -259,7 +270,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                   const SizedBox(height: 16),
                   _ReportsSection(
-                    title: 'Priority distribution',
+                    title: AppLocalizations.of(context)
+                        .fromEnglishSource('Priority distribution'),
                     child: _DistributionList(
                       rows: [
                         for (final priority in TaskPriority.values)
@@ -275,14 +287,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                   const SizedBox(height: 16),
                   _ReportsSection(
-                    title: 'Recorded completion transitions',
-                    subtitle: 'Based on available task history; this may not represent complete historical performance.',
+                    title: AppLocalizations.of(context)
+                        .fromEnglishSource('Recorded completion transitions'),
+                    subtitle: AppLocalizations.of(context).fromEnglishSource(
+                      'Based on available task history; this may not represent complete historical performance.',
+                    ),
                     child: _CompletionTrend(points: report.completionTrend),
                   ),
                   if (report.departmentStatistics != null) ...[
                     const SizedBox(height: 16),
                     _ReportsSection(
-                      title: 'Department statistics',
+                      title: AppLocalizations.of(context)
+                          .fromEnglishSource('Department statistics'),
                       child: _DepartmentStatisticsList(
                         departments: report.departmentStatistics!,
                       ),
@@ -290,8 +306,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                   const SizedBox(height: 16),
                   _ReportsSection(
-                    title: 'Employee statistics',
-                    subtitle: 'Current assignments only; counts are not productivity or effort measures.',
+                    title: AppLocalizations.of(context)
+                        .fromEnglishSource('Employee statistics'),
+                    subtitle: AppLocalizations.of(context).fromEnglishSource(
+                      'Current assignments only; counts are not productivity or effort measures.',
+                    ),
                     child: _EmployeeStatisticsList(
                       employees: report.employeeStatistics,
                     ),
@@ -307,11 +326,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _buildFilters(ReportsState state) {
     return _ReportsSection(
-      title: 'Filters',
+      title: AppLocalizations.of(context).fromEnglishSource('Filters'),
       trailing: TextButton.icon(
         onPressed: state.isRefreshing ? null : _resetFilters,
         icon: const Icon(Icons.restart_alt),
-        label: const Text('Clear'),
+        label: Text(AppLocalizations.of(context).fromEnglishSource('Clear')),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,7 +358,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   SizedBox(
                     width: width,
                     child: _DateFilterButton(
-                      label: 'From date',
+                      label: AppLocalizations.of(context)
+                          .fromEnglishSource('From date'),
                       date: _draftFilters.from,
                       onPressed: () => _chooseDate(isFrom: true),
                       onClear: _draftFilters.from == null
@@ -352,7 +372,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   SizedBox(
                     width: width,
                     child: _DateFilterButton(
-                      label: 'To date',
+                      label: AppLocalizations.of(context)
+                          .fromEnglishSource('To date'),
                       date: _draftFilters.to,
                       onPressed: () => _chooseDate(isFrom: false),
                       onClear: _draftFilters.to == null
@@ -372,13 +393,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         initialValue: _draftFilters.departmentId,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Department',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Department'),
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(
+                          DropdownMenuItem(
                             value: null,
-                            child: Text('All departments'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .fromEnglishSource('All departments'),
+                            ),
                           ),
                           for (final department in _departments)
                             DropdownMenuItem<int?>(
@@ -402,8 +427,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     SizedBox(
                       width: width,
                       child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Department',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Department'),
                         ),
                         child: Text(
                           widget.user.department?.name ?? 'Not assigned',
@@ -419,13 +445,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         key: ValueKey('employee-${_draftFilters.employeeId}'),
                         initialValue: _draftFilters.employeeId,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Employee',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)
+                              .fromEnglishSource('Employee'),
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(
+                          DropdownMenuItem(
                             value: null,
-                            child: Text('All employees'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .fromEnglishSource('All employees'),
+                            ),
                           ),
                           for (final employee in _availableEmployees)
                             DropdownMenuItem<int?>(
@@ -452,11 +482,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       initialValue: _draftFilters.status,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Status'),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)
+                            .fromEnglishSource('Status'),
+                      ),
                       items: [
-                        const DropdownMenuItem<TaskStatus?>(
+                        DropdownMenuItem(
                           value: null,
-                          child: Text('All statuses'),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .fromEnglishSource('All statuses'),
+                          ),
                         ),
                         for (final status in TaskStatus.values)
                           DropdownMenuItem<TaskStatus?>(
@@ -480,11 +516,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       initialValue: _draftFilters.priority,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Priority'),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)
+                            .fromEnglishSource('Priority'),
+                      ),
                       items: [
-                        const DropdownMenuItem<TaskPriority?>(
+                        DropdownMenuItem(
                           value: null,
-                          child: Text('All priorities'),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .fromEnglishSource('All priorities'),
+                          ),
                         ),
                         for (final priority in TaskPriority.values)
                           DropdownMenuItem<TaskPriority?>(
@@ -508,8 +550,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       initialValue: _draftFilters.interval,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Trend interval',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)
+                            .fromEnglishSource('Trend interval'),
                       ),
                       items: [
                         for (final interval in ReportInterval.values)
@@ -535,7 +578,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
           FilledButton.icon(
             onPressed: state.isRefreshing ? null : _applyFilters,
             icon: const Icon(Icons.filter_alt_outlined),
-            label: const Text('Apply filters'),
+            label: Text(
+              AppLocalizations.of(context).fromEnglishSource('Apply filters'),
+            ),
           ),
         ],
       ),
@@ -781,8 +826,10 @@ class _CompletionTrend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return const Text(
-        'No recorded completion transitions for this period.',
+      return Text(
+        AppLocalizations.of(context).fromEnglishSource(
+          'No recorded completion transitions for this period.',
+        ),
         style: TextStyle(color: AppTheme.mutedText),
       );
     }
@@ -833,8 +880,10 @@ class _DepartmentStatisticsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (departments.isEmpty) {
-      return const Text(
-        'No department statistics for the selected filters.',
+      return Text(
+        AppLocalizations.of(context).fromEnglishSource(
+          'No department statistics for the selected filters.',
+        ),
         style: TextStyle(color: AppTheme.mutedText),
       );
     }
@@ -877,8 +926,10 @@ class _EmployeeStatisticsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (employees.isEmpty) {
-      return const Text(
-        'No employee statistics for the selected filters.',
+      return Text(
+        AppLocalizations.of(
+          context,
+        ).fromEnglishSource('No employee statistics for the selected filters.'),
         style: TextStyle(color: AppTheme.mutedText),
       );
     }
@@ -1031,7 +1082,12 @@ class _ErrorNotice extends StatelessWidget {
           Expanded(
             child: Text(message, style: const TextStyle(color: AppTheme.navy)),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(
+              AppLocalizations.of(context).fromEnglishSource('Retry'),
+            ),
+          ),
         ],
       ),
     );

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../auth/models/auth_user.dart';
 import '../../tasks/data/task_management_repository.dart';
@@ -65,7 +67,8 @@ class _NotificationEntryButtonState extends State<NotificationEntryButton> {
         final unreadCount = _controller.state.unreadCount;
         final icon = const Icon(Icons.notifications_none);
         return IconButton(
-          tooltip: 'Notifications',
+          tooltip: AppLocalizations.of(context)
+              .fromEnglishSource('Notifications'),
           onPressed: _openNotifications,
           icon: unreadCount == 0
               ? icon

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../state/auth_controller.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -71,15 +72,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
-                                        'Welcome back',
+                                        AppLocalizations.of(context)
+                                            .welcomeBack,
                                         style: Theme.of(context)
                                             .textTheme
                                             .headlineMedium
                                             ?.copyWith(fontSize: 26),
                                       ),
                                       const SizedBox(height: 8),
-                                      const Text(
-                                        'Sign in with your organization account to continue.',
+                                      Text(
+                                        AppLocalizations.of(context)
+                                            .loginSubtitle,
                                         style: TextStyle(
                                           color: AppTheme.mutedText,
                                           height: 1.5,
@@ -101,12 +104,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                           AutofillHints.username,
                                         ],
                                         autocorrect: false,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Email address',
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(
+                                            context,
+                                          ).emailAddress,
                                           hintText: 'name@company.com',
                                           prefixIcon: Icon(Icons.mail_outline),
                                         ),
-                                        validator: _validateEmail,
+                                        validator: (value) =>
+                                            _validateEmail(context, value),
                                       ),
                                       const SizedBox(height: 16),
                                       TextFormField(
@@ -120,14 +126,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ? null
                                             : (_) => _submit(),
                                         decoration: InputDecoration(
-                                          labelText: 'Password',
+                                          labelText: AppLocalizations.of(
+                                            context,
+                                          ).password,
                                           prefixIcon: const Icon(
                                             Icons.lock_outline,
                                           ),
                                           suffixIcon: IconButton(
                                             tooltip: _isPasswordVisible
-                                                ? 'Hide password'
-                                                : 'Show password',
+                                                ? AppLocalizations.of(context)
+                                                      .hidePassword
+                                                : AppLocalizations.of(context)
+                                                      .showPassword,
                                             onPressed: () {
                                               setState(() {
                                                 _isPasswordVisible =
@@ -144,7 +154,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                         validator: (value) {
                                           if (value == null || value.isEmpty) {
-                                            return 'Enter your password.';
+                                            return AppLocalizations.of(context)
+                                                .passwordRequired;
                                           }
                                           return null;
                                         },
@@ -166,8 +177,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         color: Colors.white,
                                                       ),
                                                 )
-                                              : const Text(
-                                                  'Sign in',
+                                              : Text(
+                                                  AppLocalizations.of(context)
+                                                      .signIn,
                                                   style: TextStyle(
                                                     fontSize: 16,
                                                   ),
@@ -180,8 +192,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(height: 24),
-                            const Text(
-                              'Your access and workspace are managed by your organization.',
+                            Text(
+                              AppLocalizations.of(context)
+                                  .organizationAccessNote,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: AppTheme.mutedText,
@@ -203,13 +216,13 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  String? _validateEmail(String? value) {
+  String? _validateEmail(BuildContext context, String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) {
-      return 'Enter your email address.';
+      return AppLocalizations.of(context).emailRequired;
     }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Enter a valid email address.';
+      return AppLocalizations.of(context).emailInvalid;
     }
     return null;
   }
@@ -237,14 +250,14 @@ class _BrandHeader extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Task Management System',
+          AppLocalizations.of(context).appTitle,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Plan clearly. Work together.',
+        Text(
+          AppLocalizations.of(context).brandSlogan,
           textAlign: TextAlign.center,
           style: TextStyle(color: AppTheme.mutedText),
         ),

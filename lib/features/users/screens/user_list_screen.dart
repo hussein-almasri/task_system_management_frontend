@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
@@ -96,7 +98,12 @@ class _UserListScreenState extends State<UserListScreen> {
       await _controller.load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User created successfully.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('User created successfully.'),
+            ),
+          ),
         );
       }
     }
@@ -120,14 +127,17 @@ class _UserListScreenState extends State<UserListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('User Management'),
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource('User Management'),
+        ),
         actions: [
           AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
               final state = _controller.state;
               return IconButton(
-                tooltip: 'Create user',
+                tooltip: AppLocalizations.of(context)
+                    .fromEnglishSource('Create user'),
                 onPressed:
                     state.status == UserListStatus.loaded &&
                         state.catalogsLoaded
@@ -145,7 +155,7 @@ class _UserListScreenState extends State<UserListScreen> {
           builder: (context, _) {
             final state = _controller.state;
             if (state.status == UserListStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator());
             }
             if (state.status == UserListStatus.error) {
               return _ErrorState(
@@ -200,12 +210,14 @@ class _UserListScreenState extends State<UserListScreen> {
                             onChanged: (value) =>
                                 setState(() => _searchQuery = value),
                             decoration: InputDecoration(
-                              hintText: 'Search name or email',
+                              hintText: AppLocalizations.of(context)
+                                  .fromEnglishSource('Search name or email'),
                               prefixIcon: const Icon(Icons.search),
                               suffixIcon: _searchQuery.isEmpty
                                   ? null
                                   : IconButton(
-                                      tooltip: 'Clear search',
+                                      tooltip: AppLocalizations.of(context)
+                                          .fromEnglishSource('Clear search'),
                                       onPressed: () {
                                         _searchController.clear();
                                         setState(() => _searchQuery = '');
@@ -234,20 +246,31 @@ class _UserListScreenState extends State<UserListScreen> {
                               child: TextButton.icon(
                                 onPressed: _clearFilters,
                                 icon: const Icon(Icons.filter_alt_off),
-                                label: const Text('Clear filters'),
+                                label: Text(
+                                  AppLocalizations.of(context)
+                                      .fromEnglishSource('Clear filters'),
+                                ),
                               ),
                             ),
                           ],
                           const SizedBox(height: 8),
                           if (state.users.isEmpty)
-                            const _EmptyState(
-                              title: 'No users yet',
-                              message: 'Create a user to get started.',
+                            _EmptyState(
+                              title: AppLocalizations.of(context)
+                                  .fromEnglishSource('No users yet'),
+                              message: AppLocalizations.of(context)
+                                  .fromEnglishSource(
+                                    'Create a user to get started.',
+                                  ),
                             )
                           else if (filteredUsers.isEmpty)
-                            const _EmptyState(
-                              title: 'No matching users',
-                              message: 'Try adjusting your search or filters.',
+                            _EmptyState(
+                              title: AppLocalizations.of(context)
+                                  .fromEnglishSource('No matching users'),
+                              message: AppLocalizations.of(context)
+                                  .fromEnglishSource(
+                                    'Try adjusting your search or filters.',
+                                  ),
                             )
                           else
                             ...filteredUsers.map(
@@ -308,9 +331,17 @@ class _FilterDropdowns extends StatelessWidget {
           key: ValueKey('role-$roleFilter'),
           initialValue: roleFilter,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Filter by role'),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context)
+                .fromEnglishSource('Filter by role'),
+          ),
           items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('All roles')),
+            DropdownMenuItem(
+              value: null,
+              child: Text(
+                AppLocalizations.of(context).fromEnglishSource('All roles'),
+              ),
+            ),
             ...roles.map(
               (role) => DropdownMenuItem<int?>(
                 value: role.id,
@@ -325,11 +356,17 @@ class _FilterDropdowns extends StatelessWidget {
           key: ValueKey('department-$departmentFilter'),
           initialValue: departmentFilter,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Filter by department'),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context)
+                .fromEnglishSource('Filter by department'),
+          ),
           items: [
-            const DropdownMenuItem<int?>(
+            DropdownMenuItem(
               value: null,
-              child: Text('All departments'),
+              child: Text(
+                AppLocalizations.of(context)
+                    .fromEnglishSource('All departments'),
+              ),
             ),
             ...departments.map(
               (department) => DropdownMenuItem<int?>(
@@ -345,11 +382,16 @@ class _FilterDropdowns extends StatelessWidget {
           key: ValueKey('status-$statusFilter'),
           initialValue: statusFilter,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Filter by status'),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context)
+                .fromEnglishSource('Filter by status'),
+          ),
           items: [
-            const DropdownMenuItem<UserStatus?>(
+            DropdownMenuItem(
               value: null,
-              child: Text('All statuses'),
+              child: Text(
+                AppLocalizations.of(context).fromEnglishSource('All statuses'),
+              ),
             ),
             ...UserStatus.values.map(
               (status) => DropdownMenuItem<UserStatus?>(
@@ -495,7 +537,9 @@ class _ErrorState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(
+                AppLocalizations.of(context).fromEnglishSource('Try again'),
+              ),
             ),
           ],
         ),
@@ -528,7 +572,9 @@ class _CatalogLoadNotice extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(
+                AppLocalizations.of(context).fromEnglishSource('Retry'),
+              ),
             ),
           ],
         ),
@@ -543,12 +589,18 @@ class _AccessDeniedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('User Management')),
-      body: const Center(
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource('User Management'),
+        ),
+      ),
+      body: Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'You do not have permission to manage users.',
+            AppLocalizations.of(
+              context,
+            ).fromEnglishSource('You do not have permission to manage users.'),
             textAlign: TextAlign.center,
           ),
         ),

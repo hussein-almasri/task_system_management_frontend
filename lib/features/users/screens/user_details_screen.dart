@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -105,7 +107,12 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User updated successfully.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .fromEnglishSource('User updated successfully.'),
+            ),
+          ),
         );
       }
     }
@@ -118,8 +125,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     }
     if (user.status == UserStatus.active && user.id == widget.admin.id) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You cannot deactivate your own account.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .fromEnglishSource('You cannot deactivate your own account.'),
+          ),
         ),
       );
       return;
@@ -132,18 +142,24 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Deactivate user?'),
+          title: Text(
+            AppLocalizations.of(context).fromEnglishSource('Deactivate user?'),
+          ),
           content: Text(
             '${user.displayName} will no longer be able to access the system.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(
+                AppLocalizations.of(context).fromEnglishSource('Cancel'),
+              ),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Deactivate'),
+              child: Text(
+                AppLocalizations.of(context).fromEnglishSource('Deactivate'),
+              ),
             ),
           ],
         ),
@@ -186,8 +202,12 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('The updated user details could not be read.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).fromEnglishSource(
+                'The updated user details could not be read.',
+              ),
+            ),
           ),
         );
       }
@@ -202,20 +222,31 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
   Widget build(BuildContext context) {
     if (widget.admin.role != AppRole.admin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('User details')),
-        body: const Center(
-          child: Text('You do not have permission to view this user.'),
+        appBar: AppBar(
+          title: Text(
+            AppLocalizations.of(context).fromEnglishSource('User details'),
+          ),
+        ),
+        body: Center(
+          child: Text(
+            AppLocalizations.of(context).fromEnglishSource(
+              'You do not have permission to view this user.',
+            ),
+          ),
         ),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('User details'),
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource('User details'),
+        ),
         actions: [
           if (_user != null)
             IconButton(
-              tooltip: 'Edit user',
+              tooltip: AppLocalizations.of(context)
+                  .fromEnglishSource('Edit user'),
               onPressed: _editUser,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -223,11 +254,16 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? Center(child: CircularProgressIndicator())
             : _errorMessage != null
             ? _DetailsError(message: _errorMessage!, onRetry: _load)
             : _user == null
-            ? const Center(child: Text('User not found.'))
+            ? Center(
+                child: Text(
+                  AppLocalizations.of(context)
+                      .fromEnglishSource('User not found.'),
+                ),
+              )
             : _buildDetails(_user!),
       ),
     );
@@ -262,24 +298,37 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
         const SizedBox(height: 24),
         _DetailCard(
           children: [
-            _DetailRow(label: 'User ID', value: user.id.toString()),
-            _DetailRow(label: 'Role', value: user.roleLabel),
             _DetailRow(
-              label: 'Department',
+              label: AppLocalizations.of(context).fromEnglishSource('User ID'),
+              value: user.id.toString(),
+            ),
+            _DetailRow(
+              label: AppLocalizations.of(context).fromEnglishSource('Role'),
+              value: user.roleLabel,
+            ),
+            _DetailRow(
+              label: AppLocalizations.of(context)
+                  .fromEnglishSource('Department'),
               value: user.departmentName ?? 'Not assigned',
             ),
             _DetailRow(
-              label: 'Account status',
+              label: AppLocalizations.of(context)
+                  .fromEnglishSource('Account status'),
               value: user.status.label,
               valueColor: user.status == UserStatus.active
                   ? AppTheme.success
                   : AppTheme.warning,
             ),
             if (user.createdAt != null)
-              _DetailRow(label: 'Created', value: _formatDate(user.createdAt!)),
+              _DetailRow(
+                label: AppLocalizations.of(context)
+                    .fromEnglishSource('Created'),
+                value: _formatDate(user.createdAt!),
+              ),
             if (user.updatedAt != null)
               _DetailRow(
-                label: 'Last updated',
+                label: AppLocalizations.of(context)
+                    .fromEnglishSource('Last updated'),
                 value: _formatDate(user.updatedAt!),
               ),
           ],
@@ -391,7 +440,9 @@ class _DetailsError extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(
+                AppLocalizations.of(context).fromEnglishSource('Try again'),
+              ),
             ),
           ],
         ),

@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
 import '../../notifications/data/notifications_repository.dart';
@@ -36,7 +40,12 @@ class RoleHomeScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Task Management System')),
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('Task Management System'),
+        ),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -79,10 +88,19 @@ class RoleHomeScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     const Divider(),
                     const SizedBox(height: 12),
-                    _ProfileRow(label: 'Email', value: user.email),
-                    _ProfileRow(label: 'Role', value: user.role.label),
                     _ProfileRow(
-                      label: 'Department',
+                      label: AppLocalizations.of(context)
+                          .fromEnglishSource('Email'),
+                      value: user.email,
+                    ),
+                    _ProfileRow(
+                      label: AppLocalizations.of(context)
+                          .fromEnglishSource('Role'),
+                      value: user.role.label,
+                    ),
+                    _ProfileRow(
+                      label: AppLocalizations.of(context)
+                          .fromEnglishSource('Department'),
                       value: user.department?.name ?? 'Not assigned',
                     ),
                     const SizedBox(height: 20),
@@ -101,11 +119,16 @@ class RoleHomeScreen extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.task_alt_outlined),
-                      label: const Text('Open tasks'),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .fromEnglishSource('Open tasks'),
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'View the tasks available to your account.',
+                    Text(
+                      AppLocalizations.of(context).fromEnglishSource(
+                        'View the tasks available to your account.',
+                      ),
                       style: TextStyle(color: AppTheme.mutedText, height: 1.5),
                     ),
                     const SizedBox(height: 16),
@@ -124,7 +147,10 @@ class RoleHomeScreen extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.analytics_outlined),
-                      label: const Text('Reports & Analytics'),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .fromEnglishSource('Reports & Analytics'),
+                      ),
                     ),
                   ],
                 ),

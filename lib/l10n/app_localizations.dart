@@ -1,0 +1,1833 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint, deprecated_member_use
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        AppLocalizationsEn();
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Management System'**
+  String get appTitle;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasks;
+
+  /// No description provided for @myTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tasks'**
+  String get myTasks;
+
+  /// No description provided for @reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reports;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @userManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'User Management'**
+  String get userManagement;
+
+  /// No description provided for @departmentManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Department Management'**
+  String get departmentManagement;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @role.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get role;
+
+  /// No description provided for @department.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get department;
+
+  /// No description provided for @notAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get notAssigned;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @arabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get arabic;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get unknownError;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgress;
+
+  /// No description provided for @onHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get onHold;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get low;
+
+  /// No description provided for @medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get medium;
+
+  /// No description provided for @high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get high;
+
+  /// No description provided for @urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get urgent;
+
+  /// No description provided for @admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get admin;
+
+  /// No description provided for @departmentManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Department manager'**
+  String get departmentManager;
+
+  /// No description provided for @employee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employee;
+
+  /// No description provided for @overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// No description provided for @dueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get dueTomorrow;
+
+  /// No description provided for @dueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {count} days'**
+  String dueInDays(Object count);
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueOn(Object date);
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String createdOn(Object date);
+
+  /// No description provided for @welcomeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeUser(Object name);
+
+  /// No description provided for @selectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get selectLanguage;
+
+  /// No description provided for @languageChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Language updated'**
+  String get languageChanged;
+
+  /// No description provided for @sessionLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your session…'**
+  String get sessionLoading;
+
+  /// No description provided for @noTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks found'**
+  String get noTasks;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re all caught up'**
+  String get noNotifications;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get applyFilters;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get allStatuses;
+
+  /// No description provided for @allPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'All priorities'**
+  String get allPriorities;
+
+  /// No description provided for @allDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'All departments'**
+  String get allDepartments;
+
+  /// No description provided for @allEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'All employees'**
+  String get allEmployees;
+
+  /// No description provided for @allRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles'**
+  String get allRoles;
+
+  /// No description provided for @allStatusesUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'All account statuses'**
+  String get allStatusesUsers;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactive;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @priorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get priorityLabel;
+
+  /// No description provided for @statusFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String statusFilter(Object status);
+
+  /// No description provided for @priorityFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: {priority}'**
+  String priorityFilter(Object priority);
+
+  /// No description provided for @prioritySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{priority} priority'**
+  String prioritySuffix(Object priority);
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @noDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'No department'**
+  String get noDepartment;
+
+  /// No description provided for @departmentNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Department not assigned'**
+  String get departmentNotAssigned;
+
+  /// No description provided for @responsible.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible'**
+  String get responsible;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDate;
+
+  /// No description provided for @unknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User {id}'**
+  String unknownUser(Object id);
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @createTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get createTask;
+
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get editTask;
+
+  /// No description provided for @deleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get deleteTask;
+
+  /// No description provided for @createUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Create user'**
+  String get createUser;
+
+  /// No description provided for @editUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit user'**
+  String get editUser;
+
+  /// No description provided for @createDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Create department'**
+  String get createDepartment;
+
+  /// No description provided for @editDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit department'**
+  String get editDepartment;
+
+  /// No description provided for @taskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get taskTitle;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @searchTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks by title'**
+  String get searchTasks;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get searchUsers;
+
+  /// No description provided for @createTaskTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get createTaskTooltip;
+
+  /// No description provided for @refreshTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh tasks'**
+  String get refreshTasks;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @overdueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String overdueTasks(Object count);
+
+  /// No description provided for @viewAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'View all tasks'**
+  String get viewAllTasks;
+
+  /// No description provided for @totalTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tasks'**
+  String get totalTasks;
+
+  /// No description provided for @departmentTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Department tasks'**
+  String get departmentTasks;
+
+  /// No description provided for @overdueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdueLabel;
+
+  /// No description provided for @completedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedLabel;
+
+  /// No description provided for @pendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pendingLabel;
+
+  /// No description provided for @inProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgressLabel;
+
+  /// No description provided for @openTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks'**
+  String get openTasks;
+
+  /// No description provided for @reportsAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports & Analytics'**
+  String get reportsAnalytics;
+
+  /// No description provided for @departmentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Department details'**
+  String get departmentDetails;
+
+  /// No description provided for @userDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'User details'**
+  String get userDetails;
+
+  /// No description provided for @taskDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get taskDetails;
+
+  /// No description provided for @departmentCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Department created successfully.'**
+  String get departmentCreated;
+
+  /// No description provided for @departmentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Department updated successfully.'**
+  String get departmentUpdated;
+
+  /// No description provided for @userCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'User created successfully.'**
+  String get userCreated;
+
+  /// No description provided for @userUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'User updated successfully.'**
+  String get userUpdated;
+
+  /// No description provided for @commentAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment added.'**
+  String get commentAdded;
+
+  /// No description provided for @attachmentUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment uploaded.'**
+  String get attachmentUploaded;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @deleteTaskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task?'**
+  String get deleteTaskConfirm;
+
+  /// No description provided for @deleteTaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This task will be permanently deleted.'**
+  String get deleteTaskDescription;
+
+  /// No description provided for @noTaskFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Task not found.'**
+  String get noTaskFound;
+
+  /// No description provided for @noUserFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User not found.'**
+  String get noUserFound;
+
+  /// No description provided for @noDepartmentFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Department not found.'**
+  String get noDepartmentFound;
+
+  /// No description provided for @noComments.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get noComments;
+
+  /// No description provided for @noAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachments yet.'**
+  String get noAttachments;
+
+  /// No description provided for @noTaskHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No task history is available.'**
+  String get noTaskHistory;
+
+  /// No description provided for @noAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'No users are assigned yet.'**
+  String get noAssignments;
+
+  /// No description provided for @manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manage;
+
+  /// No description provided for @postComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Post comment'**
+  String get postComment;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachments;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @createAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save assignments'**
+  String get createAssignment;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @signOutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutTooltip;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {label}'**
+  String chooseDate(Object label);
+
+  /// No description provided for @clearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {label}'**
+  String clearDate(Object label);
+
+  /// No description provided for @selectDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a department'**
+  String get selectDepartment;
+
+  /// No description provided for @departmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get departmentLabel;
+
+  /// No description provided for @employeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employeeLabel;
+
+  /// No description provided for @trendInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend interval'**
+  String get trendInterval;
+
+  /// No description provided for @searchDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search departments'**
+  String get searchDepartments;
+
+  /// No description provided for @permissionTaskManage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to manage tasks.'**
+  String get permissionTaskManage;
+
+  /// No description provided for @permissionUserManage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to manage users.'**
+  String get permissionUserManage;
+
+  /// No description provided for @permissionDepartmentManage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to manage departments.'**
+  String get permissionDepartmentManage;
+
+  /// No description provided for @permissionDepartmentView.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this department.'**
+  String get permissionDepartmentView;
+
+  /// No description provided for @permissionUserView.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this user.'**
+  String get permissionUserView;
+
+  /// No description provided for @noActiveEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'No active employees are available to assign.'**
+  String get noActiveEmployees;
+
+  /// No description provided for @searchTaskEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks match your filters.'**
+  String get searchTaskEmpty;
+
+  /// No description provided for @loadingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading tasks…'**
+  String get loadingTasks;
+
+  /// No description provided for @loadingUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading users…'**
+  String get loadingUsers;
+
+  /// No description provided for @loadingDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading departments…'**
+  String get loadingDepartments;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account'**
+  String get loginTitle;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddress;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get emailRequired;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// No description provided for @noDepartmentsConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments are configured yet.'**
+  String get noDepartmentsConfigured;
+
+  /// No description provided for @loadingDepartmentSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading department summary…'**
+  String get loadingDepartmentSummary;
+
+  /// No description provided for @reportsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are unavailable right now.'**
+  String get reportsUnavailable;
+
+  /// No description provided for @emptyNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re all caught up'**
+  String get emptyNotifications;
+
+  /// No description provided for @unreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread notifications'**
+  String get unreadNotifications;
+
+  /// No description provided for @markRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get markRead;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @allRolesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles'**
+  String get allRolesLabel;
+
+  /// No description provided for @allStatusesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get allStatusesLabel;
+
+  /// No description provided for @departmentSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search departments'**
+  String get departmentSearchHint;
+
+  /// No description provided for @userSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get userSearchHint;
+
+  /// No description provided for @dueDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date (optional)'**
+  String get dueDateOptional;
+
+  /// No description provided for @taskInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Task information'**
+  String get taskInformation;
+
+  /// No description provided for @schedulingDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling and department'**
+  String get schedulingDepartment;
+
+  /// No description provided for @accountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details'**
+  String get accountDetails;
+
+  /// No description provided for @accessDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Access and department'**
+  String get accessDepartment;
+
+  /// No description provided for @departmentInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Department information'**
+  String get departmentInformation;
+
+  /// No description provided for @activeEmployeesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more employees, then choose one responsible lead'**
+  String get activeEmployeesTip;
+
+  /// No description provided for @assigneeRemovalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing assignees cannot be removed here.'**
+  String get assigneeRemovalNote;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotificationsYet;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String updatedAt(Object date);
+
+  /// No description provided for @departmentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} departments'**
+  String departmentCount(Object count);
+
+  /// No description provided for @employeeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} employees'**
+  String employeeCount(Object count);
+
+  /// No description provided for @taskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks'**
+  String taskCount(Object count);
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your organization account to continue.'**
+  String get loginSubtitle;
+
+  /// No description provided for @organizationAccessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access and workspace are managed by your organization.'**
+  String get organizationAccessNote;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// No description provided for @brandSlogan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan clearly. Work together.'**
+  String get brandSlogan;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @creatorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator unavailable'**
+  String get creatorUnavailable;
+
+  /// No description provided for @addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task'**
+  String get addTask;
+
+  /// No description provided for @updateTaskInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update task information'**
+  String get updateTaskInfo;
+
+  /// No description provided for @sectionTaskSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a clear title and description.'**
+  String get sectionTaskSubtitle;
+
+  /// No description provided for @sectionScheduleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set priority, due date, and department.'**
+  String get sectionScheduleSubtitle;
+
+  /// No description provided for @noDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get noDueDate;
+
+  /// No description provided for @chooseDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose due date'**
+  String get chooseDueDate;
+
+  /// No description provided for @clearDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear due date'**
+  String get clearDueDate;
+
+  /// No description provided for @yourDepartmentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your department is unavailable.'**
+  String get yourDepartmentUnavailable;
+
+  /// No description provided for @enterTaskField.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a task {field}.'**
+  String enterTaskField(Object field);
+
+  /// No description provided for @titleTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title must be 255 characters or fewer.'**
+  String get titleTooLong;
+
+  /// No description provided for @selectDepartmentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a department.'**
+  String get selectDepartmentError;
+
+  /// No description provided for @companyOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Company-wide overview'**
+  String get companyOverview;
+
+  /// No description provided for @departmentTaskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Department task status'**
+  String get departmentTaskStatus;
+
+  /// No description provided for @departmentTaskPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Department task priority'**
+  String get departmentTaskPriority;
+
+  /// No description provided for @departments.
+  ///
+  /// In en, this message translates to:
+  /// **'Departments'**
+  String get departments;
+
+  /// No description provided for @companyTaskTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Task totals and completion across the company'**
+  String get companyTaskTotals;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActions;
+
+  /// No description provided for @manageUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage users'**
+  String get manageUsers;
+
+  /// No description provided for @manageDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage departments'**
+  String get manageDepartments;
+
+  /// No description provided for @departmentTasksAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Department tasks'**
+  String get departmentTasksAction;
+
+  /// No description provided for @teamAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Team assignments'**
+  String get teamAssignments;
+
+  /// No description provided for @teamAssignmentsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Current assigned tasks and responsible counts. These are assignment totals, not productivity measures.'**
+  String get teamAssignmentsDescription;
+
+  /// No description provided for @myTasksHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'My tasks'**
+  String get myTasksHeader;
+
+  /// No description provided for @myTasksDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick look at tasks assigned to you'**
+  String get myTasksDescription;
+
+  /// No description provided for @openMyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my tasks'**
+  String get openMyTasks;
+
+  /// No description provided for @tasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksLabel;
+
+  /// No description provided for @completion.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get completion;
+
+  /// No description provided for @noDepartmentStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'No department statistics available'**
+  String get noDepartmentStatistics;
+
+  /// No description provided for @departmentStatisticsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Department totals will appear when report data is available.'**
+  String get departmentStatisticsDescription;
+
+  /// No description provided for @noTeamAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'No team assignments to show'**
+  String get noTeamAssignments;
+
+  /// No description provided for @teamAssignmentsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee assignment totals will appear when report data is available.'**
+  String get teamAssignmentsEmptyDescription;
+
+  /// No description provided for @assignedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned tasks'**
+  String get assignedTasks;
+
+  /// No description provided for @assignedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} assigned'**
+  String assignedCount(Object count);
+
+  /// No description provided for @responsibleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} responsible'**
+  String responsibleCount(Object count);
+
+  /// No description provided for @pendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String pendingCount(Object count);
+
+  /// No description provided for @inProgressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String inProgressCount(Object count);
+
+  /// No description provided for @noAssignedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No assigned tasks yet'**
+  String get noAssignedTasks;
+
+  /// No description provided for @assignedTasksAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks assigned to you will appear here.'**
+  String get assignedTasksAppear;
+
+  /// No description provided for @dueTodayWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today · {date}'**
+  String dueTodayWithDate(Object date);
+
+  /// No description provided for @dueTomorrowWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow · {date}'**
+  String dueTomorrowWithDate(Object date);
+
+  /// No description provided for @overdueWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue · {date}'**
+  String overdueWithDate(Object date);
+
+  /// No description provided for @dueInDaysWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {count} days · {date}'**
+  String dueInDaysWithDate(Object count, Object date);
+
+  /// No description provided for @dueDateWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueDateWithDate(Object date);
+
+  /// No description provided for @viewReports.
+  ///
+  /// In en, this message translates to:
+  /// **'View reports'**
+  String get viewReports;
+
+  /// No description provided for @assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get assigned;
+
+  /// No description provided for @responsibleCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible'**
+  String get responsibleCountLabel;
+
+  /// No description provided for @unavailableData.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard data could not be loaded.'**
+  String get unavailableData;
+
+  /// No description provided for @loadingOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your overview…'**
+  String get loadingOverview;
+
+  /// No description provided for @unreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String unreadCount(Object count);
+
+  /// No description provided for @dateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Date unavailable'**
+  String get dateUnavailable;
+
+  /// No description provided for @newNotificationsAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'New notifications will appear here.'**
+  String get newNotificationsAppear;
+
+  /// No description provided for @notificationsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications could not be loaded.'**
+  String get notificationsUnavailable;
+
+  /// No description provided for @created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get created;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @taskCreatedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Task created'**
+  String get taskCreatedAction;
+
+  /// No description provided for @taskUpdatedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Task updated'**
+  String get taskUpdatedAction;
+
+  /// No description provided for @statusChangedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Status changed'**
+  String get statusChangedAction;
+
+  /// No description provided for @taskAssignedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Task assigned'**
+  String get taskAssignedAction;
+
+  /// No description provided for @commentAddedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment added'**
+  String get commentAddedAction;
+
+  /// No description provided for @attachmentAddedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment added'**
+  String get attachmentAddedAction;
+
+  /// No description provided for @assigneeScopeAnyDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose active employees from any department.'**
+  String get assigneeScopeAnyDepartment;
+
+  /// No description provided for @assigneeScopeDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose active employees in your department.'**
+  String get assigneeScopeDepartment;
+
+  /// No description provided for @assignmentTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more employees, then choose one responsible lead.'**
+  String get assignmentTip;
+
+  /// No description provided for @assigneeApiLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Current assignees cannot be removed through the available API.'**
+  String get assigneeApiLimit;
+
+  /// No description provided for @assigneeIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'One or more existing assignees are no longer active or eligible. The available API cannot remove them, so assignments cannot be updated.'**
+  String get assigneeIneligible;
+
+  /// No description provided for @manageAssignees.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage assignees'**
+  String get manageAssignees;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @noDepartmentOption.
+  ///
+  /// In en, this message translates to:
+  /// **'No department'**
+  String get noDepartmentOption;
+
+  /// No description provided for @requestTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Check your connection and try again.'**
+  String get requestTimedOut;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the server. Check your connection and try again.'**
+  String get connectionFailed;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be completed.'**
+  String get requestFailed;
+
+  /// No description provided for @validationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the information you entered.'**
+  String get validationFailed;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to perform this action.'**
+  String get permissionDenied;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @resourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested item could not be found.'**
+  String get resourceNotFound;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @serverFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'The server encountered an error. Please try again later.'**
+  String get serverFailure;
+
+  /// No description provided for @validationGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the information you entered.'**
+  String get validationGeneric;
+
+  /// No description provided for @userActionDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get userActionDeactivate;
+
+  /// No description provided for @userActionActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get userActionActivate;
+
+  /// No description provided for @deactivateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate user'**
+  String get deactivateUser;
+
+  /// No description provided for @activateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate user'**
+  String get activateUser;
+
+  /// No description provided for @deactivateUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate user?'**
+  String get deactivateUserConfirm;
+
+  /// No description provided for @userDeactivateSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot deactivate your own account.'**
+  String get userDeactivateSelf;
+
+  /// No description provided for @userDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'User deactivated successfully.'**
+  String get userDeactivated;
+
+  /// No description provided for @userActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'User activated successfully.'**
+  String get userActivated;
+
+  /// No description provided for @userUpdatedReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The updated user details could not be read.'**
+  String get userUpdatedReadError;
+
+  /// No description provided for @userSavedReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved user could not be read.'**
+  String get userSavedReadError;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdated;
+
+  /// No description provided for @userId.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID'**
+  String get userId;
+
+  /// No description provided for @filterByRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by role'**
+  String get filterByRole;
+
+  /// No description provided for @filterByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by status'**
+  String get filterByStatus;
+
+  /// No description provided for @noUsersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No users yet'**
+  String get noUsersYet;
+
+  /// No description provided for @createUserPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a user to get started.'**
+  String get createUserPrompt;
+
+  /// No description provided for @allAccountStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All account statuses'**
+  String get allAccountStatuses;
+
+  /// No description provided for @selectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a role.'**
+  String get selectRole;
+
+  /// No description provided for @selectSupportedRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a supported role.'**
+  String get selectSupportedRole;
+
+  /// No description provided for @departmentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Department not found.'**
+  String get departmentNotFound;
+
+  /// No description provided for @departmentNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this department.'**
+  String get departmentNoAccess;
+
+  /// No description provided for @userNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this user.'**
+  String get userNoAccess;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,317 @@
+{
+  "@@locale": "en",
+  "appTitle": "Task Management System",
+  "overview": "Overview",
+  "tasks": "Tasks",
+  "myTasks": "My Tasks",
+  "reports": "Reports",
+  "notifications": "Notifications",
+  "more": "More",
+  "profile": "Profile",
+  "signOut": "Sign out",
+  "userManagement": "User Management",
+  "departmentManagement": "Department Management",
+  "name": "Name",
+  "email": "Email",
+  "role": "Role",
+  "department": "Department",
+  "notAssigned": "Not assigned",
+  "language": "Language",
+  "english": "English",
+  "arabic": "العربية",
+  "cancel": "Cancel",
+  "save": "Save",
+  "retry": "Retry",
+  "loading": "Loading…",
+  "unknownError": "Something went wrong. Please try again.",
+  "pending": "Pending",
+  "inProgress": "In progress",
+  "onHold": "On hold",
+  "completed": "Completed",
+  "cancelled": "Cancelled",
+  "low": "Low",
+  "medium": "Medium",
+  "high": "High",
+  "urgent": "Urgent",
+  "admin": "Administrator",
+  "departmentManager": "Department manager",
+  "employee": "Employee",
+  "overdue": "Overdue",
+  "dueToday": "Due today",
+  "dueTomorrow": "Due tomorrow",
+  "dueInDays": "Due in {count} days",
+  "@@dueInDays": {"placeholders": {"count": {"type": "int"}}},
+  "dueOn": "Due {date}",
+  "@@dueOn": {"placeholders": {"date": {"type": "String"}}},
+  "createdOn": "Created {date}",
+  "@@createdOn": {"placeholders": {"date": {"type": "String"}}},
+  "welcomeUser": "Welcome, {name}",
+  "@@welcomeUser": {"placeholders": {"name": {"type": "String"}}},
+  "selectLanguage": "Choose language",
+  "languageChanged": "Language updated",
+  "sessionLoading": "Restoring your session…",
+  "noTasks": "No tasks found",
+  "noNotifications": "You’re all caught up",
+  "applyFilters": "Apply filters",
+  "clear": "Clear",
+  "allStatuses": "All statuses",
+  "allPriorities": "All priorities",
+  "allDepartments": "All departments",
+  "allEmployees": "All employees"
+  ,"allRoles": "All roles"
+  ,"allStatusesUsers": "All account statuses"
+  ,"active": "Active"
+  ,"inactive": "Inactive"
+  ,"day": "Day"
+  ,"week": "Week"
+  ,"month": "Month"
+  ,"statusLabel": "Status"
+  ,"priorityLabel": "Priority"
+  ,"statusFilter": "Status: {status}"
+  ,"@@statusFilter": {"placeholders": {"status": {"type": "String"}}}
+  ,"priorityFilter": "Priority: {priority}"
+  ,"@@priorityFilter": {"placeholders": {"priority": {"type": "String"}}}
+  ,"prioritySuffix": "{priority} priority"
+  ,"@@prioritySuffix": {"placeholders": {"priority": {"type": "String"}}}
+  ,"clearAll": "Clear all"
+  ,"noDepartment": "No department"
+  ,"departmentNotAssigned": "Department not assigned"
+  ,"responsible": "Responsible"
+  ,"dueDate": "Due date"
+  ,"unknownUser": "User {id}"
+  ,"@@unknownUser": {"placeholders": {"id": {"type": "int"}}}
+  ,"saveChanges": "Save changes"
+  ,"createTask": "Create task"
+  ,"editTask": "Edit task"
+  ,"deleteTask": "Delete task"
+  ,"createUser": "Create user"
+  ,"editUser": "Edit user"
+  ,"createDepartment": "Create department"
+  ,"editDepartment": "Edit department"
+  ,"taskTitle": "Title"
+  ,"description": "Description"
+  ,"searchTasks": "Search tasks by title"
+  ,"searchUsers": "Search by name or email"
+  ,"createTaskTooltip": "Create task"
+  ,"refreshTasks": "Refresh tasks"
+  ,"clearSearch": "Clear search"
+  ,"overdueTasks": "{count} overdue"
+  ,"@@overdueTasks": {"placeholders": {"count": {"type": "int"}}}
+  ,"viewAllTasks": "View all tasks"
+  ,"totalTasks": "Total tasks"
+  ,"departmentTasks": "Department tasks"
+  ,"overdueLabel": "Overdue"
+  ,"completedLabel": "Completed"
+  ,"pendingLabel": "Pending"
+  ,"inProgressLabel": "In progress"
+  ,"openTasks": "Open tasks"
+  ,"reportsAnalytics": "Reports & Analytics"
+  ,"departmentDetails": "Department details"
+  ,"userDetails": "User details"
+  ,"taskDetails": "Task details"
+  ,"departmentCreated": "Department created successfully."
+  ,"departmentUpdated": "Department updated successfully."
+  ,"userCreated": "User created successfully."
+  ,"userUpdated": "User updated successfully."
+  ,"commentAdded": "Comment added."
+  ,"attachmentUploaded": "Attachment uploaded."
+  ,"cancelAction": "Cancel"
+  ,"deleteTaskConfirm": "Delete task?"
+  ,"deleteTaskDescription": "This task will be permanently deleted."
+  ,"noTaskFound": "Task not found."
+  ,"noUserFound": "User not found."
+  ,"noDepartmentFound": "Department not found."
+  ,"noComments": "No comments yet."
+  ,"noAttachments": "No attachments yet."
+  ,"noTaskHistory": "No task history is available."
+  ,"noAssignments": "No users are assigned yet."
+  ,"manage": "Manage"
+  ,"postComment": "Post comment"
+  ,"attachments": "Attachments"
+  ,"history": "History"
+  ,"createAssignment": "Save assignments"
+  ,"tryAgain": "Try again"
+  ,"dismiss": "Dismiss"
+  ,"markAllRead": "Mark all as read"
+  ,"signOutTooltip": "Sign out"
+  ,"chooseDate": "Choose {label}"
+  ,"@@chooseDate": {"placeholders": {"label": {"type": "String"}}}
+  ,"clearDate": "Clear {label}"
+  ,"@@clearDate": {"placeholders": {"label": {"type": "String"}}}
+  ,"selectDepartment": "Select a department"
+  ,"allDepartments": "All departments"
+  ,"allEmployees": "All employees"
+  ,"applyFilters": "Apply filters"
+  ,"departmentLabel": "Department"
+  ,"employeeLabel": "Employee"
+  ,"trendInterval": "Trend interval"
+  ,"searchDepartments": "Search departments"
+  ,"permissionTaskManage": "You do not have permission to manage tasks."
+  ,"permissionUserManage": "You do not have permission to manage users."
+  ,"permissionDepartmentManage": "You do not have permission to manage departments."
+  ,"permissionDepartmentView": "You do not have permission to view this department."
+  ,"permissionUserView": "You do not have permission to view this user."
+  ,"noActiveEmployees": "No active employees are available to assign."
+  ,"searchTaskEmpty": "No tasks match your filters."
+  ,"loadingTasks": "Loading tasks…"
+  ,"loadingUsers": "Loading users…"
+  ,"loadingDepartments": "Loading departments…"
+  ,"loginTitle": "Sign in to your account"
+  ,"emailAddress": "Email address"
+  ,"password": "Password"
+  ,"showPassword": "Show password"
+  ,"hidePassword": "Hide password"
+  ,"signIn": "Sign in"
+  ,"emailRequired": "Enter your email address."
+  ,"passwordRequired": "Enter your password."
+  ,"noDepartmentsConfigured": "No departments are configured yet."
+  ,"loadingDepartmentSummary": "Loading department summary…"
+  ,"reportsUnavailable": "Reports are unavailable right now."
+  ,"emptyNotifications": "You’re all caught up"
+  ,"unreadNotifications": "Unread notifications"
+  ,"markRead": "Mark as read"
+  ,"refresh": "Refresh"
+  ,"clearFilters": "Clear filters"
+  ,"allRolesLabel": "All roles"
+  ,"allStatusesLabel": "All statuses"
+  ,"departmentSearchHint": "Search departments"
+  ,"userSearchHint": "Search users"
+  ,"dueDateOptional": "Due date (optional)"
+  ,"taskInformation": "Task information"
+  ,"schedulingDepartment": "Scheduling and department"
+  ,"accountDetails": "Account details"
+  ,"accessDepartment": "Access and department"
+  ,"departmentInformation": "Department information"
+  ,"activeEmployeesTip": "Select one or more employees, then choose one responsible lead"
+  ,"assigneeRemovalNote": "Existing assignees cannot be removed here."
+  ,"comments": "Comments"
+  ,"noNotificationsYet": "No notifications yet."
+  ,"updatedAt": "Updated {date}"
+  ,"@@updatedAt": {"placeholders": {"date": {"type": "String"}}}
+  ,"departmentCount": "{count} departments"
+  ,"@@departmentCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"employeeCount": "{count} employees"
+  ,"@@employeeCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"taskCount": "{count} tasks"
+  ,"@@taskCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"employee": "Employee"
+  ,"welcomeBack": "Welcome back"
+  ,"loginSubtitle": "Sign in with your organization account to continue."
+  ,"organizationAccessNote": "Your access and workspace are managed by your organization."
+  ,"emailInvalid": "Enter a valid email address."
+  ,"brandSlogan": "Plan clearly. Work together."
+  ,"search": "Search"
+  ,"creatorUnavailable": "Creator unavailable"
+  ,"addTask": "Add a task"
+  ,"updateTaskInfo": "Update task information"
+  ,"sectionTaskSubtitle": "Add a clear title and description."
+  ,"sectionScheduleSubtitle": "Set priority, due date, and department."
+  ,"noDueDate": "No due date"
+  ,"chooseDueDate": "Choose due date"
+  ,"clearDueDate": "Clear due date"
+  ,"yourDepartmentUnavailable": "Your department is unavailable."
+  ,"enterTaskField": "Enter a task {field}."
+  ,"@@enterTaskField": {"placeholders": {"field": {"type": "String"}}}
+  ,"titleTooLong": "Task title must be 255 characters or fewer."
+  ,"selectDepartmentError": "Select a department."
+  ,"companyOverview": "Company-wide overview"
+  ,"departmentTaskStatus": "Department task status"
+  ,"departmentTaskPriority": "Department task priority"
+  ,"departments": "Departments"
+  ,"companyTaskTotals": "Task totals and completion across the company"
+  ,"quickActions": "Quick actions"
+  ,"manageUsers": "Manage users"
+  ,"manageDepartments": "Manage departments"
+  ,"departmentTasksAction": "Department tasks"
+  ,"teamAssignments": "Team assignments"
+  ,"teamAssignmentsDescription": "Current assigned tasks and responsible counts. These are assignment totals, not productivity measures."
+  ,"myTasksHeader": "My tasks"
+  ,"myTasksDescription": "A quick look at tasks assigned to you"
+  ,"openMyTasks": "Open my tasks"
+  ,"tasksLabel": "Tasks"
+  ,"completion": "Completion"
+  ,"noDepartmentStatistics": "No department statistics available"
+  ,"departmentStatisticsDescription": "Department totals will appear when report data is available."
+  ,"noTeamAssignments": "No team assignments to show"
+  ,"teamAssignmentsEmptyDescription": "Employee assignment totals will appear when report data is available."
+  ,"assignedTasks": "Assigned tasks"
+  ,"assignedCount": "{count} assigned"
+  ,"@@assignedCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"responsibleCount": "{count} responsible"
+  ,"@@responsibleCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"pendingCount": "{count} pending"
+  ,"@@pendingCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"inProgressCount": "{count} in progress"
+  ,"@@inProgressCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"noAssignedTasks": "No assigned tasks yet"
+  ,"assignedTasksAppear": "Tasks assigned to you will appear here."
+  ,"dueTodayWithDate": "Due today · {date}"
+  ,"@@dueTodayWithDate": {"placeholders": {"date": {"type": "String"}}}
+  ,"dueTomorrowWithDate": "Due tomorrow · {date}"
+  ,"@@dueTomorrowWithDate": {"placeholders": {"date": {"type": "String"}}}
+  ,"overdueWithDate": "Overdue · {date}"
+  ,"@@overdueWithDate": {"placeholders": {"date": {"type": "String"}}}
+  ,"dueInDaysWithDate": "Due in {count} days · {date}"
+  ,"@@dueInDaysWithDate": {"placeholders": {"count": {"type": "int"}, "date": {"type": "String"}}}
+  ,"dueDateWithDate": "Due {date}"
+  ,"@@dueDateWithDate": {"placeholders": {"date": {"type": "String"}}}
+  ,"viewReports": "View reports"
+  ,"assigned": "Assigned"
+  ,"responsibleCountLabel": "Responsible"
+  ,"unavailableData": "Dashboard data could not be loaded."
+  ,"loadingOverview": "Loading your overview…"
+  ,"unreadCount": "{count} unread"
+  ,"@@unreadCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"dateUnavailable": "Date unavailable"
+  ,"newNotificationsAppear": "New notifications will appear here."
+  ,"notificationsUnavailable": "Notifications could not be loaded."
+  ,"created": "Created"
+  ,"notSet": "Not set"
+  ,"taskCreatedAction": "Task created"
+  ,"taskUpdatedAction": "Task updated"
+  ,"statusChangedAction": "Status changed"
+  ,"taskAssignedAction": "Task assigned"
+  ,"commentAddedAction": "Comment added"
+  ,"attachmentAddedAction": "Attachment added"
+  ,"assigneeScopeAnyDepartment": "Choose active employees from any department."
+  ,"assigneeScopeDepartment": "Choose active employees in your department."
+  ,"assignmentTip": "Select one or more employees, then choose one responsible lead."
+  ,"assigneeApiLimit": "Current assignees cannot be removed through the available API."
+  ,"assigneeIneligible": "One or more existing assignees are no longer active or eligible. The available API cannot remove them, so assignments cannot be updated."
+  ,"manageAssignees": "Manage assignees"
+  ,"close": "Close"
+  ,"noDepartmentOption": "No department"
+  ,"requestTimedOut": "The request timed out. Check your connection and try again."
+  ,"connectionFailed": "Could not connect to the server. Check your connection and try again."
+  ,"requestFailed": "The request could not be completed."
+  ,"validationFailed": "Please check the information you entered."
+  ,"permissionDenied": "You do not have permission to perform this action."
+  ,"sessionExpired": "Your session has expired. Please sign in again."
+  ,"resourceNotFound": "The requested item could not be found."
+  ,"tooManyAttempts": "Too many attempts. Please wait a moment and try again."
+  ,"serverFailure": "The server encountered an error. Please try again later."
+  ,"validationGeneric": "Please check the information you entered."
+  ,"userActionDeactivate": "Deactivate"
+  ,"userActionActivate": "Activate"
+  ,"deactivateUser": "Deactivate user"
+  ,"activateUser": "Activate user"
+  ,"deactivateUserConfirm": "Deactivate user?"
+  ,"userDeactivateSelf": "You cannot deactivate your own account."
+  ,"userDeactivated": "User deactivated successfully."
+  ,"userActivated": "User activated successfully."
+  ,"userUpdatedReadError": "The updated user details could not be read."
+  ,"userSavedReadError": "The saved user could not be read."
+  ,"lastUpdated": "Last updated"
+  ,"userId": "User ID"
+  ,"filterByRole": "Filter by role"
+  ,"filterByStatus": "Filter by status"
+  ,"noUsersYet": "No users yet"
+  ,"createUserPrompt": "Create a user to get started."
+  ,"allRoles": "All roles"
+  ,"allAccountStatuses": "All account statuses"
+  ,"selectRole": "Select a role."
+  ,"selectSupportedRole": "Select a supported role."
+  ,"departmentNotFound": "Department not found."
+  ,"departmentNoAccess": "You do not have permission to view this department."
+  ,"userNoAccess": "You do not have permission to view this user."
+}

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/models/managed_user.dart';
@@ -187,9 +188,9 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
         invalidExistingIds.isEmpty;
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 18,
         bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
       ),
@@ -202,7 +203,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Manage assignees',
+                    AppLocalizations.of(context).manageAssignees,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: AppTheme.navy,
                       fontWeight: FontWeight.w700,
@@ -210,7 +211,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: AppLocalizations.of(context).close,
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close),
                 ),
@@ -218,13 +219,13 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
             ),
             Text(
               widget.user.role == AppRole.admin
-                  ? 'Choose active employees from any department.'
-                  : 'Choose active employees in your department.',
+                  ? AppLocalizations.of(context).assigneeScopeAnyDepartment
+                  : AppLocalizations.of(context).assigneeScopeDepartment,
               style: const TextStyle(color: AppTheme.mutedText),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Select one or more employees, then choose one responsible lead.',
+            Text(
+              AppLocalizations.of(context).assignmentTip,
               style: TextStyle(color: AppTheme.mutedText, fontSize: 12),
             ),
             const SizedBox(height: 10),
@@ -246,7 +247,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Current assignees cannot be removed through the available API.',
+                        AppLocalizations.of(context).assigneeApiLimit,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
@@ -268,7 +269,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save assignments'),
+                  : Text(AppLocalizations.of(context).createAssignment),
             ),
           ],
         ),
@@ -281,7 +282,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
     Set<int> invalidExistingIds,
   ) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator());
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null) {
@@ -293,7 +294,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
             TextButton.icon(
               onPressed: _load,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(AppLocalizations.of(context).tryAgain),
             ),
           ],
         ),
@@ -302,22 +303,24 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
     if (invalidExistingIds.isNotEmpty) {
       return ListView(
         children: [
-          const Card(
+          Card(
             color: AppTheme.errorBackground,
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'One or more existing assignees are no longer active or eligible. '
-                'The available API cannot remove them, so assignments cannot be updated.',
+                AppLocalizations.of(context).assigneeIneligible,
                 style: TextStyle(color: AppTheme.errorText),
               ),
             ),
           ),
           ..._assignments.map(
             (assignment) => ListTile(
-              title: Text(assignment.user?.name ?? 'User ${assignment.userId}'),
+              title: Text(
+                assignment.user?.name ??
+                    AppLocalizations.of(context).unknownUser(assignment.userId),
+              ),
               trailing: assignment.isResponsible
-                  ? const Chip(label: Text('Responsible'))
+                  ? Chip(label: Text(AppLocalizations.of(context).responsible))
                   : null,
             ),
           ),
@@ -325,8 +328,8 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
       );
     }
     if (eligibleUsers.isEmpty) {
-      return const Center(
-        child: Text('No active employees are available to assign.'),
+      return Center(
+        child: Text(AppLocalizations.of(context).noActiveEmployees),
       );
     }
     return RadioGroup<int>(
@@ -355,7 +358,7 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
       ),
       title: Text(user.displayName),
       subtitle: Text(
-        '${user.displayEmail} · ${user.departmentName ?? 'No department'}',
+        '${user.displayEmail} · ${user.departmentName ?? AppLocalizations.of(context).noDepartmentOption}',
       ),
       trailing: IgnorePointer(
         ignoring: !selected,

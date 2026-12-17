@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_values.dart';
 import '../../auth/models/auth_user.dart';
 import '../../departments/data/department_repository.dart';
 import '../../departments/screens/department_list_screen.dart';
@@ -121,7 +124,7 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       builder: (context, _) {
         final state = _reportsController.state;
         return Scaffold(
-          appBar: AppBar(title: const Text('Overview')),
+          appBar: AppBar(title: Text(AppLocalizations.of(context).overview)),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: _refresh,
@@ -141,17 +144,18 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                             const LinearProgressIndicator(),
                           if (state.status == ReportsStatus.loading &&
                               state.report == null)
-                            const SizedBox(
+                            SizedBox(
                               height: 260,
                               child: AppLoadingState(
-                                message: 'Loading your overview…',
+                                message: AppLocalizations.of(context)
+                                    .loadingOverview,
                               ),
                             )
                           else if (state.report == null)
                             AppErrorState(
                               message:
                                   state.errorMessage ??
-                                  'Dashboard data could not be loaded.',
+                                  AppLocalizations.of(context).unavailableData,
                               onRetry: () =>
                                   unawaited(_reportsController.load()),
                             )
@@ -183,34 +187,35 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
 
   Widget _buildKpis(BuildContext context, ReportsReport report) {
     final overview = report.overview;
+    final l10n = AppLocalizations.of(context);
     final items = switch (widget.user.role) {
       AppRole.admin => [
         _KpiData(
-          'Total tasks',
+          l10n.totalTasks,
           overview.totalTasks,
           Icons.task_alt_outlined,
           AppTheme.navy,
         ),
         _KpiData(
-          'Completed',
+          l10n.completedLabel,
           overview.completedTasks,
           Icons.check_circle_outline,
           AppTheme.success,
         ),
         _KpiData(
-          'Pending',
+          l10n.pendingLabel,
           overview.pendingTasks,
           Icons.schedule_outlined,
           AppTheme.statusPending,
         ),
         _KpiData(
-          'In progress',
+          l10n.inProgressLabel,
           overview.inProgressTasks,
           Icons.autorenew,
           AppTheme.information,
         ),
         _KpiData(
-          'Overdue',
+          l10n.overdueLabel,
           overview.overdueTasks,
           Icons.warning_amber_outlined,
           AppTheme.error,
@@ -218,31 +223,31 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       ],
       AppRole.departmentManager => [
         _KpiData(
-          'Department tasks',
+          l10n.departmentTasks,
           overview.totalTasks,
           Icons.task_alt_outlined,
           AppTheme.navy,
         ),
         _KpiData(
-          'Completed',
+          l10n.completedLabel,
           overview.completedTasks,
           Icons.check_circle_outline,
           AppTheme.success,
         ),
         _KpiData(
-          'Pending',
+          l10n.pendingLabel,
           overview.pendingTasks,
           Icons.schedule_outlined,
           AppTheme.statusPending,
         ),
         _KpiData(
-          'In progress',
+          l10n.inProgressLabel,
           overview.inProgressTasks,
           Icons.autorenew,
           AppTheme.information,
         ),
         _KpiData(
-          'Overdue',
+          l10n.overdueLabel,
           overview.overdueTasks,
           Icons.warning_amber_outlined,
           AppTheme.error,
@@ -250,31 +255,31 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       ],
       AppRole.employee => [
         _KpiData(
-          'Assigned tasks',
+          l10n.assignedTasks,
           overview.totalTasks,
           Icons.task_alt_outlined,
           AppTheme.navy,
         ),
         _KpiData(
-          'Pending',
+          l10n.pendingLabel,
           overview.pendingTasks,
           Icons.schedule_outlined,
           AppTheme.statusPending,
         ),
         _KpiData(
-          'In progress',
+          l10n.inProgressLabel,
           overview.inProgressTasks,
           Icons.autorenew,
           AppTheme.information,
         ),
         _KpiData(
-          'Completed',
+          l10n.completedLabel,
           overview.completedTasks,
           Icons.check_circle_outline,
           AppTheme.success,
         ),
         _KpiData(
-          'Overdue',
+          l10n.overdueLabel,
           overview.overdueTasks,
           Icons.warning_amber_outlined,
           AppTheme.error,
@@ -316,12 +321,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
   Widget _buildAdminSections(BuildContext context, ReportsReport report) {
     final sections = <Widget>[
       _DistributionSection(
-        title: 'Task status',
+        title: AppLocalizations.of(context).statusLabel,
         total: report.overview.totalTasks,
         rows: [
           for (final status in TaskStatus.values)
             _DistributionData(
-              status.label,
+              AppLocalizations.of(context).taskStatus(status),
               _statusCount(report, status),
               _statusColor(status),
             ),
@@ -329,38 +334,46 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       ),
       const SizedBox(height: 18),
       _DistributionSection(
-        title: 'Priority overview',
+        title: AppLocalizations.of(context).priorityLabel,
         total: report.overview.totalTasks,
         rows: [
           for (final priority in TaskPriority.values)
             _DistributionData(
-              priority.label,
+              AppLocalizations.of(context).taskPriority(priority),
               _priorityCount(report, priority),
               _priorityColor(priority),
             ),
         ],
       ),
       const SizedBox(height: 26),
-      const AppSectionHeader(
-        title: 'Departments',
-        subtitle: 'Task totals and completion across the company',
+      AppSectionHeader(
+        title: AppLocalizations.of(context).departments,
+        subtitle: AppLocalizations.of(context).companyTaskTotals,
       ),
       const SizedBox(height: 12),
       _DepartmentOverview(items: report.departmentStatistics ?? const []),
       const SizedBox(height: 26),
-      const AppSectionHeader(title: 'Quick actions'),
+      AppSectionHeader(title: AppLocalizations.of(context).quickActions),
       const SizedBox(height: 12),
       _QuickActions(
         actions: [
-          _QuickAction('Create task', Icons.add_task, _createTask),
-          _QuickAction('Manage users', Icons.people_outline, _manageUsers),
           _QuickAction(
-            'Manage departments',
+            AppLocalizations.of(context).createTask,
+            Icons.add_task,
+            _createTask,
+          ),
+          _QuickAction(
+            AppLocalizations.of(context).manageUsers,
+            Icons.people_outline,
+            _manageUsers,
+          ),
+          _QuickAction(
+            AppLocalizations.of(context).manageDepartments,
             Icons.apartment_outlined,
             _manageDepartments,
           ),
           _QuickAction(
-            'View reports',
+            AppLocalizations.of(context).viewReports,
             Icons.analytics_outlined,
             widget.onViewReports,
           ),
@@ -378,12 +391,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _DistributionSection(
-            title: 'Department task status',
+            title: AppLocalizations.of(context).departmentTaskStatus,
             total: report.overview.totalTasks,
             rows: [
               for (final status in TaskStatus.values)
                 _DistributionData(
-                  status.label,
+                  AppLocalizations.of(context).taskStatus(status),
                   _statusCount(report, status),
                   _statusColor(status),
                 ),
@@ -391,37 +404,41 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
           ),
           const SizedBox(height: 18),
           _DistributionSection(
-            title: 'Department task priority',
+            title: AppLocalizations.of(context).departmentTaskPriority,
             total: report.overview.totalTasks,
             rows: [
               for (final priority in TaskPriority.values)
                 _DistributionData(
-                  priority.label,
+                  AppLocalizations.of(context).taskPriority(priority),
                   _priorityCount(report, priority),
                   _priorityColor(priority),
                 ),
             ],
           ),
           const SizedBox(height: 26),
-          const AppSectionHeader(
-            title: 'Team assignments',
-            subtitle: 'Current assigned tasks and responsible counts. These are assignment totals, not productivity measures.',
+          AppSectionHeader(
+            title: AppLocalizations.of(context).teamAssignments,
+            subtitle: AppLocalizations.of(context).teamAssignmentsDescription,
           ),
           const SizedBox(height: 12),
           _TeamAssignments(items: report.employeeStatistics),
           const SizedBox(height: 26),
-          const AppSectionHeader(title: 'Quick actions'),
+          AppSectionHeader(title: AppLocalizations.of(context).quickActions),
           const SizedBox(height: 12),
           _QuickActions(
             actions: [
-              _QuickAction('Create task', Icons.add_task, _createTask),
               _QuickAction(
-                'Department tasks',
+                AppLocalizations.of(context).createTask,
+                Icons.add_task,
+                _createTask,
+              ),
+              _QuickAction(
+                AppLocalizations.of(context).departmentTasksAction,
                 Icons.task_alt_outlined,
                 widget.onViewTasks,
               ),
               _QuickAction(
-                'View reports',
+                AppLocalizations.of(context).viewReports,
                 Icons.analytics_outlined,
                 widget.onViewReports,
               ),
@@ -434,9 +451,9 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AppSectionHeader(
-            title: 'My tasks',
-            subtitle: 'A quick look at tasks assigned to you',
+          AppSectionHeader(
+            title: AppLocalizations.of(context).myTasksHeader,
+            subtitle: AppLocalizations.of(context).myTasksDescription,
           ),
           const SizedBox(height: 12),
           _EmployeeTaskPreview(
@@ -451,12 +468,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
           _QuickActions(
             actions: [
               _QuickAction(
-                'Open my tasks',
+                AppLocalizations.of(context).openMyTasks,
                 Icons.task_alt_outlined,
                 widget.onViewTasks,
               ),
               _QuickAction(
-                'View reports',
+                AppLocalizations.of(context).viewReports,
                 Icons.analytics_outlined,
                 widget.onViewReports,
               ),
@@ -596,11 +613,12 @@ String? _taskDueLabel(BuildContext context, ManagedTask task) {
   final todayDate = DateTime(today.year, today.month, today.day);
   final difference = dueDay.difference(todayDate).inDays;
   final dateLabel = MaterialLocalizations.of(context).formatMediumDate(local);
-  if (_isOverdue(task)) return 'Overdue · $dateLabel';
-  if (difference == 0) return 'Due today · $dateLabel';
-  if (difference == 1) return 'Due tomorrow · $dateLabel';
-  if (difference <= 7) return 'Due in $difference days · $dateLabel';
-  return 'Due $dateLabel';
+  final l10n = AppLocalizations.of(context);
+  if (_isOverdue(task)) return l10n.overdueWithDate(dateLabel);
+  if (difference == 0) return l10n.dueTodayWithDate(dateLabel);
+  if (difference == 1) return l10n.dueTomorrowWithDate(dateLabel);
+  if (difference <= 7) return l10n.dueInDaysWithDate(difference, dateLabel);
+  return l10n.dueDateWithDate(dateLabel);
 }
 
 class _DashboardHeader extends StatelessWidget {
@@ -610,17 +628,18 @@ class _DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = switch (user.role) {
-      AppRole.admin => 'Administrator · Company-wide overview',
+      AppRole.admin =>
+        '${AppLocalizations.of(context).appRole(user.role)} · ${AppLocalizations.of(context).companyOverview}',
       AppRole.departmentManager =>
-        '${user.role.label} · ${user.department?.name ?? 'Department not assigned'}',
+        '${AppLocalizations.of(context).appRole(user.role)} · ${user.department?.name ?? AppLocalizations.of(context).departmentNotAssigned}',
       AppRole.employee =>
-        '${user.role.label}${user.department == null ? '' : ' · ${user.department!.name}'}',
+        '${AppLocalizations.of(context).appRole(user.role)}${user.department == null ? '' : ' · ${user.department!.name}'}',
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Welcome, ${user.name}',
+          AppLocalizations.of(context).welcomeUser(user.name),
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
@@ -657,7 +676,9 @@ class _KpiCard extends StatelessWidget {
           Icon(item.icon, color: item.color, size: 21),
           const SizedBox(height: 12),
           Text(
-            '${item.value}',
+            intl.NumberFormat.decimalPattern(
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(item.value),
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
           ),
@@ -705,7 +726,9 @@ class _DistributionSection extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${row.count}',
+                  intl.NumberFormat.decimalPattern(
+                    Localizations.localeOf(context).toLanguageTag(),
+                  ).format(row.count),
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
               ],
@@ -735,10 +758,10 @@ class _DepartmentOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const AppEmptyState(
-        title: 'No department statistics available',
-        description:
-            'Department totals will appear when report data is available.',
+      return AppEmptyState(
+        title: AppLocalizations.of(context).noDepartmentStatistics,
+        description: AppLocalizations.of(context)
+            .departmentStatisticsDescription,
         icon: Icons.apartment_outlined,
       );
     }
@@ -762,17 +785,20 @@ class _DepartmentOverview extends StatelessWidget {
                       spacing: 20,
                       runSpacing: 8,
                       children: [
-                        _InlineMetric(label: 'Tasks', value: item.totalTasks),
                         _InlineMetric(
-                          label: 'Completed',
+                          label: AppLocalizations.of(context).tasksLabel,
+                          value: item.totalTasks,
+                        ),
+                        _InlineMetric(
+                          label: AppLocalizations.of(context).completedLabel,
                           value: item.statusCounts[TaskStatus.completed] ?? 0,
                         ),
                         _InlineMetric(
-                          label: 'Overdue',
+                          label: AppLocalizations.of(context).overdueLabel,
                           value: item.overdueTasks,
                         ),
                         _InlineMetric(
-                          label: 'Completion',
+                          label: AppLocalizations.of(context).completion,
                           value: '${item.completionRate.toStringAsFixed(0)}%',
                         ),
                       ],
@@ -794,9 +820,10 @@ class _TeamAssignments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const AppEmptyState(
-        title: 'No team assignments to show',
-        description: 'Employee assignment totals will appear when report data is available.',
+      return AppEmptyState(
+        title: AppLocalizations.of(context).noTeamAssignments,
+        description: AppLocalizations.of(context)
+            .teamAssignmentsEmptyDescription,
         icon: Icons.groups_outlined,
       );
     }
@@ -807,12 +834,15 @@ class _TeamAssignments extends StatelessWidget {
             ListTile(
               title: Text(items[index].employeeName),
               subtitle: Text(
-                '${items[index].assignedTaskCount} assigned · '
-                '${items[index].responsibleTaskCount} responsible · '
-                '${items[index].statusCounts[TaskStatus.pending] ?? 0} pending · '
-                '${items[index].statusCounts[TaskStatus.inProgress] ?? 0} in progress',
+                '${AppLocalizations.of(context).assignedCount(items[index].assignedTaskCount)} · '
+                '${AppLocalizations.of(context).responsibleCount(items[index].responsibleTaskCount)} · '
+                '${AppLocalizations.of(context).pendingCount(items[index].statusCounts[TaskStatus.pending] ?? 0)} · '
+                '${AppLocalizations.of(context).inProgressCount(items[index].statusCounts[TaskStatus.inProgress] ?? 0)}',
               ),
-              trailing: Text('${items[index].overdueAssignedTasks} overdue'),
+              trailing: Text(
+                AppLocalizations.of(context)
+                    .overdueTasks(items[index].overdueAssignedTasks),
+              ),
             ),
             if (index < items.length - 1) const Divider(height: 1),
           ],
@@ -841,7 +871,7 @@ class _EmployeeTaskPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading && tasks.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Center(child: CircularProgressIndicator()),
@@ -854,10 +884,10 @@ class _EmployeeTaskPreview extends StatelessWidget {
     if (tasks.isEmpty) {
       return Card(
         child: AppEmptyState(
-          title: 'No assigned tasks yet',
-          description: 'Tasks assigned to you will appear here.',
+          title: AppLocalizations.of(context).noAssignedTasks,
+          description: AppLocalizations.of(context).assignedTasksAppear,
           icon: Icons.task_alt_outlined,
-          actionLabel: 'Open my tasks',
+          actionLabel: AppLocalizations.of(context).openMyTasks,
           onAction: onViewAll,
         ),
       );
@@ -882,11 +912,13 @@ class _EmployeeTaskPreview extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         AppStatusBadge(
-                          label: task.status.label,
+                          label: AppLocalizations.of(context)
+                              .taskStatus(task.status),
                           tone: _statusTone(task.status),
                         ),
                         AppPriorityBadge(
-                          label: task.priority.label,
+                          label: AppLocalizations.of(context)
+                              .taskPriority(task.priority),
                           tone: _priorityTone(task.priority),
                         ),
                       ],
@@ -923,15 +955,19 @@ class _EmployeeTaskPreview extends StatelessWidget {
                   ],
                 ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
+              ),
               onTap: () => onTaskTap(task),
             ),
           const Divider(height: 1),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: onViewAll,
-              child: const Text('View all tasks'),
+              child: Text(AppLocalizations.of(context).viewAllTasks),
             ),
           ),
         ],

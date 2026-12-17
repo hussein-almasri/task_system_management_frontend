@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
@@ -73,7 +75,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Task Management System')),
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('Task Management System'),
+        ),
+      ),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: _controller,
@@ -95,7 +102,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 20),
                           _AccountCard(user: widget.user),
                           const SizedBox(height: 28),
-                          const AppSectionHeader(title: 'System overview'),
+                          AppSectionHeader(
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('System overview'),
+                          ),
                           const SizedBox(height: 14),
                           _MetricGrid(departmentCount: state.departmentCount),
                           if (state.status == AdminDashboardStatus.loading) ...[
@@ -119,11 +129,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 14),
                           const _DashboardAvailabilityNotice(),
                           const SizedBox(height: 28),
-                          const AppSectionHeader(title: 'Management'),
+                          AppSectionHeader(
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('Management'),
+                          ),
                           const SizedBox(height: 14),
                           _ComingSoonTile(
-                            title: 'User Management',
-                            description: 'Manage company accounts and access.',
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('User Management'),
+                            description: AppLocalizations.of(context)
+                                .fromEnglishSource(
+                                  'Manage company accounts and access.',
+                                ),
                             icon: Icons.people_outline,
                             comingSoon: false,
                             onTap: () {
@@ -140,9 +157,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                           const SizedBox(height: 10),
                           _ComingSoonTile(
-                            title: 'Department Management',
-                            description:
-                                'Manage company departments and descriptions.',
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('Department Management'),
+                            description: AppLocalizations.of(context)
+                                .fromEnglishSource(
+                                  'Manage company departments and descriptions.',
+                                ),
                             icon: Icons.apartment_outlined,
                             comingSoon: false,
                             onTap: () {
@@ -159,8 +179,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                           const SizedBox(height: 10),
                           _ComingSoonTile(
-                            title: 'Task Management',
-                            description: 'Create and track work across teams.',
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('Task Management'),
+                            description: AppLocalizations.of(context)
+                                .fromEnglishSource(
+                                  'Create and track work across teams.',
+                                ),
                             icon: Icons.task_alt_outlined,
                             comingSoon: false,
                             onTap: () {
@@ -179,9 +203,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                           const SizedBox(height: 10),
                           _ComingSoonTile(
-                            title: 'Reports & Analytics',
-                            description:
-                                'Review task trends and team statistics.',
+                            title: AppLocalizations.of(context)
+                                .fromEnglishSource('Reports & Analytics'),
+                            description: AppLocalizations.of(context)
+                                .fromEnglishSource(
+                                  'Review task trends and team statistics.',
+                                ),
                             icon: Icons.analytics_outlined,
                             comingSoon: false,
                             onTap: () {
@@ -230,8 +257,9 @@ class _WelcomeHeader extends StatelessWidget {
               ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Here is an overview of your organization.',
+        Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('Here is an overview of your organization.'),
           style: TextStyle(color: AppTheme.mutedText),
         ),
       ],
@@ -333,8 +361,9 @@ class _MetricGrid extends StatelessWidget {
           children: [
             SizedBox(
               width: cardWidth,
-              child: const _MetricCard(
-                title: 'Total users',
+              child: _MetricCard(
+                title: AppLocalizations.of(context)
+                    .fromEnglishSource('Total users'),
                 value: '—',
                 caption: 'Not available yet',
                 icon: Icons.people_alt_outlined,
@@ -343,7 +372,8 @@ class _MetricGrid extends StatelessWidget {
             SizedBox(
               width: cardWidth,
               child: _MetricCard(
-                title: 'Total departments',
+                title: AppLocalizations.of(context)
+                    .fromEnglishSource('Total departments'),
                 value: departmentCount?.toString() ?? '—',
                 caption: 'Company departments',
                 icon: Icons.apartment_outlined,
@@ -351,8 +381,9 @@ class _MetricGrid extends StatelessWidget {
             ),
             SizedBox(
               width: cardWidth,
-              child: const _MetricCard(
-                title: 'Total tasks',
+              child: _MetricCard(
+                title: AppLocalizations.of(context)
+                    .fromEnglishSource('Total tasks'),
                 value: '—',
                 caption: 'Not available yet',
                 icon: Icons.task_alt_outlined,
@@ -427,7 +458,7 @@ class _LoadingNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
+    return Card(
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Row(
@@ -438,7 +469,13 @@ class _LoadingNotice extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 12),
-            Expanded(child: Text('Loading department summary...', maxLines: 2)),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context)
+                    .fromEnglishSource('Loading department summary...'),
+                maxLines: 2,
+              ),
+            ),
           ],
         ),
       ),
@@ -451,12 +488,17 @@ class _EmptyDepartmentsNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
+    return Card(
       child: ListTile(
         leading: Icon(Icons.info_outline, color: AppTheme.navyLight),
-        title: Text('No departments are configured yet.'),
+        title: Text(
+          AppLocalizations.of(context)
+              .fromEnglishSource('No departments are configured yet.'),
+        ),
         subtitle: Text(
-          'The department total is based on the complete API collection.',
+          AppLocalizations.of(context).fromEnglishSource(
+            'The department total is based on the complete API collection.',
+          ),
         ),
       ),
     );
@@ -468,7 +510,7 @@ class _DashboardAvailabilityNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
+    return Card(
       color: AppTheme.informationBackground,
       child: Padding(
         padding: EdgeInsets.all(16),
@@ -479,7 +521,9 @@ class _DashboardAvailabilityNotice extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Some dashboard statistics are not available yet.',
+                AppLocalizations.of(context).fromEnglishSource(
+                  'Some dashboard statistics are not available yet.',
+                ),
                 style: TextStyle(color: AppTheme.primaryText, height: 1.45),
               ),
             ),
@@ -553,9 +597,10 @@ class _ComingSoonTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 if (comingSoon)
-                  const Chip(
+                  Chip(
                     label: Text(
-                      'Coming soon',
+                      AppLocalizations.of(context)
+                          .fromEnglishSource('Coming soon'),
                       style: TextStyle(
                         color: AppTheme.navy,
                         fontSize: 11,

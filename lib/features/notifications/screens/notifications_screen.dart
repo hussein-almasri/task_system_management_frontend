@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/models/auth_user.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_details_screen.dart';
@@ -47,10 +48,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         final state = widget.controller.state;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Notifications'),
+            title: Text(AppLocalizations.of(context).notifications),
             actions: [
               IconButton(
-                tooltip: 'Mark all as read',
+                tooltip: AppLocalizations.of(context).markAllRead,
                 onPressed:
                     state.unreadCount == 0 ||
                         state.isMarkingAll ||
@@ -75,7 +76,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _buildBody(NotificationsState state) {
     if (state.status == NotificationsStatus.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator());
     }
 
     if (state.status == NotificationsStatus.error) {
@@ -88,7 +89,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(height: 100),
             _ErrorNotice(
               message:
-                  state.errorMessage ?? 'Notifications could not be loaded.',
+                  state.errorMessage ??
+                  AppLocalizations.of(context).notificationsUnavailable,
               onRetry: widget.controller.load,
             ),
           ],
@@ -103,7 +105,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
           Text(
-            '${state.unreadCount} unread',
+            AppLocalizations.of(context).unreadCount(state.unreadCount),
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
           ),
@@ -207,7 +209,7 @@ class _NotificationTile extends StatelessWidget {
     final unread = !notification.isRead;
     final date = notification.createdAt?.toLocal();
     final formattedDate = date == null
-        ? 'Date unavailable'
+        ? AppLocalizations.of(context).dateUnavailable
         : '${MaterialLocalizations.of(context).formatMediumDate(date)}, '
               '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 
@@ -275,7 +277,12 @@ class _NotificationTile extends StatelessWidget {
               ),
               if (notification.taskId != null) ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: AppTheme.mutedText),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
+                  color: AppTheme.mutedText,
+                ),
               ],
             ],
           ),
@@ -301,13 +308,13 @@ class _EmptyNotifications extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'You are all caught up',
+            AppLocalizations.of(context).noNotifications,
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'New notifications will appear here.',
+          Text(
+            AppLocalizations.of(context).newNotificationsAppear,
             style: TextStyle(color: AppTheme.mutedText),
           ),
         ],
@@ -334,7 +341,10 @@ class _ErrorNotice extends StatelessWidget {
             const SizedBox(height: 10),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context).retry),
+            ),
           ],
         ),
       ),
@@ -352,7 +362,12 @@ class _ActionErrorNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialBanner(
       content: Text(message),
-      actions: [TextButton(onPressed: onDismiss, child: const Text('Dismiss'))],
+      actions: [
+        TextButton(
+          onPressed: onDismiss,
+          child: Text(AppLocalizations.of(context).dismiss),
+        ),
+      ],
     );
   }
 }
