@@ -9,6 +9,7 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/state/auth_controller.dart';
 import 'features/dashboard/data/admin_dashboard_repository.dart';
 import 'features/departments/data/department_repository.dart';
+import 'features/notifications/data/notifications_repository.dart';
 import 'features/tasks/data/task_management_repository.dart';
 import 'features/users/data/user_management_repository.dart';
 
@@ -22,6 +23,7 @@ void main() {
   );
   final dashboardRepository = LaravelAdminDashboardRepository(apiClient);
   final departmentRepository = LaravelDepartmentRepository(apiClient);
+  final notificationsRepository = LaravelNotificationsRepository(apiClient);
   final taskManagementRepository = LaravelTaskManagementRepository(apiClient);
   final userManagementRepository = LaravelUserManagementRepository(apiClient);
 
@@ -30,6 +32,7 @@ void main() {
       authController: AuthController(authRepository),
       adminDashboardRepository: dashboardRepository,
       departmentRepository: departmentRepository,
+      notificationsRepository: notificationsRepository,
       taskManagementRepository: taskManagementRepository,
       userManagementRepository: userManagementRepository,
     ),

@@ -8,6 +8,8 @@ class ApiEndpoints {
   static const users = 'users';
   static const roles = 'roles';
   static const tasks = 'tasks';
+  static const notifications = 'notifications';
+  static const notificationsReadAll = '$notifications/read-all';
   static const healthCheck = '/up';
 
   static String user(int id) => '$users/$id';
@@ -21,4 +23,5 @@ class ApiEndpoints {
   static String taskAttachments(int id) => '${task(id)}/attachments';
   static String taskAttachmentDownload(int taskId, int attachmentId) =>
       '${taskAttachments(taskId)}/$attachmentId/download';
+  static String notificationRead(int id) => '$notifications/$id/read';
 }

@@ -6,6 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/admin_dashboard_repository.dart';
 import '../state/admin_dashboard_controller.dart';
+import '../../notifications/data/notifications_repository.dart';
+import '../../notifications/screens/notification_entry_button.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
 import '../../tasks/data/task_management_repository.dart';
@@ -19,6 +21,7 @@ class AdminDashboardScreen extends StatefulWidget {
     required this.user,
     required this.repository,
     required this.departmentRepository,
+    required this.notificationsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
     required this.onLogout,
@@ -27,6 +30,7 @@ class AdminDashboardScreen extends StatefulWidget {
   final AuthUser user;
   final AdminDashboardRepository repository;
   final DepartmentRepository departmentRepository;
+  final NotificationsRepository notificationsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
@@ -68,6 +72,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       appBar: AppBar(
         title: const Text('Task Management System'),
         actions: [
+          NotificationEntryButton(
+            repository: widget.notificationsRepository,
+            user: widget.user,
+            taskManagementRepository: widget.taskManagementRepository,
+            userManagementRepository: widget.userManagementRepository,
+            onLogout: widget.onLogout,
+          ),
           IconButton(
             tooltip: 'Sign out',
             onPressed: widget.onLogout,

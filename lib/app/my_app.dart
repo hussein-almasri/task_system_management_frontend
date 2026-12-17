@@ -10,6 +10,7 @@ import '../features/auth/state/auth_controller.dart';
 import '../features/dashboard/data/admin_dashboard_repository.dart';
 import '../features/dashboard/screens/admin_dashboard_screen.dart';
 import '../features/departments/data/department_repository.dart';
+import '../features/notifications/data/notifications_repository.dart';
 import '../features/tasks/data/task_management_repository.dart';
 import '../features/users/data/user_management_repository.dart';
 
@@ -19,6 +20,7 @@ class MyApp extends StatefulWidget {
     required this.authController,
     required this.adminDashboardRepository,
     required this.departmentRepository,
+    required this.notificationsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
   });
@@ -26,6 +28,7 @@ class MyApp extends StatefulWidget {
   final AuthController authController;
   final AdminDashboardRepository adminDashboardRepository;
   final DepartmentRepository departmentRepository;
+  final NotificationsRepository notificationsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
 
@@ -68,6 +71,7 @@ class _MyAppState extends State<MyApp> {
                   user: user,
                   repository: widget.adminDashboardRepository,
                   departmentRepository: widget.departmentRepository,
+                  notificationsRepository: widget.notificationsRepository,
                   taskManagementRepository: widget.taskManagementRepository,
                   userManagementRepository: widget.userManagementRepository,
                   onLogout: widget.authController.logout,
@@ -75,6 +79,7 @@ class _MyAppState extends State<MyApp> {
               }
               return RoleHomeScreen(
                 user: user,
+                notificationsRepository: widget.notificationsRepository,
                 taskManagementRepository: widget.taskManagementRepository,
                 userManagementRepository: widget.userManagementRepository,
                 onLogout: widget.authController.logout,

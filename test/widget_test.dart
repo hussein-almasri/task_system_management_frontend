@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
@@ -10,6 +11,8 @@ import 'package:task_system_management_frontend/features/auth/state/auth_control
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
 import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
 import 'package:task_system_management_frontend/features/departments/models/department.dart';
+import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
+import 'package:task_system_management_frontend/features/notifications/models/task_notification.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
@@ -26,6 +29,7 @@ void main() {
           authController: controller,
           adminDashboardRepository: _TestDashboardRepository(0),
           departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
           taskManagementRepository: _TestTaskRepository(),
           userManagementRepository: _TestUserRepository(),
         ),
@@ -54,6 +58,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -83,6 +88,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -114,6 +120,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -139,6 +146,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(0),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -160,6 +168,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _RetryDashboardRepository(),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -186,6 +195,7 @@ void main() {
           const ApiException('Unauthenticated.', statusCode: 401),
         ),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -204,6 +214,7 @@ void main() {
         authController: controller,
         adminDashboardRepository: _TestDashboardRepository(2),
         departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
@@ -217,6 +228,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No departments yet.'), findsOneWidget);
+  });
+
+  testWidgets('notification entry point is available to every role', (
+    tester,
+  ) async {
+    for (final user in [
+      _adminUser(),
+      _departmentManagerUser(),
+      _employeeUser(),
+    ]) {
+      final controller = AuthController(
+        _TestAuthRepository(restoredUser: user),
+      );
+      await tester.pumpWidget(
+        MyApp(
+          key: ValueKey<AppRole>(user.role),
+          authController: controller,
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(unreadCount: 2),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byTooltip('Notifications'),
+        findsOneWidget,
+        reason: user.role.label,
+      );
+      expect(
+        find.descendant(
+          of: find.byTooltip('Notifications'),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+        reason: user.role.label,
+      );
+    }
   });
 }
 
@@ -329,6 +379,26 @@ AuthUser _adminUser() {
   );
 }
 
+AuthUser _departmentManagerUser() {
+  return const AuthUser(
+    id: 2,
+    name: 'Maya Manager',
+    email: 'maya@example.com',
+    role: AppRole.departmentManager,
+    department: null,
+  );
+}
+
+AuthUser _employeeUser() {
+  return const AuthUser(
+    id: 3,
+    name: 'Elias Employee',
+    email: 'elias@example.com',
+    role: AppRole.employee,
+    department: null,
+  );
+}
+
 class _TestAuthRepository implements AuthRepository {
   _TestAuthRepository({this.restoredUser});
 
@@ -353,6 +423,27 @@ class _TestDashboardRepository implements AdminDashboardRepository {
 
   @override
   Future<int> fetchDepartmentCount() async => departmentCount;
+}
+
+class _TestNotificationsRepository implements NotificationsRepository {
+  _TestNotificationsRepository({this.unreadCount = 0});
+
+  final int unreadCount;
+
+  @override
+  Future<NotificationFeed> getNotifications() async {
+    return NotificationFeed(notifications: [], unreadCount: unreadCount);
+  }
+
+  @override
+  Future<TaskNotification> markAsRead(int notificationId) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<int> markAllAsRead() {
+    throw UnimplementedError();
+  }
 }
 
 class _RetryDashboardRepository implements AdminDashboardRepository {

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
+import '../../notifications/data/notifications_repository.dart';
+import '../../notifications/screens/notification_entry_button.dart';
 import '../../users/data/user_management_repository.dart';
 import '../models/auth_user.dart';
 
@@ -10,12 +12,14 @@ class RoleHomeScreen extends StatelessWidget {
   const RoleHomeScreen({
     super.key,
     required this.user,
+    required this.notificationsRepository,
     required this.taskManagementRepository,
     required this.userManagementRepository,
     required this.onLogout,
   });
 
   final AuthUser user;
+  final NotificationsRepository notificationsRepository;
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
@@ -32,6 +36,13 @@ class RoleHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Task Management System'),
         actions: [
+          NotificationEntryButton(
+            repository: notificationsRepository,
+            user: user,
+            taskManagementRepository: taskManagementRepository,
+            userManagementRepository: userManagementRepository,
+            onLogout: onLogout,
+          ),
           IconButton(
             tooltip: 'Sign out',
             onPressed: onLogout,
