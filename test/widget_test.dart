@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
@@ -84,7 +84,7 @@ void main() {
     expect(find.text('Not available yet'), findsNWidgets(2));
   });
 
-  testWidgets('admin dashboard opens User Management', (tester) async {
+  testWidgets('admin More opens User Management', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
@@ -101,6 +101,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('User Management'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('User Management'));
@@ -215,7 +217,7 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
   });
 
-  testWidgets('admin dashboard opens Department Management', (tester) async {
+  testWidgets('admin More opens Department Management', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
@@ -232,6 +234,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
     final departmentEntry = find.text('Department Management');
     await tester.ensureVisible(departmentEntry);
     await tester.pumpAndSettle();
@@ -265,19 +269,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.byTooltip('Notifications'),
-        findsOneWidget,
-        reason: user.role.label,
-      );
-      expect(
-        find.descendant(
-          of: find.byTooltip('Notifications'),
-          matching: find.text('2'),
-        ),
-        findsOneWidget,
-        reason: user.role.label,
-      );
+      expect(find.text('Notifications'), findsWidgets, reason: user.role.label);
+      expect(find.text('2'), findsOneWidget, reason: user.role.label);
+      await tester.tap(find.text('Notifications').last);
+      await tester.pumpAndSettle();
+      expect(find.text('2 unread'), findsOneWidget, reason: user.role.label);
     }
   });
 
@@ -306,15 +302,65 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final entry = find.text('Reports & Analytics');
-      await tester.ensureVisible(entry);
-      await tester.pumpAndSettle();
+      final entry = find.text('Reports').last;
       await tester.tap(entry);
       await tester.pumpAndSettle();
 
       expect(find.text('Total tasks'), findsOneWidget, reason: user.role.label);
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('task search survives switching tabs', (tester) async {
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _employeeUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search tasks by title'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).first, 'quarterly review');
+    await tester.pump();
+    await tester.tap(find.text('Reports').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My Tasks').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('quarterly review'), findsOneWidget);
+  });
+
+  testWidgets('admin can sign out from More', (tester) async {
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _adminUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsOneWidget);
   });
 }
 

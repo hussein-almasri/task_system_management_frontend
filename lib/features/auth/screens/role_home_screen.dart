@@ -4,7 +4,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
 import '../../notifications/data/notifications_repository.dart';
-import '../../notifications/screens/notification_entry_button.dart';
 import '../../reports/data/reports_repository.dart';
 import '../../reports/screens/reports_screen.dart';
 import '../../users/data/user_management_repository.dart';
@@ -37,24 +36,7 @@ class RoleHomeScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Task Management System'),
-        actions: [
-          NotificationEntryButton(
-            repository: notificationsRepository,
-            user: user,
-            taskManagementRepository: taskManagementRepository,
-            userManagementRepository: userManagementRepository,
-            onLogout: onLogout,
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: onLogout,
-            icon: const Icon(Icons.logout),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Task Management System')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

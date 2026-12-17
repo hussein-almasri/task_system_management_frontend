@@ -8,7 +8,6 @@ import '../../auth/models/auth_user.dart';
 import '../data/admin_dashboard_repository.dart';
 import '../state/admin_dashboard_controller.dart';
 import '../../notifications/data/notifications_repository.dart';
-import '../../notifications/screens/notification_entry_button.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
 import '../../tasks/data/task_management_repository.dart';
@@ -74,24 +73,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Task Management System'),
-        actions: [
-          NotificationEntryButton(
-            repository: widget.notificationsRepository,
-            user: widget.user,
-            taskManagementRepository: widget.taskManagementRepository,
-            userManagementRepository: widget.userManagementRepository,
-            onLogout: widget.onLogout,
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: widget.onLogout,
-            icon: const Icon(Icons.logout),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Task Management System')),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: _controller,

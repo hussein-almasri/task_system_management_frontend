@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
-import '../features/auth/models/auth_user.dart';
 import '../features/auth/screens/login_screen.dart';
-import '../features/auth/screens/role_home_screen.dart';
+import '../features/auth/screens/app_navigation_shell.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/dashboard/data/admin_dashboard_repository.dart';
-import '../features/dashboard/screens/admin_dashboard_screen.dart';
 import '../features/departments/data/department_repository.dart';
 import '../features/notifications/data/notifications_repository.dart';
 import '../features/reports/data/reports_repository.dart';
@@ -69,20 +67,10 @@ class _MyAppState extends State<MyApp> {
               return LoginScreen(controller: widget.authController);
             case AuthStatus.authenticated:
               final user = state.user!;
-              if (user.role == AppRole.admin) {
-                return AdminDashboardScreen(
-                  user: user,
-                  repository: widget.adminDashboardRepository,
-                  departmentRepository: widget.departmentRepository,
-                  notificationsRepository: widget.notificationsRepository,
-                  taskManagementRepository: widget.taskManagementRepository,
-                  userManagementRepository: widget.userManagementRepository,
-                  reportsRepository: widget.reportsRepository,
-                  onLogout: widget.authController.logout,
-                );
-              }
-              return RoleHomeScreen(
+              return AppNavigationShell(
                 user: user,
+                adminDashboardRepository: widget.adminDashboardRepository,
+                departmentRepository: widget.departmentRepository,
                 notificationsRepository: widget.notificationsRepository,
                 taskManagementRepository: widget.taskManagementRepository,
                 userManagementRepository: widget.userManagementRepository,

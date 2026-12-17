@@ -18,6 +18,7 @@ class NotificationsScreen extends StatefulWidget {
     required this.taskManagementRepository,
     required this.userManagementRepository,
     required this.onLogout,
+    this.loadOnOpen = true,
   });
 
   final NotificationsController controller;
@@ -25,6 +26,7 @@ class NotificationsScreen extends StatefulWidget {
   final TaskManagementRepository taskManagementRepository;
   final UserManagementRepository userManagementRepository;
   final Future<void> Function() onLogout;
+  final bool loadOnOpen;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -34,7 +36,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(widget.controller.load());
+    if (widget.loadOnOpen) unawaited(widget.controller.load());
   }
 
   @override
