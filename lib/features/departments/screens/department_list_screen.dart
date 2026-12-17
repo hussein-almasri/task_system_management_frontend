@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/department_repository.dart';
 import '../models/department.dart';
@@ -228,17 +229,11 @@ class _DepartmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
-      elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: ListTile(
         onTap: onTap,
         leading: const CircleAvatar(
-          backgroundColor: Color(0xFFEAF0F7),
+          backgroundColor: AppTheme.informationBackground,
           child: Icon(Icons.apartment_outlined, color: AppTheme.navy),
         ),
         title: Text(
@@ -272,12 +267,14 @@ class _DepartmentEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 36),
-      child: Center(
-        child: Text(
-          hasQuery
-              ? 'No departments match your search.'
-              : 'No departments yet.',
-        ),
+      child: AppEmptyState(
+        title: hasQuery
+            ? 'No departments match your search.'
+            : 'No departments yet.',
+        description: hasQuery
+            ? 'Try a different search term.'
+            : 'Create a department to organize work.',
+        icon: Icons.apartment_outlined,
       ),
     );
   }
@@ -320,7 +317,7 @@ class _RefreshErrorNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0xFFFEF3F2),
+      color: AppTheme.errorBackground,
       child: ListTile(
         title: Text(message),
         trailing: IconButton(

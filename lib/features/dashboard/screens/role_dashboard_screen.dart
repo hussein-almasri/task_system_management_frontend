@@ -89,7 +89,8 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       });
     }
     try {
-      final tasks = await widget.taskRepository.getTasks();
+      final tasks = (await widget.taskRepository.getTasks()).toList();
+      tasks.sort(_compareDashboardTasks);
       if (mounted) setState(() => _tasks = tasks);
     } on ApiException catch (error) {
       if (error.statusCode == 401 && !_logoutForExpiredSessionStarted) {
@@ -548,6 +549,58 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
     );
     if (mounted) await _loadTasks();
   }
+
+  int _compareDashboardTasks(ManagedTask first, ManagedTask second) {
+    final firstOverdue = _isOverdue(first);
+    final secondOverdue = _isOverdue(second);
+    if (firstOverdue != secondOverdue) return firstOverdue ? -1 : 1;
+    const priorityOrder = {
+      TaskPriority.urgent: 0,
+      TaskPriority.high: 1,
+      TaskPriority.medium: 2,
+      TaskPriority.low: 3,
+    };
+    final priorityComparison = priorityOrder[first.priority]!.compareTo(
+      priorityOrder[second.priority]!,
+    );
+    if (priorityComparison != 0) return priorityComparison;
+    final firstDue = first.dueDate;
+    final secondDue = second.dueDate;
+    if (firstDue == null) return secondDue == null ? 0 : 1;
+    if (secondDue == null) return -1;
+    return firstDue.compareTo(secondDue);
+  }
+}
+
+bool _isOverdue(ManagedTask task) {
+  if (task.dueDate == null ||
+      task.status == TaskStatus.completed ||
+      task.status == TaskStatus.cancelled) {
+    return false;
+  }
+  final now = DateTime.now();
+  final due = task.dueDate!.toLocal();
+  return DateTime(
+    due.year,
+    due.month,
+    due.day,
+  ).isBefore(DateTime(now.year, now.month, now.day));
+}
+
+String? _taskDueLabel(BuildContext context, ManagedTask task) {
+  final date = task.dueDate;
+  if (date == null) return null;
+  final local = date.toLocal();
+  final today = DateTime.now();
+  final dueDay = DateTime(local.year, local.month, local.day);
+  final todayDate = DateTime(today.year, today.month, today.day);
+  final difference = dueDay.difference(todayDate).inDays;
+  final dateLabel = MaterialLocalizations.of(context).formatMediumDate(local);
+  if (_isOverdue(task)) return 'Overdue · $dateLabel';
+  if (difference == 0) return 'Due today · $dateLabel';
+  if (difference == 1) return 'Due tomorrow · $dateLabel';
+  if (difference <= 7) return 'Due in $difference days · $dateLabel';
+  return 'Due $dateLabel';
 }
 
 class _DashboardHeader extends StatelessWidget {
@@ -821,18 +874,52 @@ class _EmployeeTaskPreview extends StatelessWidget {
               ),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppStatusBadge(
-                      label: task.status.label,
-                      tone: _statusTone(task.status),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        AppStatusBadge(
+                          label: task.status.label,
+                          tone: _statusTone(task.status),
+                        ),
+                        AppPriorityBadge(
+                          label: task.priority.label,
+                          tone: _priorityTone(task.priority),
+                        ),
+                      ],
                     ),
-                    AppPriorityBadge(
-                      label: task.priority.label,
-                      tone: _priorityTone(task.priority),
-                    ),
+                    if (_taskDueLabel(context, task) case final dueLabel?) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            _isOverdue(task)
+                                ? Icons.warning_amber_rounded
+                                : Icons.event_outlined,
+                            size: 15,
+                            color: _isOverdue(task)
+                                ? AppTheme.error
+                                : AppTheme.secondaryText,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            dueLabel,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: _isOverdue(task)
+                                      ? AppTheme.error
+                                      : AppTheme.secondaryText,
+                                  fontWeight: _isOverdue(task)
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

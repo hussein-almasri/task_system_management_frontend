@@ -160,6 +160,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Create user'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create user'));
     await tester.pumpAndSettle();
     expect(find.text('Enter the user’s name.'), findsOneWidget);
@@ -170,6 +174,10 @@ void main() {
     await tester.tap(find.byType(DropdownButtonFormField<int>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Employee').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Create user'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create user'));
     await tester.pumpAndSettle();
@@ -194,6 +202,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Save changes'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
     await tester.pumpAndSettle();
 
@@ -230,6 +242,10 @@ void main() {
     expect(tester.widget<TextFormField>(nameField).controller!.text, isEmpty);
     expect(tester.widget<TextFormField>(emailField).controller!.text, isEmpty);
 
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Save changes'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
     await tester.pumpAndSettle();
     expect(find.text('Enter the user’s name.'), findsOneWidget);
@@ -238,6 +254,10 @@ void main() {
 
     await tester.enterText(nameField, 'Legacy User Corrected');
     await tester.enterText(emailField, 'legacy.corrected@example.com');
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Save changes'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
     await tester.pumpAndSettle();
 

@@ -213,11 +213,13 @@ class _NotificationTile extends StatelessWidget {
 
     return Card(
       elevation: 0,
-      color: unread ? const Color(0xFFEAF0F7) : Colors.white,
+      color: unread ? AppTheme.informationBackground : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: unread ? const Color(0xFFC9D8E8) : const Color(0xFFE5EAF0),
+          color: unread
+              ? AppTheme.information.withValues(alpha: 0.24)
+              : AppTheme.border,
         ),
       ),
       clipBehavior: Clip.antiAlias,

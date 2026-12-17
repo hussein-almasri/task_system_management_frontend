@@ -201,6 +201,52 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('employee preview prioritizes overdue tasks and opens details', (
+    tester,
+  ) async {
+    final overdue = _dashboardTask(
+      id: 11,
+      title: 'Past due task',
+      priority: TaskPriority.high,
+      dueDate: DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final upcoming = _dashboardTask(
+      id: 12,
+      title: 'Upcoming task',
+      priority: TaskPriority.urgent,
+      dueDate: DateTime.now().add(const Duration(days: 3)),
+    );
+    final taskRepository = _PreviewTaskRepository([upcoming, overdue]);
+    await tester.pumpWidget(
+      MyApp(
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: taskRepository,
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.textContaining('Due in 3 days'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Past due task')).dy,
+      lessThan(tester.getTopLeft(find.text('Upcoming task')).dy),
+    );
+    await tester.ensureVisible(find.text('Past due task'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Past due task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Task details'), findsOneWidget);
+    expect(find.text('Past due task'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('dashboard displays the empty department report state', (
     tester,
   ) async {
@@ -438,6 +484,52 @@ class _TestDepartmentRepository implements DepartmentRepository {
     required String name,
     required String? description,
   }) => throw UnimplementedError();
+}
+
+ManagedTask _dashboardTask({
+  required int id,
+  required String title,
+  required TaskPriority priority,
+  required DateTime dueDate,
+}) => ManagedTask(
+  id: id,
+  title: title,
+  description: 'Task description',
+  status: TaskStatus.pending,
+  priority: priority,
+  dueDate: dueDate,
+  createdBy: 1,
+  departmentId: 4,
+  department: const TaskDepartment(id: 4, name: 'Operations'),
+  assignments: const [
+    TaskAssignment(
+      id: 1,
+      userId: 3,
+      isResponsible: true,
+      user: TaskPerson(id: 3, name: 'Elias Employee'),
+    ),
+  ],
+);
+
+class _PreviewTaskRepository extends _TestTaskRepository {
+  _PreviewTaskRepository(this.tasks);
+  final List<ManagedTask> tasks;
+
+  @override
+  Future<List<ManagedTask>> getTasks() async => tasks;
+
+  @override
+  Future<ManagedTask> getTask(int id) async =>
+      tasks.firstWhere((task) => task.id == id);
+
+  @override
+  Future<List<TaskHistoryEntry>> getHistory(int taskId) async => [];
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) async => [];
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) async => [];
 }
 
 class _TestTaskRepository implements TaskManagementRepository {

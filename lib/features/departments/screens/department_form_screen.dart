@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/department_repository.dart';
 import '../models/department.dart';
@@ -181,6 +182,12 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
+                      const AppSectionHeader(
+                        title: 'Department information',
+                        subtitle:
+                            'Add a recognizable name and optional description.',
+                      ),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,

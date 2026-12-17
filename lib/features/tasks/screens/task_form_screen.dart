@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/models/managed_user.dart';
@@ -254,7 +255,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
+                      const AppSectionHeader(
+                        title: 'Task information',
+                        subtitle: 'Add a clear title and description.',
+                      ),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _titleController,
                         textCapitalization: TextCapitalization.sentences,
@@ -281,6 +287,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                         validator: (value) =>
                             _validateRequired(value, 'description'),
                         onChanged: (_) => _clearFieldError('description'),
+                      ),
+                      const SizedBox(height: 22),
+                      const AppSectionHeader(
+                        title: 'Scheduling and department',
+                        subtitle: 'Set priority, due date, and department.',
                       ),
                       const SizedBox(height: 14),
                       DropdownButtonFormField<TaskPriority>(

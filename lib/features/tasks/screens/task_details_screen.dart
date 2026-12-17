@@ -7,6 +7,7 @@ import 'package:open_filex/open_filex.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
@@ -602,8 +603,19 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _DetailChip(task.status.label),
-            _DetailChip('${task.priority.label} priority'),
+            AppStatusBadge(
+              label: task.status.label,
+              tone: _statusTone(task.status),
+            ),
+            AppPriorityBadge(
+              label: '${task.priority.label} priority',
+              tone: _priorityTone(task.priority),
+            ),
+            if (_isTaskOverdue(task))
+              const AppPriorityBadge(
+                label: 'Overdue',
+                tone: AppTaskPriorityTone.urgent,
+              ),
           ],
         ),
         const SizedBox(height: 16),
@@ -927,6 +939,37 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   }
 }
 
+AppTaskStatusTone _statusTone(TaskStatus status) => switch (status) {
+  TaskStatus.pending => AppTaskStatusTone.pending,
+  TaskStatus.inProgress => AppTaskStatusTone.inProgress,
+  TaskStatus.onHold => AppTaskStatusTone.onHold,
+  TaskStatus.completed => AppTaskStatusTone.completed,
+  TaskStatus.cancelled => AppTaskStatusTone.cancelled,
+};
+
+AppTaskPriorityTone _priorityTone(TaskPriority priority) => switch (priority) {
+  TaskPriority.low => AppTaskPriorityTone.low,
+  TaskPriority.medium => AppTaskPriorityTone.medium,
+  TaskPriority.high => AppTaskPriorityTone.high,
+  TaskPriority.urgent => AppTaskPriorityTone.urgent,
+};
+
+bool _isTaskOverdue(ManagedTask task) {
+  final dueDate = task.dueDate;
+  if (dueDate == null ||
+      task.status == TaskStatus.completed ||
+      task.status == TaskStatus.cancelled) {
+    return false;
+  }
+  final due = dueDate.toLocal();
+  final now = DateTime.now();
+  return DateTime(
+    due.year,
+    due.month,
+    due.day,
+  ).isBefore(DateTime(now.year, now.month, now.day));
+}
+
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
     required this.title,
@@ -1007,22 +1050,6 @@ class _InfoRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _DetailChip extends StatelessWidget {
-  const _DetailChip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      label: Text(label),
-      visualDensity: VisualDensity.compact,
-      side: BorderSide.none,
-      backgroundColor: const Color(0xFFEAF0F7),
     );
   }
 }

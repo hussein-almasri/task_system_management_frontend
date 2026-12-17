@@ -222,12 +222,39 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
                   : 'Choose active employees in your department.',
               style: const TextStyle(color: AppTheme.mutedText),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             const Text(
-              'Current assignees cannot be removed through the available API.',
+              'Select one or more employees, then choose one responsible lead.',
               style: TextStyle(color: AppTheme.mutedText, fontSize: 12),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            Card(
+              color: AppTheme.informationBackground,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: AppTheme.information,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Current assignees cannot be removed through the available API.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Expanded(child: _buildBody(eligibleUsers, invalidExistingIds)),
             const SizedBox(height: 12),
             FilledButton(
@@ -276,13 +303,13 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
       return ListView(
         children: [
           const Card(
-            color: Color(0xFFFEF3F2),
+            color: AppTheme.errorBackground,
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
                 'One or more existing assignees are no longer active or eligible. '
                 'The available API cannot remove them, so assignments cannot be updated.',
-                style: TextStyle(color: Color(0xFF912018)),
+                style: TextStyle(color: AppTheme.errorText),
               ),
             ),
           ),

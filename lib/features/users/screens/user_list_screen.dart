@@ -375,12 +375,6 @@ class _UserTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isActive = user.status == UserStatus.active;
     return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -428,18 +422,14 @@ class _UserTile extends StatelessWidget {
           children: [
             Icon(
               isActive ? Icons.check_circle : Icons.pause_circle,
-              color: isActive
-                  ? const Color(0xFF16804A)
-                  : const Color(0xFFB54708),
+              color: isActive ? AppTheme.success : AppTheme.warning,
               size: 19,
             ),
             const SizedBox(height: 3),
             Text(
               user.status.label,
               style: TextStyle(
-                color: isActive
-                    ? const Color(0xFF16804A)
-                    : const Color(0xFFB54708),
+                color: isActive ? AppTheme.success : AppTheme.warning,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/user_management_repository.dart';
 import '../models/managed_user.dart';
@@ -197,6 +198,11 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
+                      const AppSectionHeader(
+                        title: 'Account details',
+                        subtitle: 'Enter the account holder’s identity and sign-in details.',
+                      ),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
@@ -252,6 +258,11 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         ),
                         validator: _validatePassword,
                         onChanged: (_) => _clearFieldError('password'),
+                      ),
+                      const SizedBox(height: 22),
+                      const AppSectionHeader(
+                        title: 'Access and department',
+                        subtitle: 'Choose the role and required department.',
                       ),
                       const SizedBox(height: 14),
                       DropdownButtonFormField<int>(

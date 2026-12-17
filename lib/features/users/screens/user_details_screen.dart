@@ -118,7 +118,9 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     }
     if (user.status == UserStatus.active && user.id == widget.admin.id) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You cannot deactivate your own account.')),
+        const SnackBar(
+          content: Text('You cannot deactivate your own account.'),
+        ),
       );
       return;
     }
@@ -173,20 +175,20 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
         _expireSession();
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(exception.message)));
       }
     } on AppException catch (exception) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(exception.message)));
       }
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The updated user details could not be read.')),
+          const SnackBar(
+            content: Text('The updated user details could not be read.'),
+          ),
         );
       }
     } finally {
@@ -201,31 +203,33 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     if (widget.admin.role != AppRole.admin) {
       return Scaffold(
         appBar: AppBar(title: const Text('User details')),
-        body: const Center(child: Text('You do not have permission to view this user.')),
+        body: const Center(
+          child: Text('You do not have permission to view this user.'),
+        ),
       );
     }
 
     return Scaffold(
-        appBar: AppBar(
-          title: const Text('User details'),
-          actions: [
-            if (_user != null)
-              IconButton(
-                tooltip: 'Edit user',
-                onPressed: _editUser,
-                icon: const Icon(Icons.edit_outlined),
-              ),
-          ],
-        ),
-        body: SafeArea(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _errorMessage != null
-              ? _DetailsError(message: _errorMessage!, onRetry: _load)
-              : _user == null
-              ? const Center(child: Text('User not found.'))
-              : _buildDetails(_user!),
-        ),
+      appBar: AppBar(
+        title: const Text('User details'),
+        actions: [
+          if (_user != null)
+            IconButton(
+              tooltip: 'Edit user',
+              onPressed: _editUser,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _errorMessage != null
+            ? _DetailsError(message: _errorMessage!, onRetry: _load)
+            : _user == null
+            ? const Center(child: Text('User not found.'))
+            : _buildDetails(_user!),
+      ),
     );
   }
 
@@ -236,7 +240,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       children: [
         CircleAvatar(
           radius: 34,
-          backgroundColor: const Color(0xFFEAF0F7),
+          backgroundColor: AppTheme.informationBackground,
           child: Text(
             user.displayName[0].toUpperCase(),
             style: const TextStyle(
@@ -250,10 +254,8 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
         Text(
           user.displayName,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppTheme.navy,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(user.displayEmail, textAlign: TextAlign.center),
@@ -270,14 +272,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
               label: 'Account status',
               value: user.status.label,
               valueColor: user.status == UserStatus.active
-                  ? const Color(0xFF16804A)
-                  : const Color(0xFFB54708),
+                  ? AppTheme.success
+                  : AppTheme.warning,
             ),
             if (user.createdAt != null)
-              _DetailRow(
-                label: 'Created',
-                value: _formatDate(user.createdAt!),
-              ),
+              _DetailRow(label: 'Created', value: _formatDate(user.createdAt!)),
             if (user.updatedAt != null)
               _DetailRow(
                 label: 'Last updated',
@@ -313,9 +312,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
 
   String _formatDate(DateTime dateTime) {
     final local = dateTime.toLocal();
-    final date = '${local.day.toString().padLeft(2, '0')}/'
+    final date =
+        '${local.day.toString().padLeft(2, '0')}/'
         '${local.month.toString().padLeft(2, '0')}/${local.year}';
-    final time = '${local.hour.toString().padLeft(2, '0')}:'
+    final time =
+        '${local.hour.toString().padLeft(2, '0')}:'
         '${local.minute.toString().padLeft(2, '0')}';
     return '$date at $time';
   }
@@ -328,24 +329,12 @@ class _DetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
-      child: Column(children: children),
-    );
+    return Card(child: Column(children: children));
   }
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
+  const _DetailRow({required this.label, required this.value, this.valueColor});
 
   final String label;
   final String value;

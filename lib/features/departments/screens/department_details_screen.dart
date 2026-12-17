@@ -146,7 +146,7 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
       children: [
         CircleAvatar(
           radius: 34,
-          backgroundColor: const Color(0xFFEAF0F7),
+          backgroundColor: AppTheme.informationBackground,
           child: const Icon(
             Icons.apartment_outlined,
             color: AppTheme.navy,
@@ -162,12 +162,6 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
         ),
         const SizedBox(height: 22),
         Card(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFFE5EAF0)),
-          ),
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Column(

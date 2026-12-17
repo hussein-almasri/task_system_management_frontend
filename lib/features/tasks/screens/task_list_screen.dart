@@ -183,9 +183,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final statusFilter = Expanded(
                             child: DropdownButtonFormField<TaskStatus?>(
                               initialValue: _status,
                               isExpanded: true,
@@ -207,9 +207,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               onChanged: (value) =>
                                   setState(() => _status = value),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
+                          );
+                          final priorityFilter = Expanded(
                             child: DropdownButtonFormField<TaskPriority?>(
                               initialValue: _priority,
                               isExpanded: true,
@@ -231,9 +230,113 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               onChanged: (value) =>
                                   setState(() => _priority = value),
                             ),
-                          ),
-                        ],
+                          );
+                          if (constraints.maxWidth < 430) {
+                            return Column(
+                              children: [
+                                DropdownButtonFormField<TaskStatus?>(
+                                  initialValue: _status,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Status',
+                                  ),
+                                  items: [
+                                    const DropdownMenuItem<TaskStatus?>(
+                                      value: null,
+                                      child: Text('All statuses'),
+                                    ),
+                                    ...TaskStatus.values.map(
+                                      (status) => DropdownMenuItem<TaskStatus?>(
+                                        value: status,
+                                        child: Text(status.label),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (value) =>
+                                      setState(() => _status = value),
+                                ),
+                                const SizedBox(height: 10),
+                                DropdownButtonFormField<TaskPriority?>(
+                                  initialValue: _priority,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Priority',
+                                  ),
+                                  items: [
+                                    const DropdownMenuItem<TaskPriority?>(
+                                      value: null,
+                                      child: Text('All priorities'),
+                                    ),
+                                    ...TaskPriority.values.map(
+                                      (priority) =>
+                                          DropdownMenuItem<TaskPriority?>(
+                                            value: priority,
+                                            child: Text(priority.label),
+                                          ),
+                                    ),
+                                  ],
+                                  onChanged: (value) =>
+                                      setState(() => _priority = value),
+                                ),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              statusFilter,
+                              const SizedBox(width: 10),
+                              priorityFilter,
+                            ],
+                          );
+                        },
                       ),
+                      if (_status != null ||
+                          _priority != null ||
+                          _searchController.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (_status case final status?)
+                                InputChip(
+                                  label: Text('Status: ${status.label}'),
+                                  onDeleted: () =>
+                                      setState(() => _status = null),
+                                ),
+                              if (_priority case final priority?)
+                                InputChip(
+                                  label: Text('Priority: ${priority.label}'),
+                                  onDeleted: () =>
+                                      setState(() => _priority = null),
+                                ),
+                              if (_searchController.text.trim().isNotEmpty)
+                                InputChip(
+                                  label: Text(
+                                    'Search: ${_searchController.text.trim()}',
+                                  ),
+                                  onDeleted: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                ),
+                              TextButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _status = null;
+                                    _priority = null;
+                                  });
+                                },
+                                child: const Text('Clear all'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -286,12 +389,46 @@ class _TaskListScreenState extends State<TaskListScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        itemCount: tasks.length,
-        itemBuilder: (context, index) =>
-            _TaskCard(task: tasks[index], onTap: () => _openTask(tasks[index])),
+        itemCount: tasks.length + (_errorMessage == null ? 0 : 1),
+        itemBuilder: (context, index) {
+          if (_errorMessage != null) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _InlineTaskError(
+                  message: _errorMessage!,
+                  onRetry: _load,
+                ),
+              );
+            }
+            index--;
+          }
+          final task = tasks[index];
+          return _TaskCard(task: task, onTap: () => _openTask(task));
+        },
       ),
     );
   }
+}
+
+class _InlineTaskError extends StatelessWidget {
+  const _InlineTaskError({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: AppTheme.errorBackground,
+    child: ListTile(
+      leading: const Icon(Icons.error_outline, color: AppTheme.error),
+      title: Text(message, style: const TextStyle(color: AppTheme.errorText)),
+      trailing: IconButton(
+        tooltip: 'Retry',
+        onPressed: onRetry,
+        icon: const Icon(Icons.refresh),
+      ),
+    ),
+  );
 }
 
 class _TaskCard extends StatelessWidget {
@@ -303,6 +440,8 @@ class _TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsible = task.responsibleAssignee?.user?.name;
+    final dueDate = task.dueDate;
+    final overdue = _isTaskOverdue(task);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
@@ -354,8 +493,30 @@ class _TaskCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (task.dueDate != null)
-                Text('Due ${_formatDate(task.dueDate!)}'),
+              if (dueDate != null) ...[
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    Icon(
+                      overdue
+                          ? Icons.warning_amber_rounded
+                          : Icons.event_outlined,
+                      size: 15,
+                      color: overdue ? AppTheme.error : AppTheme.secondaryText,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${overdue ? 'Overdue · ' : 'Due '}${_formatDate(dueDate)}',
+                      style: TextStyle(
+                        color: overdue
+                            ? AppTheme.error
+                            : AppTheme.secondaryText,
+                        fontWeight: overdue ? FontWeight.w700 : FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               if (responsible != null) Text('Responsible: $responsible'),
             ],
           ),
@@ -364,6 +525,22 @@ class _TaskCard extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isTaskOverdue(ManagedTask task) {
+  final dueDate = task.dueDate;
+  if (dueDate == null ||
+      task.status == TaskStatus.completed ||
+      task.status == TaskStatus.cancelled) {
+    return false;
+  }
+  final due = dueDate.toLocal();
+  final now = DateTime.now();
+  return DateTime(
+    due.year,
+    due.month,
+    due.day,
+  ).isBefore(DateTime(now.year, now.month, now.day));
 }
 
 String _formatDate(DateTime date) {
