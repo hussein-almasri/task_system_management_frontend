@@ -45,7 +45,9 @@ class _LoginScreenState extends State<LoginScreen> {
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 56,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
@@ -58,31 +60,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const _BrandHeader(),
-                            const SizedBox(height: 32),
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(24),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x10142B4A),
-                                    blurRadius: 28,
-                                    offset: Offset(0, 12),
-                                  ),
-                                ],
-                              ),
+                            const SizedBox(height: AppSpacing.xxl),
+                            Card(
                               child: Padding(
                                 padding: const EdgeInsets.all(28),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
                                         'Welcome back',
-                                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                          fontSize: 26,
-                                        ),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headlineMedium
+                                            ?.copyWith(fontSize: 26),
                                       ),
                                       const SizedBox(height: 8),
                                       const Text(
@@ -94,14 +87,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       if (state.errorMessage != null) ...[
                                         const SizedBox(height: 20),
-                                        _ErrorBanner(message: state.errorMessage!),
+                                        _ErrorBanner(
+                                          message: state.errorMessage!,
+                                        ),
                                       ],
                                       const SizedBox(height: 24),
                                       TextFormField(
                                         controller: _emailController,
-                                        keyboardType: TextInputType.emailAddress,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
                                         textInputAction: TextInputAction.next,
-                                        autofillHints: const [AutofillHints.username],
+                                        autofillHints: const [
+                                          AutofillHints.username,
+                                        ],
                                         autocorrect: false,
                                         decoration: const InputDecoration(
                                           labelText: 'Email address',
@@ -115,23 +113,31 @@ class _LoginScreenState extends State<LoginScreen> {
                                         controller: _passwordController,
                                         obscureText: !_isPasswordVisible,
                                         textInputAction: TextInputAction.done,
-                                        autofillHints: const [AutofillHints.password],
-                                        onFieldSubmitted: state.isBusy ? null : (_) => _submit(),
+                                        autofillHints: const [
+                                          AutofillHints.password,
+                                        ],
+                                        onFieldSubmitted: state.isBusy
+                                            ? null
+                                            : (_) => _submit(),
                                         decoration: InputDecoration(
                                           labelText: 'Password',
-                                          prefixIcon: const Icon(Icons.lock_outline),
+                                          prefixIcon: const Icon(
+                                            Icons.lock_outline,
+                                          ),
                                           suffixIcon: IconButton(
                                             tooltip: _isPasswordVisible
                                                 ? 'Hide password'
                                                 : 'Show password',
                                             onPressed: () {
                                               setState(() {
-                                                _isPasswordVisible = !_isPasswordVisible;
+                                                _isPasswordVisible =
+                                                    !_isPasswordVisible;
                                               });
                                             },
                                             icon: Icon(
                                               _isPasswordVisible
-                                                  ? Icons.visibility_off_outlined
+                                                  ? Icons
+                                                        .visibility_off_outlined
                                                   : Icons.visibility_outlined,
                                             ),
                                           ),
@@ -147,28 +153,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                       SizedBox(
                                         height: 52,
                                         child: FilledButton(
-                                          onPressed: state.isBusy ? null : _submit,
-                                          style: FilledButton.styleFrom(
-                                            backgroundColor: AppTheme.navy,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(14),
-                                            ),
-                                          ),
+                                          onPressed: state.isBusy
+                                              ? null
+                                              : _submit,
                                           child: state.isBusy
                                               ? const SizedBox(
                                                   width: 22,
                                                   height: 22,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2.2,
-                                                    color: Colors.white,
-                                                  ),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2.2,
+                                                        color: Colors.white,
+                                                      ),
                                                 )
                                               : const Text(
                                                   'Sign in',
                                                   style: TextStyle(
                                                     fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
                                         ),
@@ -238,10 +239,8 @@ class _BrandHeader extends StatelessWidget {
         Text(
           'Task Management System',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppTheme.navy,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         const Text(
@@ -264,26 +263,19 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF3F2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFDA29B)),
+        color: AppTheme.errorBackground,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: AppTheme.errorBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 20,
-            color: Color(0xFFB42318),
-          ),
+          const Icon(Icons.error_outline, size: 20, color: AppTheme.error),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Color(0xFF912018),
-                height: 1.4,
-              ),
+              style: const TextStyle(color: AppTheme.errorText, height: 1.4),
             ),
           ),
         ],

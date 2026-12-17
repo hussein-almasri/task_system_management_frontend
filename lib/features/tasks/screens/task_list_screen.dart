@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
@@ -247,14 +248,14 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   Widget _buildBody(List<ManagedTask> tasks) {
     if (_isLoading && _tasks.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoadingState();
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _tasks.isEmpty) {
-      return _TaskListMessage(
+      return AppErrorState(
         message: errorMessage,
         actionLabel: 'Try again',
-        onAction: _load,
+        onRetry: () => unawaited(_load()),
       );
     }
     if (tasks.isEmpty) {
@@ -262,10 +263,11 @@ class _TaskListScreenState extends State<TaskListScreen> {
           _searchController.text.trim().isNotEmpty ||
           _status != null ||
           _priority != null;
-      return _TaskListMessage(
-        message: hasFilters
+      return AppEmptyState(
+        title: hasFilters
             ? 'No tasks match these filters.'
             : 'No tasks available.',
+        icon: Icons.task_outlined,
         actionLabel: hasFilters ? 'Clear filters' : null,
         onAction: hasFilters
             ? () {
@@ -302,13 +304,7 @@ class _TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final responsible = task.responsibleAssignee?.user?.name;
     return Card(
-      color: Colors.white,
-      elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -330,8 +326,25 @@ class _TaskCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  _InfoChip(task.status.label),
-                  _InfoChip('${task.priority.label} priority'),
+                  AppStatusBadge(
+                    label: task.status.label,
+                    tone: switch (task.status) {
+                      TaskStatus.pending => AppTaskStatusTone.pending,
+                      TaskStatus.inProgress => AppTaskStatusTone.inProgress,
+                      TaskStatus.onHold => AppTaskStatusTone.onHold,
+                      TaskStatus.completed => AppTaskStatusTone.completed,
+                      TaskStatus.cancelled => AppTaskStatusTone.cancelled,
+                    },
+                  ),
+                  AppPriorityBadge(
+                    label: '${task.priority.label} priority',
+                    tone: switch (task.priority) {
+                      TaskPriority.low => AppTaskPriorityTone.low,
+                      TaskPriority.medium => AppTaskPriorityTone.medium,
+                      TaskPriority.high => AppTaskPriorityTone.high,
+                      TaskPriority.urgent => AppTaskPriorityTone.urgent,
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -348,63 +361,6 @@ class _TaskCard extends StatelessWidget {
           ),
         ),
         trailing: const Icon(Icons.chevron_right, color: AppTheme.mutedText),
-      ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      label: Text(label),
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
-      side: BorderSide.none,
-      backgroundColor: const Color(0xFFEAF0F7),
-      labelStyle: const TextStyle(
-        color: AppTheme.navy,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-}
-
-class _TaskListMessage extends StatelessWidget {
-  const _TaskListMessage({
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 12),
-              TextButton.icon(
-                onPressed: onAction,
-                icon: const Icon(Icons.refresh),
-                label: Text(actionLabel!),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

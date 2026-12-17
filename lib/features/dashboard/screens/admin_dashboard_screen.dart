@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/admin_dashboard_repository.dart';
 import '../state/admin_dashboard_controller.dart';
@@ -112,14 +113,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 20),
                           _AccountCard(user: widget.user),
                           const SizedBox(height: 28),
-                          Text(
-                            'System overview',
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  color: AppTheme.navy,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
+                          const AppSectionHeader(title: 'System overview'),
                           const SizedBox(height: 14),
                           _MetricGrid(departmentCount: state.departmentCount),
                           if (state.status == AdminDashboardStatus.loading) ...[
@@ -128,11 +122,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ],
                           if (state.status == AdminDashboardStatus.error) ...[
                             const SizedBox(height: 16),
-                            _DashboardError(
+                            AppErrorState(
                               message:
                                   state.errorMessage ??
                                   'Dashboard data could not be loaded.',
-                              onRetry: _controller.load,
+                              onRetry: () => unawaited(_controller.load()),
                             ),
                           ],
                           if (state.status == AdminDashboardStatus.loaded &&
@@ -143,14 +137,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           const SizedBox(height: 14),
                           const _DashboardAvailabilityNotice(),
                           const SizedBox(height: 28),
-                          Text(
-                            'Management',
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  color: AppTheme.navy,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
+                          const AppSectionHeader(title: 'Management'),
                           const SizedBox(height: 14),
                           _ComingSoonTile(
                             title: 'User Management',
@@ -278,12 +265,6 @@ class _AccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
@@ -418,12 +399,6 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         child: Column(
@@ -489,35 +464,6 @@ class _LoadingNotice extends StatelessWidget {
   }
 }
 
-class _DashboardError extends StatelessWidget {
-  const _DashboardError({required this.message, required this.onRetry});
-
-  final String message;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFFFEF3F2),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(message, style: const TextStyle(color: Color(0xFF912018))),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyDepartmentsNotice extends StatelessWidget {
   const _EmptyDepartmentsNotice();
 
@@ -541,7 +487,7 @@ class _DashboardAvailabilityNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Card(
-      color: Color(0xFFF0F4F8),
+      color: AppTheme.informationBackground,
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Row(
@@ -552,7 +498,7 @@ class _DashboardAvailabilityNotice extends StatelessWidget {
             Expanded(
               child: Text(
                 'Some dashboard statistics are not available yet.',
-                style: TextStyle(color: AppTheme.navy, height: 1.45),
+                style: TextStyle(color: AppTheme.primaryText, height: 1.45),
               ),
             ),
           ],
@@ -583,15 +529,9 @@ class _ComingSoonTile extends StatelessWidget {
       button: onTap != null,
       enabled: onTap != null,
       child: Card(
-        color: Colors.white,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE5EAF0)),
-        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
