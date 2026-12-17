@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../dashboard/data/admin_dashboard_repository.dart';
-import '../../dashboard/screens/admin_dashboard_screen.dart';
+import '../../dashboard/screens/role_dashboard_screen.dart';
 import '../../departments/data/department_repository.dart';
 import '../../departments/screens/department_list_screen.dart';
 import '../../notifications/data/notifications_repository.dart';
@@ -17,7 +17,6 @@ import '../../tasks/screens/task_list_screen.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
 import '../models/auth_user.dart';
-import 'role_home_screen.dart';
 
 enum RoleDestination { overview, tasks, reports, notifications, more, profile }
 
@@ -86,6 +85,11 @@ List<RoleNavigationDestination> destinationsForRole(AppRole role) =>
         ),
       ],
       AppRole.employee => const [
+        RoleNavigationDestination(
+          RoleDestination.overview,
+          'Overview',
+          Icons.dashboard_outlined,
+        ),
         RoleNavigationDestination(
           RoleDestination.tasks,
           'My Tasks',
@@ -175,24 +179,15 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   }
 
   Widget _pageFor(RoleDestination destination) => switch (destination) {
-    RoleDestination.overview when widget.user.role == AppRole.admin =>
-      AdminDashboardScreen(
-        user: widget.user,
-        repository: widget.adminDashboardRepository,
-        departmentRepository: widget.departmentRepository,
-        notificationsRepository: widget.notificationsRepository,
-        taskManagementRepository: widget.taskManagementRepository,
-        userManagementRepository: widget.userManagementRepository,
-        reportsRepository: widget.reportsRepository,
-        onLogout: widget.onLogout,
-      ),
-    RoleDestination.overview => RoleHomeScreen(
+    RoleDestination.overview => RoleDashboardScreen(
       user: widget.user,
-      notificationsRepository: widget.notificationsRepository,
-      taskManagementRepository: widget.taskManagementRepository,
-      userManagementRepository: widget.userManagementRepository,
       reportsRepository: widget.reportsRepository,
+      taskRepository: widget.taskManagementRepository,
+      userRepository: widget.userManagementRepository,
+      departmentRepository: widget.departmentRepository,
       onLogout: widget.onLogout,
+      onViewTasks: () => _selectDestination(RoleDestination.tasks),
+      onViewReports: () => _selectDestination(RoleDestination.reports),
     ),
     RoleDestination.tasks => TaskListScreen(
       user: widget.user,
@@ -310,6 +305,11 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         _visitedIndexes = {..._visitedIndexes, index};
       });
     }
+  }
+
+  void _selectDestination(RoleDestination destination) {
+    final index = _destinations.indexWhere((item) => item.id == destination);
+    if (index >= 0) _select(index);
   }
 
   IconData _selectedIcon(RoleDestination id) => switch (id) {

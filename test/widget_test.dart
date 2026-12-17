@@ -22,6 +22,8 @@ import 'package:task_system_management_frontend/features/tasks/models/task_colla
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
+import 'features/reports/reports_test_data.dart' as report_data;
+
 void main() {
   testWidgets(
     'login screen validates credentials and offers no role selector',
@@ -52,11 +54,12 @@ void main() {
     },
   );
 
-  testWidgets('admin authentication opens the admin dashboard', (tester) async {
+  testWidgets('admin authentication opens the company dashboard', (
+    tester,
+  ) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
-
     await tester.pumpWidget(
       MyApp(
         authController: controller,
@@ -68,22 +71,54 @@ void main() {
         userManagementRepository: _TestUserRepository(),
       ),
     );
-    expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
-
-    expect(find.text('Welcome back, Amina Admin'), findsOneWidget);
-    expect(find.text('Total departments'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('—'), findsNWidgets(2));
-    expect(find.text('User Management'), findsOneWidget);
-    expect(find.text('Coming soon'), findsNothing);
-    expect(
-      find.text('Some dashboard statistics are not available yet.'),
-      findsOneWidget,
-    );
-    expect(find.text('Not available yet'), findsNWidgets(2));
+    expect(find.text('Welcome, Amina Admin'), findsOneWidget);
+    expect(find.textContaining('Administrator'), findsOneWidget);
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(find.text('Departments'), findsOneWidget);
+    expect(find.text('Quick actions'), findsOneWidget);
+    expect(find.text('Priority overview'), findsOneWidget);
+    expect(find.text('Operations'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
+  testWidgets('manager and employee receive their scoped dashboard content', (
+    tester,
+  ) async {
+    for (final user in [_departmentManagerUser(), _employeeUser()]) {
+      await tester.pumpWidget(
+        MyApp(
+          key: ValueKey<AppRole>(user.role),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: user),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome, ${user.name}'), findsOneWidget);
+      if (user.role == AppRole.departmentManager) {
+        expect(find.text('Department tasks'), findsWidgets);
+        expect(find.text('Team assignments'), findsOneWidget);
+        expect(find.text('Morgan Employee'), findsOneWidget);
+        expect(find.textContaining('5 assigned'), findsOneWidget);
+        expect(find.text('Manage users'), findsNothing);
+        expect(find.text('Manage departments'), findsNothing);
+      } else {
+        expect(find.text('Assigned tasks'), findsOneWidget);
+        expect(find.text('My tasks'), findsOneWidget);
+        expect(find.text('Company-wide overview'), findsNothing);
+        expect(find.text('Team assignments'), findsNothing);
+        expect(find.text('Operations'), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
   testWidgets('admin More opens User Management', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
@@ -112,44 +147,14 @@ void main() {
     expect(find.text('Create a user to get started.'), findsOneWidget);
   });
 
-  testWidgets('statistics stay in one balanced row on narrow screens', (
-    tester,
-  ) async {
+  testWidgets('dashboard KPI cards adapt on narrow screens', (tester) async {
     tester.view.physicalSize = const ui.Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
-    await tester.pumpWidget(
-      MyApp(
-        authController: controller,
-        adminDashboardRepository: _TestDashboardRepository(2),
-        departmentRepository: _TestDepartmentRepository(),
-        notificationsRepository: _TestNotificationsRepository(),
-        reportsRepository: _TestReportsRepository(),
-        taskManagementRepository: _TestTaskRepository(),
-        userManagementRepository: _TestUserRepository(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final usersTop = tester.getTopLeft(find.text('Total users')).dy;
-    final departmentsTop = tester.getTopLeft(find.text('Total departments')).dy;
-    final tasksTop = tester.getTopLeft(find.text('Total tasks')).dy;
-
-    expect(departmentsTop, closeTo(usersTop, 1));
-    expect(tasksTop, closeTo(usersTop, 1));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('dashboard displays the empty departments state', (tester) async {
-    final controller = AuthController(
-      _TestAuthRepository(restoredUser: _adminUser()),
-    );
-
     await tester.pumpWidget(
       MyApp(
         authController: controller,
@@ -162,61 +167,104 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('No departments are configured yet.'), findsOneWidget);
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('In progress'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('dashboard retry reloads data after an API error', (
+  testWidgets('employee dashboard and five navigation tabs fit phone width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const ui.Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MyApp(
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Elias Employee'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('dashboard displays the empty department report state', (
     tester,
   ) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
-
     await tester.pumpWidget(
       MyApp(
         authController: controller,
-        adminDashboardRepository: _RetryDashboardRepository(),
+        adminDashboardRepository: _TestDashboardRepository(0),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
-        reportsRepository: _TestReportsRepository(),
+        reportsRepository: _EmptyDepartmentsReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Service unavailable.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Retry'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-    expect(find.text('4'), findsOneWidget);
+    expect(find.text('No department statistics available'), findsOneWidget);
   });
-
-  testWidgets('expired dashboard session returns to sign in', (tester) async {
+  testWidgets('dashboard retries after a reports API error', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
     );
-
     await tester.pumpWidget(
       MyApp(
         authController: controller,
-        adminDashboardRepository: _FailingDashboardRepository(
-          const ApiException('Unauthenticated.', statusCode: 401),
-        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
         departmentRepository: _TestDepartmentRepository(),
         notificationsRepository: _TestNotificationsRepository(),
-        reportsRepository: _TestReportsRepository(),
+        reportsRepository: _RetryReportsRepository(),
         taskManagementRepository: _TestTaskRepository(),
         userManagementRepository: _TestUserRepository(),
       ),
     );
     await tester.pumpAndSettle();
-
+    expect(find.text('Reports temporarily unavailable.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Retry'));
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total tasks'), findsOneWidget);
+  });
+  testWidgets('expired dashboard report session returns to sign in', (
+    tester,
+  ) async {
+    final controller = AuthController(
+      _TestAuthRepository(restoredUser: _adminUser()),
+    );
+    await tester.pumpWidget(
+      MyApp(
+        authController: controller,
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _FailingReportsRepository(
+          const ApiException('Unauthenticated.', statusCode: 401),
+        ),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
   });
-
   testWidgets('admin More opens Department Management', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
@@ -270,7 +318,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Notifications'), findsWidgets, reason: user.role.label);
-      expect(find.text('2'), findsOneWidget, reason: user.role.label);
+      expect(find.byType(Badge), findsOneWidget, reason: user.role.label);
+      expect(
+        find.descendant(of: find.byType(Badge), matching: find.text('2')),
+        findsOneWidget,
+        reason: user.role.label,
+      );
       await tester.tap(find.text('Notifications').last);
       await tester.pumpAndSettle();
       expect(find.text('2 unread'), findsOneWidget, reason: user.role.label);
@@ -328,6 +381,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('My Tasks').last);
+    await tester.pumpAndSettle();
     expect(find.text('Search tasks by title'), findsOneWidget);
     await tester.enterText(find.byType(EditableText).first, 'quarterly review');
     await tester.pump();
@@ -479,7 +534,7 @@ AuthUser _departmentManagerUser() {
     name: 'Maya Manager',
     email: 'maya@example.com',
     role: AppRole.departmentManager,
-    department: null,
+    department: DepartmentProfile(id: 4, name: 'Operations'),
   );
 }
 
@@ -542,67 +597,41 @@ class _TestNotificationsRepository implements NotificationsRepository {
 
 class _TestReportsRepository implements ReportsRepository {
   @override
-  Future<ReportsReport> getReport(ReportsFilters filters) async {
-    return ReportsReport.fromResponse({
-      'data': {
-        'filters_applied': {
-          'from': null,
-          'to': null,
-          'department_id': null,
-          'employee_id': null,
-          'status': null,
-          'priority': null,
-          'interval': 'day',
-          'snapshot_range': 'all_time',
-          'trend_from': '2026-12-01',
-          'trend_to': '2026-12-30',
-          'overdue_as_of': '2026-12-30',
-          'timezone': 'UTC',
-        },
-        'generated_at': '2026-12-30T12:30:00+00:00',
-        'overview': {
-          'total_tasks': 1,
-          'completed_tasks': 0,
-          'pending_tasks': 1,
-          'in_progress_tasks': 0,
-          'on_hold_tasks': 0,
-          'cancelled_tasks': 0,
-          'overdue_tasks': 0,
-        },
-        'status_distribution': [
-          {'status': 'pending', 'count': 1},
-        ],
-        'priority_distribution': [
-          {'priority': 'low', 'count': 1},
-        ],
-        'completion_trend': [],
-        'department_statistics': [],
-        'employee_statistics': [],
-      },
-    });
-  }
+  Future<ReportsReport> getReport(ReportsFilters filters) async =>
+      ReportsReport.fromResponse(report_data.reportsResponse());
 }
 
-class _RetryDashboardRepository implements AdminDashboardRepository {
+class _RetryReportsRepository implements ReportsRepository {
   int _calls = 0;
 
   @override
-  Future<int> fetchDepartmentCount() async {
+  Future<ReportsReport> getReport(ReportsFilters filters) async {
     _calls++;
     if (_calls == 1) {
-      throw const ApiException('Service unavailable.', statusCode: 500);
+      throw const ApiException(
+        'Reports temporarily unavailable.',
+        statusCode: 500,
+      );
     }
-    return 4;
+    return ReportsReport.fromResponse(report_data.reportsResponse());
   }
 }
 
-class _FailingDashboardRepository implements AdminDashboardRepository {
-  const _FailingDashboardRepository(this.error);
+class _EmptyDepartmentsReportsRepository implements ReportsRepository {
+  @override
+  Future<ReportsReport> getReport(ReportsFilters filters) async =>
+      ReportsReport.fromResponse(
+        report_data.reportsResponse(includeDepartmentStatistics: false),
+      );
+}
 
+class _FailingReportsRepository implements ReportsRepository {
+  const _FailingReportsRepository(this.error);
   final ApiException error;
 
   @override
-  Future<int> fetchDepartmentCount() => Future<int>.error(error);
+  Future<ReportsReport> getReport(ReportsFilters filters) =>
+      Future.error(error);
 }
 
 class _TestUserRepository implements UserManagementRepository {

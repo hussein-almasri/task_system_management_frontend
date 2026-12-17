@@ -33,6 +33,7 @@ void main() {
     test('employee has personal tasks and no management destination', () {
       final destinations = destinationsForRole(AppRole.employee);
       expect(destinations.map((item) => item.label), [
+        'Overview',
         'My Tasks',
         'Reports',
         'Notifications',
@@ -40,7 +41,7 @@ void main() {
       ]);
       expect(
         destinations.any((item) => item.id == RoleDestination.overview),
-        isFalse,
+        isTrue,
       );
       expect(
         destinations.any((item) => item.id == RoleDestination.more),
