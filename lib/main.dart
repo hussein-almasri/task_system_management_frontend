@@ -16,6 +16,8 @@ import 'features/tasks/data/task_management_repository.dart';
 import 'features/users/data/user_management_repository.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
   const secureStorage = FlutterSecureStorage();
   final tokenStorage = TokenStorage(secureStorage);
   final apiClient = ApiClient(tokenStorage: tokenStorage);
