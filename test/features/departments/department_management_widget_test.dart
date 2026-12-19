@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/localized_material_app.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
@@ -49,7 +52,7 @@ void main() {
   ) async {
     final repository = _DepartmentRepository(departments: _departments);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: DepartmentDetailsScreen(
           departmentId: 7,
           user: _admin,
@@ -146,7 +149,7 @@ void main() {
       expect(repository.listCalls, 0);
 
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           home: DepartmentDetailsScreen(
             departmentId: 7,
             user: user,
@@ -174,7 +177,7 @@ void main() {
 }
 
 Widget _listApp(AuthUser user, DepartmentRepository repository) {
-  return MaterialApp(
+  return localizedMaterialApp(
     home: DepartmentListScreen(
       user: user,
       repository: repository,
@@ -188,7 +191,7 @@ Widget _formApp(
   DepartmentRepository repository, {
   Department? department,
 }) {
-  return MaterialApp(
+  return localizedMaterialApp(
     home: DepartmentFormScreen(
       user: user,
       repository: repository,

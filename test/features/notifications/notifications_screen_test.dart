@@ -4,6 +4,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/localized_material_app.dart';
+
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
@@ -129,7 +132,7 @@ Widget _screen(
   NotificationsController controller, {
   _FakeTaskManagementRepository? taskManagementRepository,
 }) {
-  return MaterialApp(
+  return localizedMaterialApp(
     home: NotificationsScreen(
       controller: controller,
       user: const AuthUser(

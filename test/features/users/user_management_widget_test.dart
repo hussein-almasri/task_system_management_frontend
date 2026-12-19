@@ -1,5 +1,8 @@
 import 'package:task_system_management_frontend/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/localized_material_app.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
@@ -11,7 +14,7 @@ void main() {
   testWidgets('user list searches locally and opens details', (tester) async {
     final repository = _WidgetUserRepository(users: [_employee, _manager]);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -37,7 +40,7 @@ void main() {
 
   testWidgets('empty user list has a useful empty state', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: _WidgetUserRepository(),
@@ -56,7 +59,7 @@ void main() {
   ) async {
     final repository = _WidgetUserRepository(userLoadFailures: 1);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -81,7 +84,7 @@ void main() {
       userLoadError: StateError('invalid decoded response'),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -108,7 +111,7 @@ void main() {
       roleLoadFailures: 1,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -149,7 +152,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserFormScreen(
           admin: _admin,
           repository: _WidgetUserRepository(),
@@ -190,7 +193,7 @@ void main() {
   ) async {
     final repository = _WidgetUserRepository();
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserFormScreen(
           admin: _admin,
           repository: repository,
@@ -219,7 +222,7 @@ void main() {
   ) async {
     final repository = _WidgetUserRepository(users: [_legacyUser]);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -270,7 +273,7 @@ void main() {
     var requests = 0;
     final repository = _WidgetUserRepository(onRequest: () => requests++);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _employeeAuthUser,
           repository: repository,
@@ -292,7 +295,7 @@ void main() {
   ) async {
     final repository = _WidgetUserRepository(users: [_employee]);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -321,7 +324,7 @@ void main() {
   testWidgets('activation updates an inactive account', (tester) async {
     final repository = _WidgetUserRepository(users: [_manager]);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,
@@ -345,7 +348,7 @@ void main() {
   ) async {
     final repository = _WidgetUserRepository(users: [_adminManagedUser]);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: UserListScreen(
           admin: _admin,
           repository: repository,

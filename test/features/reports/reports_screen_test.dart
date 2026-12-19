@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/localized_material_app.dart';
+
 import 'package:task_system_management_frontend/core/theme/app_theme.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
@@ -125,7 +128,7 @@ Future<_FakeReportsRepository> _pumpReportsScreen(
 }) async {
   final repository = _FakeReportsRepository(response ?? reportsResponse());
   await tester.pumpWidget(
-    MaterialApp(
+    localizedMaterialApp(
       theme: AppTheme.light,
       home: ReportsScreen(
         user: user,

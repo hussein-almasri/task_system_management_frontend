@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/localized_material_app.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
@@ -21,7 +24,7 @@ void main() {
   ) async {
     final repository = _TaskRepository(tasks: [_pendingTask], failures: 1);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskListScreen(
           user: _employee,
           repository: repository,
@@ -51,7 +54,7 @@ void main() {
       ),
     ];
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskListScreen(
           user: _employee,
           repository: _TaskRepository(tasks: tasks),
@@ -72,7 +75,7 @@ void main() {
     expect(find.text('Review quarterly plan'), findsOneWidget);
 
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskListScreen(
           user: _admin,
           repository: _TaskRepository(tasks: tasks),
@@ -87,7 +90,7 @@ void main() {
 
   testWidgets('task form rejects missing required fields', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskFormScreen(
           user: _admin,
           repository: _TaskRepository(),
@@ -123,7 +126,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -166,7 +169,7 @@ void main() {
       attachments: [_attachment],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -196,7 +199,7 @@ void main() {
       attachmentFailures: 1,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -231,7 +234,7 @@ void main() {
       task: _buildTask(assignments: [_assignmentFor(13)]),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -260,7 +263,7 @@ void main() {
         pendingComment: Completer<TaskComment>(),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           home: TaskDetailsScreen(
             taskId: 42,
             user: _employee,
@@ -306,7 +309,7 @@ void main() {
       collaborationError: const ApiException('Forbidden.', statusCode: 403),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -332,7 +335,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: TaskDetailsScreen(
           taskId: 42,
           user: _employee,
@@ -354,7 +357,7 @@ void main() {
   ) async {
     final repository = _TaskRepository();
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: Scaffold(
           body: TaskAssignmentSheet(
             task: _pendingTask,
@@ -394,7 +397,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      localizedMaterialApp(
         home: Scaffold(
           body: TaskAssignmentSheet(
             task: _pendingTask,
