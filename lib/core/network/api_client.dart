@@ -7,7 +7,7 @@ import '../storage/token_storage.dart';
 import 'api_endpoints.dart';
 
 abstract interface class ApiRequester {
-  Future<Response<dynamic>> get(String path);
+  Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query});
   Future<Response<dynamic>> post(String path, {Object? data});
   Future<Response<dynamic>> upload(
     String path,
@@ -138,8 +138,8 @@ class ApiClient implements ApiRequester {
   }
 
   @override
-  Future<Response<dynamic>> get(String path) {
-    return _send(() => _dio.get<dynamic>(path));
+  Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query}) {
+    return _send(() => _dio.get<dynamic>(path, queryParameters: query));
   }
 
   @override

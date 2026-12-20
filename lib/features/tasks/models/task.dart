@@ -20,6 +20,16 @@ enum TaskStatus {
     }
     throw const FormatException('The task status is not supported.');
   }
+
+  static String? parseNullable(Object? value) {
+    if (value == null) return null;
+    for (final status in values) {
+      if (status.apiValue == value) {
+        return status.apiValue;
+      }
+    }
+    return null;
+  }
 }
 
 enum TaskPriority {
@@ -40,6 +50,16 @@ enum TaskPriority {
       }
     }
     throw const FormatException('The task priority is not supported.');
+  }
+
+  static String? parseNullable(Object? value) {
+    if (value == null) return null;
+    for (final priority in values) {
+      if (priority.apiValue == value) {
+        return priority.apiValue;
+      }
+    }
+    return null;
   }
 }
 
@@ -201,12 +221,12 @@ class ManagedTask {
     final assignments = assignmentsValue == null
         ? const <TaskAssignment>[]
         : (assignmentsValue as List)
-              .map(
-                (item) => TaskAssignment.fromJson(
-                  _readObject(item, 'task assignment'),
-                ),
-              )
-              .toList(growable: false);
+            .map(
+              (item) => TaskAssignment.fromJson(
+                _readObject(item, 'task assignment'),
+              ),
+            )
+            .toList(growable: false);
 
     return ManagedTask(
       id: _readInt(json['id'], 'task.id'),
@@ -251,11 +271,11 @@ List<ManagedTask> filterTasks(
   final normalizedQuery = query.trim().toLowerCase();
   return tasks
       .where(
-        (task) =>
-            (normalizedQuery.isEmpty ||
-                task.title.toLowerCase().contains(normalizedQuery)) &&
-            (status == null || task.status == status) &&
-            (priority == null || task.priority == priority),
+        (task) => (
+              normalizedQuery.isEmpty ||
+                  task.title.toLowerCase().contains(normalizedQuery)) &&
+              (status == null || task.status == status) &&
+              (priority == null || task.priority == priority),
       )
       .toList(growable: false);
 }
@@ -367,3 +387,291 @@ DateTime? _readDateTime(Object? value, String field) {
   }
   throw FormatException('The response contains an invalid $field.');
 }
+
+// Archive models for task archiving API
+
+class Archive {
+  const Archive({
+    required this.id,
+    required this.sourceTaskId,
+    required this.title,
+    required this.description,
+    required this.status,
+    required this.priority,
+    required this.dueDate,
+    required this.sourceCreatedBy,
+    required this.creatorName,
+    required this.sourceDepartmentId,
+    required this.departmentName,
+    required this.taskCreatedAt,
+    required this.taskUpdatedAt,
+    required this.taskDeletedAt,
+    required this.archiverUserId,
+    required this.archiverName,
+    required this.archiverRole,
+    required this.archivedAt,
+    required this.history,
+    required this.assignments,
+    required this.comments,
+    required this.attachments,
+  });
+
+  final int id;
+  final int sourceTaskId;
+  final String title;
+  final String description;
+  final String status;
+  final String priority;
+  final DateTime? dueDate;
+  final int sourceCreatedBy;
+  final String creatorName;
+  final int? sourceDepartmentId;
+  final String departmentName;
+  final DateTime? taskCreatedAt;
+  final DateTime? taskUpdatedAt;
+  final DateTime? taskDeletedAt;
+  final int archiverUserId;
+  final String archiverName;
+  final String archiverRole;
+  final DateTime? archivedAt;
+  final List<ArchiveHistoryEntry> history;
+  final List<ArchiveAssignment> assignments;
+  final List<ArchiveComment> comments;
+  final List<ArchiveAttachment> attachments;
+
+  factory Archive.fromJson(Map<String, dynamic> json) => Archive(
+    id: _readInt(json['id'], 'archive.id'),
+    sourceTaskId: _readInt(json['source_task_id'], 'archive.source_task_id'),
+    title: _readString(json['title'], 'archive.title'),
+    description: _readString(json['description'], 'archive.description'),
+    status: _readString(json['status'], 'archive.status'),
+    priority: _readString(json['priority'], 'archive.priority'),
+    dueDate: _readDateTime(json['due_date'], 'archive.due_date'),
+    sourceCreatedBy: _readInt(json['source_created_by'], 'archive.source_created_by'),
+    creatorName: _readString(json['creator_name'], 'archive.creator_name'),
+    sourceDepartmentId: _readOptionalInt(json['source_department_id'], 'archive.source_department_id'),
+    departmentName: _readString(json['department_name'], 'archive.department_name'),
+    taskCreatedAt: _readDateTime(json['task_created_at'], 'archive.task_created_at'),
+    taskUpdatedAt: _readDateTime(json['task_updated_at'], 'archive.task_updated_at'),
+    taskDeletedAt: _readDateTime(json['task_deleted_at'], 'archive.task_deleted_at'),
+    archiverUserId: _readInt(json['archiver_user_id'], 'archive.archiver_user_id'),
+    archiverName: _readString(json['archiver_name'], 'archive.archiver_name'),
+    archiverRole: _readString(json['archiver_role'], 'archive.archiver_role'),
+    archivedAt: _readDateTime(json['archived_at'], 'archive.archived_at'),
+    history: _readArchiveHistory(json['history']),
+    assignments: _readArchiveAssignments(json['assignments']),
+    comments: _readArchiveComments(json['comments']),
+    attachments: _readArchiveAttachments(json['attachments']),
+  );
+}
+
+class ArchiveHistoryEntry {
+  const ArchiveHistoryEntry({
+    required this.id,
+    required this.taskId,
+    required this.sequence,
+    required this.sourceUserId,
+    this.actorName,
+    this.actorEmail,
+    this.actorRole,
+    required this.action,
+    this.oldValue,
+    this.newValue,
+    required this.eventCreatedAt,
+  });
+
+  final int id;
+  final int taskId;
+  final int sequence;
+  final int? sourceUserId;
+  final String? actorName;
+  final String? actorEmail;
+  final String? actorRole;
+  final String action;
+  final String? oldValue;
+  final String? newValue;
+  final DateTime? eventCreatedAt;
+
+  factory ArchiveHistoryEntry.fromJson(Map<String, dynamic> json) => ArchiveHistoryEntry(
+    id: _readInt(json['id'], 'history_entry.id'),
+    taskId: _readInt(json['task_id'], 'history_entry.task_id'),
+    sequence: _readInt(json['sequence'], 'history_entry.sequence'),
+    sourceUserId: _readOptionalInt(json['source_user_id'], 'history_entry.source_user_id'),
+    actorName: _readOptionalString(json['actor_name'], 'history_entry.actor_name'),
+    actorEmail: _readOptionalString(json['actor_email'], 'history_entry.actor_email'),
+    actorRole: _readOptionalString(json['actor_role'], 'history_entry.actor_role'),
+    action: _readString(json['action'], 'history_entry.action'),
+    oldValue: _readOptionalString(json['old_value'], 'history_entry.old_value'),
+    newValue: _readOptionalString(json['new_value'], 'history_entry.new_value'),
+    eventCreatedAt: _readDateTime(json['event_created_at'], 'history_entry.event_created_at'),
+  );
+}
+
+class ArchiveAssignment {
+  const ArchiveAssignment({
+    required this.id,
+    required this.userId,
+    required this.isResponsible,
+    this.user,
+    this.assignedAt,
+  });
+
+  final int id;
+  final int userId;
+  final bool isResponsible;
+  final TaskPerson? user;
+  final DateTime? assignedAt;
+
+  factory ArchiveAssignment.fromJson(Map<String, dynamic> json) => ArchiveAssignment(
+    id: _readInt(json['id'], 'assignment.id'),
+    userId: _readInt(json['user_id'], 'assignment.user_id'),
+    isResponsible: _readBool(json['is_responsible'], 'assignment.is_responsible'),
+    user: _readOptionalObject(
+      json['user'],
+      'assignment.user',
+      TaskPerson.fromJson,
+    ),
+    assignedAt: _readDateTime(json['assigned_at'], 'assignment.assigned_at'),
+  );
+}
+
+class ArchiveComment {
+  const ArchiveComment({
+    required this.id,
+    required this.taskId,
+    required this.sourceCommentId,
+    required this.sourceUserId,
+    required this.authorName,
+    required this.authorRole,
+    required this.comment,
+    required this.commentCreatedAt,
+    required this.commentUpdatedAt,
+    this.commentDeletedAt,
+  });
+
+  final int id;
+  final int taskId;
+  final int sourceCommentId;
+  final int sourceUserId;
+  final String authorName;
+  final String authorRole;
+  final String comment;
+  final DateTime? commentCreatedAt;
+  final DateTime? commentUpdatedAt;
+  final DateTime? commentDeletedAt;
+
+  factory ArchiveComment.fromJson(Map<String, dynamic> json) => ArchiveComment(
+    id: _readInt(json['id'], 'comment.id'),
+    taskId: _readInt(json['task_id'], 'comment.task_id'),
+    sourceCommentId: _readInt(json['source_comment_id'], 'comment.source_comment_id'),
+    sourceUserId: _readInt(json['source_user_id'], 'comment.source_user_id'),
+    authorName: _readString(json['author_name'], 'comment.author_name'),
+    authorRole: _readString(json['author_role'], 'comment.author_role'),
+    comment: _readString(json['comment'], 'comment.comment'),
+    commentCreatedAt: _readDateTime(json['comment_created_at'], 'comment.comment_created_at'),
+    commentUpdatedAt: _readDateTime(json['comment_updated_at'], 'comment.comment_updated_at'),
+    commentDeletedAt: _readDateTime(json['comment_deleted_at'], 'comment.comment_deleted_at'),
+  );
+}
+
+class ArchiveAttachment {
+  const ArchiveAttachment({
+    required this.id,
+    required this.sourceAttachmentId,
+    required this.sourceTaskId,
+    required this.sourceUserId,
+    required this.uploaderName,
+    required this.uploaderEmail,
+    required this.uploaderRole,
+    required this.fileName,
+    required this.fileType,
+    required this.fileSize,
+    required this.attachmentCreatedAt,
+    required this.cleanupStatus,
+    required this.cleanupAttempts,
+    required this.cleanupAttemptedAt,
+    required this.cleanupCompletedAt,
+  });
+
+  final int id;
+  final int sourceAttachmentId;
+  final int sourceTaskId;
+  final int sourceUserId;
+  final String uploaderName;
+  final String uploaderEmail;
+  final String uploaderRole;
+  final String fileName;
+  final String? fileType;
+  final int? fileSize;
+  final DateTime? attachmentCreatedAt;
+  final String cleanupStatus;
+  final int cleanupAttempts;
+  final DateTime? cleanupAttemptedAt;
+  final DateTime? cleanupCompletedAt;
+
+  factory ArchiveAttachment.fromJson(Map<String, dynamic> json) => ArchiveAttachment(
+    id: _readInt(json['id'], 'attachment.id'),
+    sourceAttachmentId: _readInt(json['source_attachment_id'], 'attachment.source_attachment_id'),
+    sourceTaskId: _readInt(json['source_task_id'], 'attachment.source_task_id'),
+    sourceUserId: _readInt(json['source_user_id'], 'attachment.source_user_id'),
+    uploaderName: _readString(json['uploader_name'], 'attachment.uploader_name'),
+    uploaderEmail: _readString(json['uploader_email'], 'attachment.uploader_email'),
+    uploaderRole: _readString(json['uploader_role'], 'attachment.uploader_role'),
+    fileName: _readString(json['file_name'], 'attachment.file_name'),
+    fileType: _readOptionalString(json['file_type'], 'attachment.file_type'),
+    fileSize: _readOptionalInt(json['file_size'], 'attachment.file_size'),
+    attachmentCreatedAt: _readDateTime(json['attachment_created_at'], 'attachment.attachment_created_at'),
+    cleanupStatus: _readString(json['cleanup_status'], 'attachment.cleanup_status'),
+    cleanupAttempts: _readInt(json['cleanup_attempts'], 'attachment.cleanup_attempts'),
+    cleanupAttemptedAt: _readDateTime(json['cleanup_attempted_at'], 'attachment.cleanup_attempted_at'),
+    cleanupCompletedAt: _readDateTime(json['cleanup_completed_at'], 'attachment.cleanup_completed_at'),
+  );
+}
+
+class ArchiveDetail {
+  const ArchiveDetail({
+    required this.archive,
+    required this.loadedHistory,
+    required this.loadedAssignments,
+    required this.loadedComments,
+    required this.loadedAttachments,
+  });
+
+  final Archive archive;
+  final List<ArchiveHistoryEntry> loadedHistory;
+  final List<ArchiveAssignment> loadedAssignments;
+  final List<ArchiveComment> loadedComments;
+  final List<ArchiveAttachment> loadedAttachments;
+
+  factory ArchiveDetail.fromJson(Map<String, dynamic> json) => ArchiveDetail(
+    archive: Archive.fromJson(json['archive']),
+    loadedHistory: _readArchiveHistory(json['history']),
+    loadedAssignments: _readArchiveAssignments(json['assignments']),
+    loadedComments: _readArchiveComments(json['comments']),
+    loadedAttachments: _readArchiveAttachments(json['attachments']),
+  );
+}
+
+List<ArchiveHistoryEntry> _readArchiveHistory(
+        Object? json) =>
+    (json != null && json is List)
+        ? json.map((e) => ArchiveHistoryEntry.fromJson(e as Map<String, dynamic>)).toList(growable: false)
+        : [];
+
+List<ArchiveAssignment> _readArchiveAssignments(
+        Object? json) =>
+    (json != null && json is List)
+        ? json.map((e) => ArchiveAssignment.fromJson(e as Map<String, dynamic>)).toList(growable: false)
+        : [];
+
+List<ArchiveComment> _readArchiveComments(
+        Object? json) =>
+    (json != null && json is List)
+        ? json.map((e) => ArchiveComment.fromJson(e as Map<String, dynamic>)).toList(growable: false)
+        : [];
+
+List<ArchiveAttachment> _readArchiveAttachments(
+        Object? json) =>
+    (json != null && json is List)
+        ? json.map((e) => ArchiveAttachment.fromJson(e as Map<String, dynamic>)).toList(growable: false)
+        : [];

@@ -1204,4 +1204,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoonLabel => 'Coming soon';
+
+  @override
+  String get sourceDepartment => 'Source Department';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get trashTooltip => 'View deleted tasks';
+
+  @override
+  String get trashTasks => 'Deleted Tasks';
+
+  @override
+  String get archives => 'Archives';
+
+  @override
+  String get archiveTooltip => 'View archived tasks';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get restoreTooltip => 'Restore task';
+
+  @override
+  String get forceArchive => 'Archive';
+
+  @override
+  String get forceArchiveTooltip => 'Permanently archive task';
+
+  @override
+  String get archiveConfirm => 'Archive task?';
+
+  @override
+  String get archiveConfirmDescription =>
+      'This action is irreversible. The task will be permanently moved to the archive.';
+
+  @override
+  String get errorRestoreFailed => 'Failed to restore task. Please try again.';
+
+  @override
+  String get errorArchiveFailed => 'Failed to archive task. Please try again.';
+
+  @override
+  String get errorRestoreActive => 'Only soft-deleted tasks can be restored.';
+
+  @override
+  String get errorArchiveActive => 'Only active tasks can be archived.';
+
+  @override
+  String get errorNoPermission =>
+      'You do not have permission to perform this action.';
+
+  @override
+  String get loadingArchives => 'Loading archives…';
+
+  @override
+  String get emptyArchives => 'No archives found';
+
+  @override
+  String get errorArchives => 'Failed to load archives. Please try again.';
+
+  @override
+  String get archiveDetail => 'Archive Details';
+
+  @override
+  String get archiveTask => 'Task';
+
+  @override
+  String get archiveStatus => 'Status';
+
+  @override
+  String get archivePriority => 'Priority';
+
+  @override
+  String get archiveCreated => 'Created';
+
+  @override
+  String get archiveArchived => 'Archived';
+
+  @override
+  String get archiveArchiver => 'Archived by';
+
+  @override
+  String get archiveAssignments => 'Assignments';
+
+  @override
+  String get archiveAssignmentResponsible => 'Responsible';
+
+  @override
+  String get archiveComments => 'Comments';
+
+  @override
+  String get archiveComment => 'Comment';
+
+  @override
+  String get archiveCommentDeleted => 'Deleted comment';
+
+  @override
+  String get archiveAttachments => 'Attachments';
+
+  @override
+  String get archiveAttachmentName => 'Name';
+
+  @override
+  String get archiveAttachmentType => 'Type';
+
+  @override
+  String get archiveAttachmentSize => 'Size';
+
+  @override
+  String get archiveAttachmentUploaded => 'Uploaded';
+
+  @override
+  String get archiveAttachmentCleanup => 'Cleanup status';
+
+  @override
+  String get archiveAttachmentAttempts => 'Attempts';
+
+  @override
+  String get archiveAttemptedAt => 'Attempted at';
+
+  @override
+  String get archiveCompletedAt => 'Completed at';
+
+  @override
+  String get noMoreItems => 'No more items';
 }

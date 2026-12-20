@@ -116,6 +116,14 @@ abstract class AppLocalizations {
   /// **'Tasks'**
   String get tasks;
 
+  /// No description provided for @trashTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted Tasks'**
+  /// In ar, this message translates to:
+  /// **'المهام المحذوفة'**
+  String get trashTasks;
+
   /// No description provided for @myTasks.
   ///
   /// In en, this message translates to:
@@ -391,6 +399,14 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply filters'**
   String get applyFilters;
+
+  /// No description provided for @archives.
+  ///
+  /// In en, this message translates to:
+  /// **'Archives'**
+  /// In ar, this message translates to:
+  /// **'الأرشيفات'**
+  String get archives;
 
   /// No description provided for @clear.
   ///
@@ -2257,6 +2273,334 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoonLabel;
+
+  /// No description provided for @sourceDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Department'**
+  /// In ar, this message translates to:
+  /// **'القسم الأصلي'**
+  String get sourceDepartment;
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  /// In ar, this message translates to:
+  /// **'سلة المهملات'**
+  String get trash;
+
+  /// No description provided for @trashTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View deleted tasks'**
+  /// In ar, this message translates to:
+  /// **'عرض المهام المحذوفة'**
+  String get trashTooltip;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  /// In ar, this message translates to:
+  /// **'الأرشيف'**
+  String get archive;
+
+  /// No description provided for @archiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View archived tasks'**
+  /// In ar, this message translates to:
+  /// **'عرض الأرشيفات'**
+  String get archiveTooltip;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get restore;
+
+  /// No description provided for @restoreTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore task'**
+  /// In ar, this message translates to:
+  /// **'استعادة المهمة'**
+  String get restoreTooltip;
+
+  /// No description provided for @forceArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  /// In ar, this message translates to:
+  /// **'الأرشفة'**
+  String get forceArchive;
+
+  /// No description provided for @forceArchiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently archive task'**
+  /// In ar, this message translates to:
+  /// **'أرشفة دائمة للمهمة'**
+  String get forceArchiveTooltip;
+
+  /// No description provided for @archiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive task?'**
+  /// In ar, this message translates to:
+  /// **'أرشفة المهمة?'**
+  String get archiveConfirm;
+
+  /// No description provided for @archiveConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is irreversible. The task will be permanently moved to the archive.'**
+  /// In ar, this message translates to:
+  /// **'هذه العملية لا يمكن التراجع عنها. سيتم نقل المهمة إلى الأرشيف بشكل دائم.'**
+  String get archiveConfirmDescription;
+
+  /// No description provided for @errorRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore task. Please try again.'**
+  /// In ar, this message translates to:
+  /// **'فشل في استعادة المهمة. حاول مرة أخرى.'**
+  String get errorRestoreFailed;
+
+  /// No description provided for @errorArchiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to archive task. Please try again.'**
+  /// In ar, this message translates to:
+  /// **'فشل في الأرشفة. حاول مرة أخرى.'**
+  String get errorArchiveFailed;
+
+  /// No description provided for @errorRestoreActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only soft-deleted tasks can be restored.'**
+  /// In ar, this message translates to:
+  /// **'يمكن استعادة المهام المحذوفة فقط.'**
+  String get errorRestoreActive;
+
+  /// No description provided for @errorArchiveActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active tasks can be archived.'**
+  /// In ar, this message translates to:
+  /// **'يمكن أرشفة المهام النشطة فقط.'**
+  String get errorArchiveActive;
+
+  /// No description provided for @errorNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to perform this action.'**
+  /// In ar, this message translates to:
+  /// **'لا يمكنك أداء هذا الإجراء.'**
+  String get errorNoPermission;
+
+  /// No description provided for @loadingArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading archives…'**
+  /// In ar, this message translates to:
+  /// **'جاري تحميل الأرشيفات…'**
+  String get loadingArchives;
+
+  /// No description provided for @emptyArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'No archives found'**
+  /// In ar, this message translates to:
+  /// **'لا توجد أرشيفات'**
+  String get emptyArchives;
+
+  /// No description provided for @errorArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load archives. Please try again.'**
+  /// In ar, this message translates to:
+  /// **'فشل في تحميل الأرشيفات. حاول مرة أخرى.'**
+  String get errorArchives;
+
+  /// No description provided for @archiveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Details'**
+  /// In ar, this message translates to:
+  /// **'تفاصيل الأرشيف'**
+  String get archiveDetail;
+
+  /// No description provided for @archiveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  /// In ar, this message translates to:
+  /// **'المهمة'**
+  String get archiveTask;
+
+  /// No description provided for @archiveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get archiveStatus;
+
+  /// No description provided for @archivePriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  /// In ar, this message translates to:
+  /// **'الأولوية'**
+  String get archivePriority;
+
+  /// No description provided for @archiveCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  /// In ar, this message translates to:
+  /// **'مُنشأ'**
+  String get archiveCreated;
+
+  /// No description provided for @archiveArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  /// In ar, this message translates to:
+  /// **'أُرشفِف'**
+  String get archiveArchived;
+
+  /// No description provided for @archiveArchiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived by'**
+  /// In ar, this message translates to:
+  /// **'أُرشِف من قبل'**
+  String get archiveArchiver;
+
+  /// No description provided for @archiveAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  /// In ar, this message translates to:
+  /// **'المناقصات'**
+  String get archiveAssignments;
+
+  /// No description provided for @archiveAssignmentResponsible.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible'**
+  /// In ar, this message translates to:
+  /// **'المسؤول'**
+  String get archiveAssignmentResponsible;
+
+  /// No description provided for @archiveComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  /// In ar, this message translates to:
+  /// **'التعليقات'**
+  String get archiveComments;
+
+  /// No description provided for @archiveComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  /// In ar, this message translates to:
+  /// **'تعليق'**
+  String get archiveComment;
+
+  /// No description provided for @archiveCommentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted comment'**
+  /// In ar, this message translates to:
+  /// **'تعليق محذوف'**
+  String get archiveCommentDeleted;
+
+  /// No description provided for @archiveAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  /// In ar, this message translates to:
+  /// **'الملفات المرفقة'**
+  String get archiveAttachments;
+
+  /// No description provided for @archiveAttachmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  /// In ar, this message translates to:
+  /// **'اسم الملف'**
+  String get archiveAttachmentName;
+
+  /// No description provided for @archiveAttachmentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get archiveAttachmentType;
+
+  /// No description provided for @archiveAttachmentSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get archiveAttachmentSize;
+
+  /// No description provided for @archiveAttachmentUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  /// In ar, this message translates to:
+  /// **'تم الرفع'**
+  String get archiveAttachmentUploaded;
+
+  /// No description provided for @archiveAttachmentCleanup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup status'**
+  /// In ar, this message translates to:
+  /// **'حالة التنظيف'**
+  String get archiveAttachmentCleanup;
+
+  /// No description provided for @archiveAttachmentAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  /// In ar, this message translates to:
+  /// **'المحاولات'**
+  String get archiveAttachmentAttempts;
+
+  /// No description provided for @archiveAttemptedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempted at'**
+  /// In ar, this message translates to:
+  /// **'المحاولة في'**
+  String get archiveAttemptedAt;
+
+  /// No description provided for @archiveCompletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed at'**
+  /// In ar, this message translates to:
+  /// **'تم الانتهاء في'**
+  String get archiveCompletedAt;
+
+  /// No description provided for @noMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No more items'**
+  /// In ar, this message translates to:
+  /// **'لا توجد عناصر إضافية'**
+  String get noMoreItems;
 }
 
 class _AppLocalizationsDelegate

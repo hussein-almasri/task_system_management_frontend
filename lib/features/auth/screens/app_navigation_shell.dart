@@ -17,11 +17,13 @@ import '../../reports/data/reports_repository.dart';
 import '../../reports/screens/reports_screen.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_list_screen.dart';
-import '../../users/data/user_management_repository.dart';
+import '../../tasks/screens/task_trash_screen.dart';
+import '../../tasks/screens/task_archive_list_screen.dart';
 import '../../users/screens/user_list_screen.dart';
+import '../../users/data/user_management_repository.dart';
 import '../models/auth_user.dart';
 
-enum RoleDestination { overview, tasks, reports, notifications, more, profile }
+enum RoleDestination { overview, tasks, trash, reports, notifications, more, profile, archives }
 
 class RoleNavigationDestination {
   const RoleNavigationDestination(this.id, this.label, this.icon);
@@ -45,6 +47,11 @@ List<RoleNavigationDestination> destinationsForRole(AppRole role) =>
           Icons.task_alt_outlined,
         ),
         RoleNavigationDestination(
+          RoleDestination.trash,
+          'Trash',
+          Icons.delete_outline,
+        ),
+        RoleNavigationDestination(
           RoleDestination.reports,
           'Reports',
           Icons.analytics_outlined,
@@ -59,6 +66,11 @@ List<RoleNavigationDestination> destinationsForRole(AppRole role) =>
           'More',
           Icons.more_horiz,
         ),
+        RoleNavigationDestination(
+          RoleDestination.archives,
+          'Archives',
+          Icons.folder_outlined,
+        ),
       ],
       AppRole.departmentManager => const [
         RoleNavigationDestination(
@@ -70,6 +82,11 @@ List<RoleNavigationDestination> destinationsForRole(AppRole role) =>
           RoleDestination.tasks,
           'Tasks',
           Icons.task_alt_outlined,
+        ),
+        RoleNavigationDestination(
+          RoleDestination.trash,
+          'Trash',
+          Icons.delete_outline,
         ),
         RoleNavigationDestination(
           RoleDestination.reports,
@@ -85,6 +102,11 @@ List<RoleNavigationDestination> destinationsForRole(AppRole role) =>
           RoleDestination.profile,
           'Profile',
           Icons.account_circle_outlined,
+        ),
+        RoleNavigationDestination(
+          RoleDestination.archives,
+          'Archives',
+          Icons.folder_outlined,
         ),
       ],
       AppRole.employee => const [
@@ -200,6 +222,11 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       userManagementRepository: widget.userManagementRepository,
       onLogout: widget.onLogout,
     ),
+    RoleDestination.trash => TaskTrashScreen(
+      user: widget.user,
+      repository: widget.taskManagementRepository,
+      onLogout: widget.onLogout,
+    ),
     RoleDestination.reports => ReportsScreen(
       user: widget.user,
       repository: widget.reportsRepository,
@@ -228,6 +255,11 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       user: widget.user,
       onLogout: widget.onLogout,
       localeController: widget.localeController,
+    ),
+    RoleDestination.archives => TaskArchiveListScreen(
+      user: widget.user,
+      repository: widget.taskManagementRepository,
+      onLogout: widget.onLogout,
     ),
   };
 
@@ -327,10 +359,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   IconData _selectedIcon(RoleDestination id) => switch (id) {
     RoleDestination.overview => Icons.dashboard,
     RoleDestination.tasks => Icons.task_alt,
+    RoleDestination.trash => Icons.delete,
     RoleDestination.reports => Icons.analytics,
     RoleDestination.notifications => Icons.notifications,
     RoleDestination.more => Icons.more_horiz,
     RoleDestination.profile => Icons.account_circle,
+    RoleDestination.archives => Icons.folder,
   };
 
   String _localizedDestinationLabel(BuildContext context, RoleDestination id) {
@@ -339,10 +373,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       RoleDestination.overview => l10n.overview,
       RoleDestination.tasks =>
         widget.user.role == AppRole.employee ? l10n.myTasks : l10n.tasks,
+      RoleDestination.trash => l10n.trashTasks,
       RoleDestination.reports => l10n.reports,
       RoleDestination.notifications => l10n.notifications,
       RoleDestination.more => l10n.more,
       RoleDestination.profile => l10n.profile,
+      RoleDestination.archives => l10n.archives,
     };
   }
 }

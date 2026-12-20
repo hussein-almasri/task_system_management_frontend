@@ -1182,4 +1182,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get comingSoonLabel => 'قريبًا';
+
+  @override
+  String get sourceDepartment => 'القسم الأصلي';
+
+  @override
+  String get trash => 'سلة المهملات';
+
+  @override
+  String get trashTooltip => 'عرض المهام المحذوفة';
+
+  @override
+  String get trashTasks => 'المهام المحذوفة';
+
+  @override
+  String get archives => 'الأرشيفات';
+
+  @override
+  String get archiveTooltip => 'عرض الأرشيفات';
+
+  @override
+  String get restore => 'استعادة';
+
+  @override
+  String get restoreTooltip => 'استعادة المهمة';
+
+  @override
+  String get forceArchive => 'الأرشفة';
+
+  @override
+  String get forceArchiveTooltip => 'أرشفة دائمة للمهمة';
+
+  @override
+  String get archiveConfirm => 'أرشفة المهمة؟';
+
+  @override
+  String get archiveConfirmDescription =>
+      'هذه العملية لا يمكن التراجع عنها. سيتم نقل المهمة إلى الأرشيف بشكل دائم.';
+
+  @override
+  String get errorRestoreFailed => 'فشل في استعادة المهمة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorArchiveFailed => 'فشل في الأرشفة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorRestoreActive => 'يمكن استعادة المهام المحذوفة فقط.';
+
+  @override
+  String get errorArchiveActive => 'يمكن أرشفة المهام النشطة فقط.';
+
+  @override
+  String get errorNoPermission =>
+      'لا يمكنك أداء هذا الإجراء.';
+
+  @override
+  String get loadingArchives => 'جاري تحميل الأرشيفات…';
+
+  @override
+  String get emptyArchives => 'لا توجد أرشيفات';
+
+  @override
+  String get errorArchives => 'فشل في تحميل الأرشيفات. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get archiveDetail => 'تفاصيل الأرشيف';
+
+  @override
+  String get archiveTask => 'المهمة';
+
+  @override
+  String get archiveStatus => 'الحالة';
+
+  @override
+  String get archivePriority => 'الأولوية';
+
+  @override
+  String get archiveCreated => 'مُنشأ';
+
+  @override
+  String get archiveArchived => 'أُرشِف';
+
+  @override
+  String get archiveArchiver => 'أُرشِف من قبل';
+
+  @override
+  String get archiveAssignments => 'المهام المسندة';
+
+  @override
+  String get archiveAssignmentResponsible => 'المسؤول';
+
+  @override
+  String get archiveComments => 'التعليقات';
+
+  @override
+  String get archiveComment => 'تعليق';
+
+  @override
+  String get archiveCommentDeleted => 'تعليق محذوف';
+
+  @override
+  String get archiveAttachments => 'الملفات المرفقة';
+
+  @override
+  String get archiveAttachmentName => 'اسم الملف';
+
+  @override
+  String get archiveAttachmentType => 'النوع';
+
+  @override
+  String get archiveAttachmentSize => 'الحجم';
+
+  @override
+  String get archiveAttachmentUploaded => 'تم الرفع';
+
+  @override
+  String get archiveAttachmentCleanup => 'حالة التنظيف';
+
+  @override
+  String get archiveAttachmentAttempts => 'المحاولات';
+
+  @override
+  String get archiveAttemptedAt => 'المحاولة في';
+
+  @override
+  String get archiveCompletedAt => 'تم الانتهاء في';
+
+  @override
+  String get noMoreItems => 'لا توجد عناصر إضافية';
 }

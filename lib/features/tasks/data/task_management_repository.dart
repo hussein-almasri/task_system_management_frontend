@@ -11,6 +11,11 @@ import '../models/task_collaboration.dart';
 abstract interface class TaskManagementRepository {
   Future<List<ManagedTask>> getTasks();
   Future<ManagedTask> getTask(int id);
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  });
   Future<List<TaskComment>> getComments(int taskId);
   Future<TaskComment> addComment({
     required int taskId,
@@ -52,6 +57,13 @@ abstract interface class TaskManagementRepository {
     required List<int> userIds,
     required int responsibleUserId,
   });
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  });
+  Future<ArchiveDetail> getArchiveDetail(int archiveId);
 }
 
 class LaravelTaskManagementRepository implements TaskManagementRepository {
@@ -238,6 +250,44 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     return _readCollection(response, TaskAssignment.fromJson, 'assignments');
   }
 
+  @override
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  }) async {
+    final query = <String, dynamic>{};
+    if (search != null) query['search'] = search;
+    if (status != null) query['status'] = status;
+    if (priority != null) query['priority'] = priority;
+    if (sourceDepartmentId != null) query['source_department_id'] = sourceDepartmentId;
+
+    final response = await _api.get(ApiEndpoints.taskArchives, query: query);
+    return _readCollection(response, Archive.fromJson, 'archives');
+  }
+
+  @override
+  Future<ArchiveDetail> getArchiveDetail(int archiveId) async {
+    final response = await _api.get(ApiEndpoints.taskArchive(archiveId));
+    return ArchiveDetail.fromJson(_readResource(response.data, 'archive'));
+  }
+
+  @override
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  }) async {
+    final query = <String, dynamic>{};
+    if (search != null) query['search'] = search;
+    if (status != null) query['status'] = status.apiValue;
+    if (priority != null) query['priority'] = priority.apiValue;
+
+    final response = await _api.get(ApiEndpoints.tasksTrash, query: query);
+    return _readCollection(response, ManagedTask.fromJson, 'tasks');
+  }
+
   static List<T> _readCollection<T>(
     Response<dynamic> response,
     T Function(Map<String, dynamic>) parse,
@@ -289,3 +339,4 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     return '${local.year}-$month-$day';
   }
 }
+
