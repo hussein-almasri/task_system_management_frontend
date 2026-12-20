@@ -1,33 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:intl/intl' as intl;
-import 'package:task_system_management_frontend/core/errors/app_exception.dart';
-import 'package:task_system_management_frontend/core/network/api_client.dart';
-import 'package:task_system_management_frontend/core/network/api_endpoints.dart';
-import 'package:task_system_management_frontend/core/theme/app_theme.dart';
-import 'package:task_system_management_frontend/core/widgets/app_design_components.dart';
-import 'package:task_system_management_frontend/l10n/app_localizations.dart';
-import 'package:task_system_management_frontend/l10n/localized_values.dart';
-import 'package:task_system_management_frontend/l10n/localized_error.dart';
-import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
-import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
-import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_error.dart';
+import '../../auth/models/auth_user.dart';
+import '../data/task_management_repository.dart';
+import '../models/task.dart';
 import 'task_archive_detail_screen.dart';
 
 class TaskArchiveListScreen extends StatefulWidget {
   const TaskArchiveListScreen({
     super.key,
-    required AuthUser user,
-    required TaskManagementRepository repository,
-    required Future<void> Function() onLogout,
-  })  : _user = user,
-        _repository = repository,
-        _onLogout = onLogout;
+    required this.user,
+    required this.repository,
+    required this.onLogout,
+  });
 
-  final AuthUser _user;
-  final TaskManagementRepository _repository;
-  final Future<void> Function() _onLogout;
+  final AuthUser user;
+  final TaskManagementRepository repository;
+  final Future<void> Function() onLogout;
 
   @override
   State<TaskArchiveListScreen> createState() => _TaskArchiveListScreenState();
@@ -36,13 +31,11 @@ class TaskArchiveListScreen extends StatefulWidget {
 class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
   final _searchController = TextEditingController();
   List<Archive> _archives = const [];
-  String? _searchQuery;
   String? _statusFilter;
   String? _priorityFilter;
   int? _departmentFilter;
   bool _isLoading = true;
   String? _errorMessage;
-  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -50,15 +43,26 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
     unawaited(_load());
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _canViewArchives =>
+      widget.user.role == AppRole.admin ||
+      widget.user.role == AppRole.departmentManager;
+
   Future<void> _load() async {
-    if (_isInitialized) return;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
-      final archives = await _repository.getArchives(
-        search: _searchQuery,
+      final archives = await widget.repository.getArchives(
+        search: _searchController.text.isNotEmpty
+            ? _searchController.text
+            : null,
         status: _statusFilter,
         priority: _priorityFilter,
         sourceDepartmentId: _departmentFilter,
@@ -67,7 +71,6 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
         setState(() {
           _archives = archives;
           _isLoading = false;
-          _isInitialized = true;
         });
       }
     } on ApiException catch (exception) {
@@ -100,49 +103,34 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
   }
 
   void _handleSessionExpiry(ApiException exception) {
-    if (exception.statusCode == 401 && !_isLoading) {
-      _isLoading = true;
-      unawaited(widget._onLogout());
+    if (exception.statusCode == 401) {
+      unawaited(widget.onLogout());
     }
   }
 
-  List<Archive> _filterArchives(
-    List<Archive> archives, {
-    String? query,
-    String? status,
-    String? priority,
-    int? departmentId,
-  }) {
+  List<Archive> _filterArchives(List<Archive> archives) {
+    final query = _searchController.text.trim().toLowerCase();
     return archives.where((archive) {
-      final matchesQuery = query == null ||
-          query.isEmpty ||
-          archive.title.toLowerCase().contains(query.toLowerCase());
-      final matchesStatus =
-          status == null || archive.status == status;
-      final matchesPriority =
-          priority == null || archive.priority == priority;
+      final matchesQuery = query.isEmpty ||
+          archive.title.toLowerCase().contains(query);
+      final matchesStatus = _statusFilter == null || archive.status == _statusFilter;
+      final matchesPriority = _priorityFilter == null || archive.priority == _priorityFilter;
       final matchesDepartment =
-          departmentId == null ||
-              archive.sourceDepartmentId == departmentId;
+          _departmentFilter == null || archive.sourceDepartmentId == _departmentFilter;
       return matchesQuery && matchesStatus && matchesPriority && matchesDepartment;
     }).toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredArchives = _filterArchives(
-      _archives,
-      query: _searchController.text.isNotEmpty ? _searchController.text : null,
-      status: _statusFilter,
-      priority: _priorityFilter,
-      departmentId: _departmentFilter,
-    );
+    final l10n = AppLocalizations.of(context);
+    final filteredArchives = _filterArchives(_archives);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).archives),
+        title: Text(l10n.archives),
         actions: [
-          if (canViewArchives(widget._user))
+          if (_canViewArchives)
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'refresh') {
@@ -170,12 +158,12 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).search,
+                    labelText: l10n.search,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _searchController.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: AppLocalizations.of(context).clearSearch,
+                            tooltip: l10n.clearSearch,
                             onPressed: () {
                               _searchController.clear();
                               setState(() {});
@@ -188,19 +176,19 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
-                if (canViewArchives(widget._user)) ...[
+                if (_canViewArchives) ...[
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String?>(
                           initialValue: _statusFilter,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).status,
+                            labelText: l10n.statusLabel,
                           ),
                           items: [
                             DropdownMenuItem<String?>(
                               value: null,
-                              child: Text(AppLocalizations.of(context).allStatuses),
+                              child: Text(l10n.allStatuses),
                             ),
                             ...['pending', 'in_progress', 'on_hold', 'completed',
                                 'cancelled'].map(
@@ -216,44 +204,38 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-        child: DropdownButtonFormField<String?>(
-          initialValue: _priorityFilter,
-          decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).priority,
-          ),
-          items: [
-            DropdownMenuItem<String?>(
-              value: null,
-              child: Text(AppLocalizations.of(context).allPriorities),
-            ),
-            ...['low', 'medium', 'high', 'urgent'].map(
-              (p) => DropdownMenuItem<String?>(
-                value: p,
-                child: Text(p),
-              ),
-            ),
-          ],
-          onChanged: (value) =>
-              setState(() => _priorityFilter = value),
-        ),
+                        child: DropdownButtonFormField<String?>(
+                          initialValue: _priorityFilter,
+                          decoration: InputDecoration(
+                            labelText: l10n.priorityLabel,
+                          ),
+                          items: [
+                            DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text(l10n.allPriorities),
+                            ),
+                            ...['low', 'medium', 'high', 'urgent'].map(
+                              (p) => DropdownMenuItem<String?>(
+                                value: p,
+                                child: Text(p),
+                              ),
+                            ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _priorityFilter = value),
+                        ),
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<int?>(
                           initialValue: _departmentFilter,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).department,
+                            labelText: l10n.department,
                           ),
                           items: [
                             DropdownMenuItem<int?>(
                               value: null,
-                              child: Text(AppLocalizations.of(context).allDepartments),
-                            ),
-                            // Could populate with actual departments
-                            ...const [7, 8, 9].map(
-                              (d) => DropdownMenuItem<int?>(
-                                value: d,
-                                child: Text('Department $d'),
-                              ),
+                              child: Text(l10n.allDepartments),
                             ),
                           ],
                           onChanged: (value) =>
@@ -272,12 +254,8 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
-            child: Column(
-              children: [
-                Expanded(
-                  child: _buildBody(filteredArchives),
-                ),
-              ],
+            child: Expanded(
+              child: _buildBody(filteredArchives, l10n),
             ),
           ),
         ),
@@ -285,21 +263,21 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
     );
   }
 
-  Widget _buildBody(List<Archive> archives) {
+  Widget _buildBody(List<Archive> archives, AppLocalizations l10n) {
     if (_isLoading && _archives.isEmpty) {
-      return AppLoadingState();
+      return const AppLoadingState();
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _archives.isEmpty) {
       return AppErrorState(
         message: errorMessage,
-        actionLabel: AppLocalizations.of(context).tryAgain,
+        actionLabel: l10n.tryAgain,
         onRetry: () => unawaited(_load()),
       );
     }
     if (archives.isEmpty) {
       return AppEmptyState(
-        title: AppLocalizations.of(context).noArchives,
+        title: l10n.emptyArchives,
         icon: Icons.archive_outlined,
         actionLabel: null,
       );
@@ -315,49 +293,50 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
           final archive = archives[index];
           return _ArchiveListTile(
             archive: archive,
-            onTap: () =>
-                Navigator.of(context).push(
-                  MaterialPageRoute<int>(
-                    builder: (_) => TaskArchiveDetailScreen(
-                      archiveId: archive.id,
-                      user: widget._user,
-                      repository: widget._repository,
-                    ),
-                  ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => TaskArchiveDetailScreen(
+                  archiveId: archive.id,
+                  user: widget.user,
+                  repository: widget.repository,
+                  onLogout: widget.onLogout,
                 ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
+}
 
-  class _ArchiveListTile extends StatelessWidget {
-    const _ArchiveListTile({
-      required this.archive,
-      required this.onTap,
-    });
+class _ArchiveListTile extends StatelessWidget {
+  const _ArchiveListTile({
+    required this.archive,
+    required this.onTap,
+  });
 
-    final Archive archive;
-    final VoidCallback onTap;
+  final Archive archive;
+  final VoidCallback onTap;
 
-    @override
-    Widget build(BuildContext context) {
-      final formattedDate = intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-          .format(archive.archivedAt.toLocal());
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formattedDate = archive.archivedAt != null
+        ? intl.DateFormat.yMMMd().format(archive.archivedAt!.toLocal())
+        : '';
 
-      return Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          leading: const Icon(Icons.archive_outlined),
-          title: Text(archive.title),
-          subtitle: Text(
-            '${AppLocalizations.of(context).archiveArchived}: ${formattedDate}',
-          ),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListTile(
+        leading: const Icon(Icons.archive_outlined),
+        title: Text(archive.title),
+        subtitle: Text(
+          '${l10n.archiveArchived}: $formattedDate',
         ),
-      );
-    }
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
   }
 }

@@ -1206,16 +1206,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoonLabel => 'Coming soon';
 
   @override
-  String get sourceDepartment => 'Source Department';
+  String get trash => 'Trash';
 
   @override
-  String get trash => 'Trash';
+  String get trashTasks => 'Deleted Tasks';
 
   @override
   String get trashTooltip => 'View deleted tasks';
 
   @override
-  String get trashTasks => 'Deleted Tasks';
+  String get archive => 'Archive';
 
   @override
   String get archives => 'Archives';

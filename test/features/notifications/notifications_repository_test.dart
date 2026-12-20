@@ -90,7 +90,7 @@ class _FakeApiRequester implements ApiRequester {
   Object? lastPatchData;
 
   @override
-  Future<Response<dynamic>> get(String path) async {
+  Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query}) async {
     lastGetPath = path;
     if (getError != null) {
       throw getError!;

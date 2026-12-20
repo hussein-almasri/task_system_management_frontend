@@ -719,6 +719,33 @@ class _TaskRepository implements TaskManagementRepository {
     this.responsibleUserId = responsibleUserId;
     return [];
   }
+
+  @override
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  }) async => [];
+
+  @override
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  }) async => [];
+
+  @override
+  Future<ArchiveDetail> getArchiveDetail(int archiveId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> restoreTask(int id) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> forceArchiveTask(int id) =>
+      throw UnimplementedError();
 }
 
 ManagedTask _withStatus(ManagedTask task, TaskStatus status) => ManagedTask(

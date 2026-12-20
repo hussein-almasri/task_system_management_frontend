@@ -1,0 +1,7 @@
+Analyzing task_system_management_frontend...                    
+
+   info - 'GlobalMaterialLocalizations' is deprecated and shouldn't be used. Use GlobalMaterialLocalizations from package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\l10n\app_localizations.dart:90:9 - deprecated_member_use
+   info - 'GlobalCupertinoLocalizations' is deprecated and shouldn't be used. Use GlobalCupertinoLocalizations from package:cupertino_ui/cupertino_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\l10n\app_localizations.dart:91:9 - deprecated_member_use
+  error - The name 'archive' is already defined. Try renaming one of the declarations - lib\l10n\app_localizations_ar.dart:1208:14 - duplicate_definition
+  error - The name 'archive' is already defined. Try renaming one of the declarations - lib\l10n\app_localizations_en.dart:1230:14 - duplicate_definition
+

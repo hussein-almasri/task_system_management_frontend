@@ -266,7 +266,7 @@ class _RecordingApiRequester implements ApiRequester {
   }
 
   @override
-  Future<Response<dynamic>> get(String path) async {
+  Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query}) async {
     return _makeResponse('GET', path);
   }
 

@@ -678,6 +678,33 @@ class _TestTaskRepository implements TaskManagementRepository {
     required List<int> userIds,
     required int responsibleUserId,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  }) async => [];
+
+  @override
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  }) async => [];
+
+  @override
+  Future<ArchiveDetail> getArchiveDetail(int archiveId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> restoreTask(int id) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> forceArchiveTask(int id) =>
+      throw UnimplementedError();
 }
 
 AuthUser _adminUser() {

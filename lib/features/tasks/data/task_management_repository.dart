@@ -64,6 +64,8 @@ abstract interface class TaskManagementRepository {
     int? sourceDepartmentId,
   });
   Future<ArchiveDetail> getArchiveDetail(int archiveId);
+  Future<ManagedTask> restoreTask(int id);
+  Future<ManagedTask> forceArchiveTask(int id);
 }
 
 class LaravelTaskManagementRepository implements TaskManagementRepository {
@@ -286,6 +288,20 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
 
     final response = await _api.get(ApiEndpoints.tasksTrash, query: query);
     return _readCollection(response, ManagedTask.fromJson, 'tasks');
+  }
+
+  @override
+  Future<ManagedTask> restoreTask(int id) async {
+    final response = await _api.patch(
+      ApiEndpoints.taskRestore(id),
+    );
+    return ManagedTask.fromJson(_readResource(response.data, 'task'));
+  }
+
+  @override
+  Future<ManagedTask> forceArchiveTask(int id) async {
+    final response = await _api.delete(ApiEndpoints.taskForceArchive(id));
+    return ManagedTask.fromJson(_readResource(response.data, 'task'));
   }
 
   static List<T> _readCollection<T>(

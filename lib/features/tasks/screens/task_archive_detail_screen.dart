@@ -1,39 +1,36 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:intl/intl' as intl;
-import 'package:task_system_management_frontend/core/errors/app_exception.dart';
-import 'package:task_system_management_frontend/core/network/api_client.dart';
-import 'package:task_system_management_frontend/core/network/api_endpoints.dart';
-import 'package:task_system_management_frontend/core/theme/app_theme.dart';
-import 'package:task_system_management_frontend/core/widgets/app_design_components.dart';
-import 'package:task_system_management_frontend/l10n/app_localizations.dart';
-import 'package:task_system_management_frontend/l10n/localized_values.dart';
-import 'package:task_system_management_frontend/l10n/localized_error.dart';
-import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
-import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
-import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_error.dart';
+import '../../auth/models/auth_user.dart';
+import '../data/task_management_repository.dart';
+import '../models/task.dart';
 
 class TaskArchiveDetailScreen extends StatefulWidget {
   const TaskArchiveDetailScreen({
     super.key,
-    required int archiveId,
-    required AuthUser user,
-    required TaskManagementRepository repository,
-  })  : _archiveId = archiveId,
-        _user = user,
-        _repository = repository;
+    required this.archiveId,
+    required this.user,
+    required this.repository,
+    required this.onLogout,
+  });
 
-  final int _archiveId;
-  final AuthUser _user;
-  final TaskManagementRepository _repository;
+  final int archiveId;
+  final AuthUser user;
+  final TaskManagementRepository repository;
+  final Future<void> Function() onLogout;
 
   @override
   State<TaskArchiveDetailScreen> createState() => _TaskArchiveDetailScreenState();
 }
 
-class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
-    with SingleTickerProviderStateMixin {
+class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
   Archive? _archive;
   List<ArchiveHistoryEntry> _history = [];
   List<ArchiveAssignment> _assignments = [];
@@ -54,7 +51,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
       _errorMessage = null;
     });
     try {
-      final detail = await _repository.getArchiveDetail(widget._archiveId);
+      final detail = await widget.repository.getArchiveDetail(widget.archiveId);
       if (!mounted) return;
       setState(() {
         _archive = detail.archive;
@@ -92,7 +89,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
 
   void _handleSessionExpiry(ApiException exception) {
     if (exception.statusCode == 401) {
-      unawaited(widget._onLogout());
+      unawaited(widget.onLogout());
     }
   }
 
@@ -123,27 +120,32 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
     }
 
     if (_archive == null) {
-      return const Scaffold(
-        appBar: AppBar(title: Text('Archive Details')),
-        body: Center(child: Text('Archive not found')),
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).archiveDetail),
+        ),
+        body: const Center(child: Text('Archive not found')),
       );
     }
 
-    final formattedArchivedAt = intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-        .format(_archive!.archivedAt.toLocal());
-    final formattedCreatedAt = intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-        .format(_archive!.taskCreatedAt.toLocal());
+    final archive = _archive!;
+    final l10n = AppLocalizations.of(context);
+    final formattedArchivedAt = archive.archivedAt != null
+        ? intl.DateFormat.yMMMd().format(archive.archivedAt!.toLocal())
+        : '';
+    final formattedCreatedAt = archive.taskCreatedAt != null
+        ? intl.DateFormat.yMMMd().format(archive.taskCreatedAt!.toLocal())
+        : '';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).archiveDetail),
+        title: Text(l10n.archiveDetail),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Archive header
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -159,7 +161,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _archive!.title,
+                                archive.title,
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700,
@@ -167,7 +169,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${AppLocalizations.of(context).archiveTask} #${_archive!.id}',
+                                '${l10n.archiveTask} #${archive.id}',
                                 style: TextStyle(
                                   color: AppTheme.secondaryText,
                                   fontSize: 14,
@@ -184,7 +186,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         const Icon(Icons.calendar_today, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          '${AppLocalizations.of(context).archiveArchived}: $formattedArchivedAt',
+                          '${l10n.archiveArchived}: $formattedArchivedAt',
                           style: TextStyle(
                             color: AppTheme.secondaryText,
                             fontSize: 12,
@@ -192,14 +194,14 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         ),
                       ],
                     ),
-                    if (_archive!.sourceDepartmentId != null) ...[
+                    if (archive.sourceDepartmentId != null) ...[
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.department, size: 16),
+                          const Icon(Icons.business, size: 16),
                           const SizedBox(width: 4),
                           Text(
-                            '${AppLocalizations.of(context).sourceDepartment}: ${_archive!.departmentName}',
+                            archive.departmentName,
                             style: TextStyle(
                               color: AppTheme.secondaryText,
                               fontSize: 12,
@@ -214,7 +216,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         const Icon(Icons.person_outline, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          '${AppLocalizations.of(context).archiveArchiver}: ${_archive!.archiverName}',
+                          '${l10n.archiveArchiver}: ${archive.archiverName}',
                           style: TextStyle(
                             color: AppTheme.secondaryText,
                             fontSize: 12,
@@ -226,10 +228,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ),
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // Task info snapshot
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -237,7 +236,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).archiveDetail,
+                      l10n.archiveDetail,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -247,47 +246,41 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                     _buildInfoRow(
                       context,
                       icon: Icons.task_outlined,
-                      label: 'Status',
-                      value: AppLocalizations.of(context)
-                          .taskStatus(_archive!.status),
+                      label: l10n.archiveStatus,
+                      value: archive.status,
                     ),
                     _buildInfoRow(
                       context,
                       icon: Icons.star_outlined,
-                      label: 'Priority',
-                      value: AppLocalizations.of(context)
-                          .taskPriority(_archive!.priority),
+                      label: l10n.archivePriority,
+                      value: archive.priority,
                     ),
                     _buildInfoRow(
                       context,
                       icon: Icons.calendar_today_outlined,
-                      label: 'Created',
-                      value: intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-                          .format(_archive!.taskCreatedAt.toLocal()),
+                      label: l10n.archiveCreated,
+                      value: formattedCreatedAt,
                     ),
-                    if (_archive!.dueDate != null) ...[
+                    if (archive.dueDate != null) ...[
                       _buildInfoRow(
                         context,
                         icon: Icons.date_range_outlined,
                         label: 'Due date',
-                        value: intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-                            .format(_archive!.dueDate!.toLocal()),
+                        value: intl.DateFormat.yMMMd()
+                            .format(archive.dueDate!.toLocal()),
                       ),
                     ],
                     _buildInfoRow(
                       context,
                       icon: Icons.person_outlined,
                       label: 'Created by',
-                      value: _archive!.creatorName,
+                      value: archive.creatorName,
                     ),
                   ],
                 ),
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // History
             if (_history.isNotEmpty) ...[
               Card(
                 child: Padding(
@@ -299,17 +292,10 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '${AppLocalizations.of(context).history} (${_history.length})',
+                            '${l10n.history} (${_history.length})',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            'View all',
-                            style: TextStyle(
-                              color: AppTheme.primary,
-                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -322,8 +308,6 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
               ),
               const SizedBox(height: 24),
             ],
-
-            // Assignments
             if (_assignments.isNotEmpty) ...[
               Card(
                 child: Padding(
@@ -335,7 +319,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '${AppLocalizations.of(context).archiveAssignments} (${_assignments.length})',
+                            '${l10n.archiveAssignments} (${_assignments.length})',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -351,8 +335,6 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
               ),
               const SizedBox(height: 24),
             ],
-
-            // Comments
             if (_comments.isNotEmpty) ...[
               Card(
                 child: Padding(
@@ -364,7 +346,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '${AppLocalizations.of(context).archiveComments} (${_comments.length})',
+                            '${l10n.archiveComments} (${_comments.length})',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -380,8 +362,6 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
               ),
               const SizedBox(height: 24),
             ],
-
-            // Attachments
             if (_attachments.isNotEmpty) ...[
               Card(
                 child: Padding(
@@ -393,7 +373,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '${AppLocalizations.of(context).archiveAttachments} (${_attachments.length})',
+                            '${l10n.archiveAttachments} (${_attachments.length})',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -409,9 +389,10 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
               ),
               const SizedBox(height: 24),
             ],
-
-            // Empty states
-            if (_history.isEmpty && _assignments.isEmpty && _comments.isEmpty && _attachments.isEmpty) ...[
+            if (_history.isEmpty &&
+                _assignments.isEmpty &&
+                _comments.isEmpty &&
+                _attachments.isEmpty) ...[
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Text('No additional details available.'),
@@ -457,14 +438,15 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
   }
 
   Widget _buildHistoryEntry(ArchiveHistoryEntry entry) {
-    final formattedDate = intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-        .format(entry.eventCreatedAt.toLocal());
+    final formattedDate = entry.eventCreatedAt != null
+        ? intl.DateFormat.yMMMd().format(entry.eventCreatedAt!.toLocal())
+        : '';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons_history, size: 16, color: AppTheme.secondaryText),
+          const Icon(Icons.history, size: 16, color: AppTheme.secondaryText),
           const SizedBox(width: 6),
           Expanded(
             child: Column(
@@ -527,6 +509,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
 
   Widget _buildCommentRow(ArchiveComment comment) {
     final isDeleted = comment.commentDeletedAt != null;
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -548,7 +531,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '${AppLocalizations.of(context).archiveComment} • ${intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag()).format(comment.commentCreatedAt.toLocal())}',
+                  '${l10n.archiveComment} • ${intl.DateFormat.yMMMd().format(comment.commentCreatedAt!.toLocal())}',
                   style: TextStyle(
                     color: AppTheme.mutedText,
                     fontSize: 11,
@@ -563,6 +546,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
   }
 
   Widget _buildAttachmentRow(ArchiveAttachment attachment) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -580,7 +564,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '${AppLocalizations.of(context).archiveAttachmentName}: ${attachment.fileName}',
+                  '${l10n.archiveAttachmentName}: ${attachment.fileName}',
                   style: TextStyle(
                     color: AppTheme.mutedText,
                     fontSize: 11,
@@ -588,7 +572,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ),
                 if (attachment.fileType != null) ...[
                   Text(
-                    '${AppLocalizations.of(context).archiveAttachmentType}: ${attachment.fileType}',
+                    '${l10n.archiveAttachmentType}: ${attachment.fileType}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,
@@ -597,7 +581,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ],
                 if (attachment.fileSize != null) ...[
                   Text(
-                    '${AppLocalizations.of(context).archiveAttachmentSize}: ${attachment.fileSize}',
+                    '${l10n.archiveAttachmentSize}: ${attachment.fileSize}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,
@@ -606,16 +590,16 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ],
                 if (attachment.cleanupStatus.isNotEmpty) ...[
                   Text(
-                    '${AppLocalizations.of(context).archiveAttachmentCleanup}: ${attachment.cleanupStatus}',
+                    '${l10n.archiveAttachmentCleanup}: ${attachment.cleanupStatus}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,
                     ),
                   ),
                 ],
-                if (attachment.cleanupAttempts > 0) ...[
+                if (attachment.cleanupAttemptedAt != null) ...[
                   Text(
-                    '${AppLocalizations.of(context).archiveAttemptedAt}: ${intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag()).format(attachment.cleanupAttemptedAt!)}',
+                    '${l10n.archiveAttemptedAt}: ${intl.DateFormat.yMMMd().format(attachment.cleanupAttemptedAt!)}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,
@@ -624,7 +608,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen>
                 ],
                 if (attachment.cleanupCompletedAt != null) ...[
                   Text(
-                    '${AppLocalizations.of(context).archiveCompletedAt}: ${intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag()).format(attachment.cleanupCompletedAt!)}',
+                    '${l10n.archiveCompletedAt}: ${intl.DateFormat.yMMMd().format(attachment.cleanupCompletedAt!)}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,

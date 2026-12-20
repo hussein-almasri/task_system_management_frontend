@@ -1184,16 +1184,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoonLabel => 'قريبًا';
 
   @override
-  String get sourceDepartment => 'القسم الأصلي';
+  String get trash => 'سلة المهملات';
 
   @override
-  String get trash => 'سلة المهملات';
+  String get trashTasks => 'المهام المحذوفة';
 
   @override
   String get trashTooltip => 'عرض المهام المحذوفة';
 
   @override
-  String get trashTasks => 'المهام المحذوفة';
+  String get archive => 'الأرشيف';
 
   @override
   String get archives => 'الأرشيفات';
@@ -1221,7 +1221,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه العملية لا يمكن التراجع عنها. سيتم نقل المهمة إلى الأرشيف بشكل دائم.';
 
   @override
-  String get errorRestoreFailed => 'فشل في استعادة المهمة. يُرجى المحاولة مرة أخرى.';
+  String get errorRestoreFailed =>
+      'فشل في استعادة المهمة. يُرجى المحاولة مرة أخرى.';
 
   @override
   String get errorArchiveFailed => 'فشل في الأرشفة. يُرجى المحاولة مرة أخرى.';
@@ -1233,8 +1234,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorArchiveActive => 'يمكن أرشفة المهام النشطة فقط.';
 
   @override
-  String get errorNoPermission =>
-      'لا يمكنك أداء هذا الإجراء.';
+  String get errorNoPermission => 'لا يمكنك أداء هذا الإجراء.';
 
   @override
   String get loadingArchives => 'جاري تحميل الأرشيفات…';
@@ -1243,7 +1243,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyArchives => 'لا توجد أرشيفات';
 
   @override
-  String get errorArchives => 'فشل في تحميل الأرشيفات. يُرجى المحاولة مرة أخرى.';
+  String get errorArchives =>
+      'فشل في تحميل الأرشيفات. يُرجى المحاولة مرة أخرى.';
 
   @override
   String get archiveDetail => 'تفاصيل الأرشيف';

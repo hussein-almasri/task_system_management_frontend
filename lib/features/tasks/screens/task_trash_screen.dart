@@ -1,32 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' as intl;
-import 'package:task_system_management_frontend/core/errors/app_exception.dart';
-import 'package:task_system_management_frontend/core/network/api_client.dart';
-import 'package:task_system_management_frontend/core/network/api_endpoints.dart';
-import 'package:task_system_management_frontend/core/theme/app_theme.dart';
-import 'package:task_system_management_frontend/core/widgets/app_design_components.dart';
-import 'package:task_system_management_frontend/l10n/app_localizations.dart';
-import 'package:task_system_management_frontend/l10n/localized_values.dart';
-import 'package:task_system_management_frontend/l10n/localized_error.dart';
-import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
-import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
-import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_design_components.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_error.dart';
+import '../../auth/models/auth_user.dart';
+import '../data/task_management_repository.dart';
+import '../models/task.dart';
 
 class TaskTrashScreen extends StatefulWidget {
   const TaskTrashScreen({
     super.key,
-    required AuthUser user,
-    required TaskManagementRepository repository,
-    required Future<void> Function() onLogout,
-  })  : _user = user,
-        _repository = repository,
-        _onLogout = onLogout;
+    required this.user,
+    required this.repository,
+    required this.onLogout,
+  });
 
-  final AuthUser _user;
-  final TaskManagementRepository _repository;
-  final Future<void> Function() _onLogout;
+  final AuthUser user;
+  final TaskManagementRepository repository;
+  final Future<void> Function() onLogout;
 
   @override
   State<TaskTrashScreen> createState() => _TaskTrashScreenState();
@@ -35,7 +31,6 @@ class TaskTrashScreen extends StatefulWidget {
 class _TaskTrashScreenState extends State<TaskTrashScreen> {
   final _searchController = TextEditingController();
   List<ManagedTask> _tasks = const [];
-  String? _searchQuery;
   TaskStatus? _statusFilter;
   TaskPriority? _priorityFilter;
   bool _isLoading = true;
@@ -48,7 +43,6 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
   void initState() {
     super.initState();
     unawaited(_load());
-    _debounce = Timer(const Duration(milliseconds: 500), _onDebouncedSearch);
   }
 
   @override
@@ -58,22 +52,14 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     super.dispose();
   }
 
-  Future<void> _onDebouncedSearch() {
-    if (_searchController.text.isNotEmpty) {
-      _load(search: _searchController.text);
-    } else {
-      _load();
-    }
-  }
-
   Future<void> _load({String? search, TaskStatus? status, TaskPriority? priority}) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
-      final tasks = await _repository.getTrashedTasks(
-        search: search ?? _searchQuery,
+      final tasks = await widget.repository.getTrashedTasks(
+        search: search ?? '',
         status: status ?? _statusFilter,
         priority: priority ?? _priorityFilter,
       );
@@ -113,41 +99,16 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
   }
 
   void _handleSessionExpiry(ApiException exception) {
-    if (exception.statusCode == 401 && !_isLoading) {
-      _isLoading = true;
-      unawaited(widget._onLogout());
+    if (exception.statusCode == 401) {
+      unawaited(widget.onLogout());
     }
-  }
-
-  void _showRestoreConfirm(ManagedTask task) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context).restore),
-        content: Text(
-          AppLocalizations.of(context)
-              .archiveConfirmDescription
-              .replaceAll('task', 'task'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => _performRestore(task),
-            child: Text(AppLocalizations.of(context).restore),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _performRestore(ManagedTask task) async {
     if (_isRestoring) return;
     setState(() => _isRestoring = true);
     try {
-      final restored = await _repository.restoreTask(task.id);
+      await widget.repository.restoreTask(task.id);
       if (!mounted) return;
       setState(() {
         _isRestoring = false;
@@ -185,10 +146,12 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     if (_isArchiving) return;
     setState(() => _isArchiving = true);
     try {
-      final archived = await _repository.forceArchiveTask(task.id);
+      await widget.repository.forceArchiveTask(task.id);
       if (!mounted) return;
-      setState(() => _isArchiving = false);
-      _tasks.remove(task);
+      setState(() {
+        _isArchiving = false;
+        _tasks.remove(task);
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Task archived successfully')),
@@ -217,38 +180,34 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     }
   }
 
-  List<ManagedTask> _filterTasks(
-    List<ManagedTask> tasks, {
-    String? query,
-    TaskStatus? status,
-    TaskPriority? priority,
-  }) {
-    return tasks.where((task) {
-      final matchesQuery = query == null ||
-          query.isEmpty ||
-          task.title.toLowerCase().contains(query.toLowerCase());
-      final matchesStatus =
-          status == null || task.status == status;
-      final matchesPriority =
-          priority == null || task.priority == priority;
-      return matchesQuery && matchesStatus && matchesPriority;
-    }).toList(growable: false);
+  bool _canManageTasks(AuthUser user) =>
+      user.role == AppRole.admin || user.role == AppRole.departmentManager;
+
+  bool _canRestoreOrArchive(ManagedTask task) {
+    if (widget.user.role == AppRole.admin) return true;
+    if (widget.user.role == AppRole.departmentManager) {
+      return task.department?.id == widget.user.department?.id;
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredTasks = _filterTasks(
-      _tasks,
-      query: _searchController.text.isNotEmpty ? _searchController.text : null,
-      status: _statusFilter,
-      priority: _priorityFilter,
-    );
+    final l10n = AppLocalizations.of(context);
+    final filteredTasks = _tasks.where((task) {
+      final query = _searchController.text.trim().toLowerCase();
+      final matchesQuery = query.isEmpty ||
+          task.title.toLowerCase().contains(query);
+      final matchesStatus = _statusFilter == null || task.status == _statusFilter;
+      final matchesPriority = _priorityFilter == null || task.priority == _priorityFilter;
+      return matchesQuery && matchesStatus && matchesPriority;
+    }).toList(growable: false);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).trashTasks),
+        title: Text(l10n.trashTasks),
         actions: [
-          if (canManageTasks(widget._user))
+          if (_canManageTasks(widget.user))
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'refresh') {
@@ -276,13 +235,12 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).searchTasks,
+                    labelText: l10n.searchTasks,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _searchController.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: AppLocalizations.of(context).clearSearch,
+                            tooltip: l10n.clearSearch,
                             onPressed: () {
                               _searchController.clear();
                               setState(() {});
@@ -292,33 +250,37 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
                   ),
                   onChanged: (_) {
                     if (_debounce?.isActive ?? false) _debounce!.cancel();
-                    _debounce = Timer(const Duration(milliseconds: 500), _onDebouncedSearch);
+                    _debounce = Timer(const Duration(milliseconds: 500), () {
+                      unawaited(_load());
+                    });
                   },
                 ),
                 const SizedBox(height: 8),
-                if (canManageTasks(widget._user)) ...[
+                if (_canManageTasks(widget.user)) ...[
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<TaskStatus?>(
                           initialValue: _statusFilter,
                           decoration: InputDecoration(
-                            labelText:
-                                AppLocalizations.of(context).statusLabel,
+                            labelText: l10n.statusLabel,
                           ),
                           items: [
                             DropdownMenuItem<TaskStatus?>(
                               value: null,
-                              child: Text(
-                                AppLocalizations.of(context).allStatuses,
-                              ),
+                              child: Text(l10n.allStatuses),
                             ),
                             ...TaskStatus.values.map(
                               (status) => DropdownMenuItem<TaskStatus?>(
                                 value: status,
                                 child: Text(
-                                  AppLocalizations.of(context)
-                                      .taskStatus(status),
+                                  switch (status) {
+                                    TaskStatus.pending => l10n.pending,
+                                    TaskStatus.inProgress => l10n.inProgress,
+                                    TaskStatus.onHold => l10n.onHold,
+                                    TaskStatus.completed => l10n.completed,
+                                    TaskStatus.cancelled => l10n.cancelled,
+                                  },
                                 ),
                               ),
                             ),
@@ -332,22 +294,23 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
                         child: DropdownButtonFormField<TaskPriority?>(
                           initialValue: _priorityFilter,
                           decoration: InputDecoration(
-                            labelText:
-                                AppLocalizations.of(context).priorityLabel,
+                            labelText: l10n.priorityLabel,
                           ),
                           items: [
                             DropdownMenuItem<TaskPriority?>(
                               value: null,
-                              child: Text(
-                                AppLocalizations.of(context).allPriorities,
-                              ),
+                              child: Text(l10n.allPriorities),
                             ),
                             ...TaskPriority.values.map(
                               (priority) => DropdownMenuItem<TaskPriority?>(
                                 value: priority,
                                 child: Text(
-                                  AppLocalizations.of(context)
-                                      .taskPriority(priority),
+                                  switch (priority) {
+                                    TaskPriority.low => l10n.low,
+                                    TaskPriority.medium => l10n.medium,
+                                    TaskPriority.high => l10n.high,
+                                    TaskPriority.urgent => l10n.urgent,
+                                  },
                                 ),
                               ),
                             ),
@@ -368,12 +331,8 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
-            child: Column(
-              children: [
-                Expanded(
-                  child: _buildBody(filteredTasks),
-                ),
-              ],
+            child: Expanded(
+              child: _buildBody(filteredTasks, l10n),
             ),
           ),
         ),
@@ -381,241 +340,246 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     );
   }
 
-  Widget _buildBody(List<ManagedTask> tasks) {
+  Widget _buildBody(List<ManagedTask> tasks, AppLocalizations l10n) {
     if (_isLoading && _tasks.isEmpty) {
-      return AppLoadingState();
+      return const AppLoadingState();
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _tasks.isEmpty) {
       return AppErrorState(
         message: errorMessage,
-        actionLabel: AppLocalizations.of(context).tryAgain,
+        actionLabel: l10n.tryAgain,
         onRetry: () => unawaited(_load()),
       );
     }
     if (tasks.isEmpty) {
       return AppEmptyState(
-        title: AppLocalizations.of(context).noTasks,
+        title: l10n.noTasks,
         icon: Icons.task_outlined,
         actionLabel: null,
       );
     }
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => _load(),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        itemCount: tasks.length + (_errorMessage == null ? 0 : 1),
+        itemCount: tasks.length + (errorMessage == null ? 0 : 1),
         itemBuilder: (context, index) {
-          if (_errorMessage != null) {
+          if (errorMessage != null) {
             if (index == 0) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _InlineTaskError(
-                  message: _errorMessage!,
-                  onRetry: _load,
-                ),
+                child: _InlineError(message: errorMessage, onRetry: _load),
               );
             }
             index--;
           }
           final task = tasks[index];
-          return _TaskTrashCard(
+          final canRestoreArchive = _canRestoreOrArchive(task);
+          return _TrashCard(
             task: task,
             onRestore: () => _showRestoreConfirm(task),
             onForceArchive: () => _performArchive(task),
+            canRestoreArchive: canRestoreArchive,
           );
         },
       ),
     );
   }
 
-  class _TaskTrashCard extends StatelessWidget {
-    const _TaskTrashCard({
-      required this.task,
-      required this.onRestore,
-      required this.onForceArchive,
-    });
-
-    final ManagedTask task;
-    final VoidCallback onRestore;
-    final VoidCallback onForceArchive;
-
-    @override
-    Widget build(BuildContext context) {
-      final responsible = task.responsibleAssignee?.user?.name;
-      final dueDate = task.dueDate;
-      final overdue = _isTaskOverdue(task);
-
-      return Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          onTap: () {},
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          title: Text(
-            task.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppTheme.navy,
-              fontWeight: FontWeight.w700,
-            ),
+  void _showRestoreConfirm(ManagedTask task) {
+    final l10n = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.restore),
+        content: Text(l10n.archiveConfirmDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
           ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 7),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _performRestore(task);
+            },
+            child: Text(l10n.restore),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            message,
+            style: TextStyle(color: AppTheme.errorText, fontSize: 12),
+          ),
+        ),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(l10n.retry),
+        ),
+      ],
+    );
+  }
+}
+
+class _TrashCard extends StatelessWidget {
+  const _TrashCard({
+    required this.task,
+    required this.onRestore,
+    required this.onForceArchive,
+    required this.canRestoreArchive,
+  });
+
+  final ManagedTask task;
+  final VoidCallback onRestore;
+  final VoidCallback onForceArchive;
+  final bool canRestoreArchive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final responsible = task.responsibleAssignee?.user?.name;
+    final dueDate = task.dueDate;
+    final overdue = _isTaskOverdue(task);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        title: Text(
+          task.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppTheme.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  AppStatusBadge(
+                    label: switch (task.status) {
+                      TaskStatus.pending => l10n.pending,
+                      TaskStatus.inProgress => l10n.inProgress,
+                      TaskStatus.onHold => l10n.onHold,
+                      TaskStatus.completed => l10n.completed,
+                      TaskStatus.cancelled => l10n.cancelled,
+                    },
+                    tone: switch (task.status) {
+                      TaskStatus.pending => AppTaskStatusTone.pending,
+                      TaskStatus.inProgress => AppTaskStatusTone.inProgress,
+                      TaskStatus.onHold => AppTaskStatusTone.onHold,
+                      TaskStatus.completed => AppTaskStatusTone.completed,
+                      TaskStatus.cancelled => AppTaskStatusTone.cancelled,
+                    },
+                  ),
+                  AppPriorityBadge(
+                    label: switch (task.priority) {
+                      TaskPriority.low => l10n.low,
+                      TaskPriority.medium => l10n.medium,
+                      TaskPriority.high => l10n.high,
+                      TaskPriority.urgent => l10n.urgent,
+                    },
+                    tone: switch (task.priority) {
+                      TaskPriority.low => AppTaskPriorityTone.low,
+                      TaskPriority.medium => AppTaskPriorityTone.medium,
+                      TaskPriority.high => AppTaskPriorityTone.high,
+                      TaskPriority.urgent => AppTaskPriorityTone.urgent,
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${task.department?.name ?? l10n.noDepartment}'
+                ' · ${task.creator?.name ?? l10n.creatorUnavailable}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (dueDate != null) ...[
+                const SizedBox(height: 5),
+                Row(
                   children: [
-                    AppStatusBadge(
-                      label: AppLocalizations.of(context)
-                          .taskStatus(task.status),
-                      tone: switch (task.status) {
-                        TaskStatus.pending => AppTaskStatusTone.pending,
-                        TaskStatus.inProgress => AppTaskStatusTone.inProgress,
-                        TaskStatus.onHold => AppTaskStatusTone.onHold,
-                        TaskStatus.completed => AppTaskStatusTone.completed,
-                        TaskStatus.cancelled => AppTaskStatusTone.cancelled,
-                      },
+                    Icon(
+                      overdue ? Icons.warning_amber_rounded : Icons.event_outlined,
+                      size: 15,
+                      color: overdue ? AppTheme.error : AppTheme.secondaryText,
                     ),
-                    AppPriorityBadge(
-                      label: AppLocalizations.of(context)
-                              .prioritySuffix(
-                                  AppLocalizations.of(context)
-                                      .taskPriority(task.priority))
-                          : '',
-                      tone: switch (task.priority) {
-                        TaskPriority.low => AppTaskPriorityTone.low,
-                        TaskPriority.medium => AppTaskPriorityTone.medium,
-                        TaskPriority.high => AppTaskPriorityTone.high,
-                        TaskPriority.urgent => AppTaskPriorityTone.urgent,
-                      },
+                    const SizedBox(width: 5),
+                    Text(
+                      overdue
+                          ? '${l10n.overdue} · ${intl.DateFormat.yMMMd().format(dueDate)}'
+                          : intl.DateFormat.yMMMd().format(dueDate),
+                      style: TextStyle(
+                        color: overdue ? AppTheme.error : AppTheme.secondaryText,
+                        fontWeight: overdue ? FontWeight.w700 : FontWeight.w400,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${task.department?.name ?? AppLocalizations.of(context).noDepartment}'
-                  ' · ${task.creator?.name ?? AppLocalizations.of(context).creatorUnavailable}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (dueDate != null) ...[
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Icon(
-                        overdue
-                            ? Icons.warning_amber_rounded
-                            : Icons.event_outlined,
-                        size: 15,
-                        color: overdue ? AppTheme.error : AppTheme.secondaryText,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        overdue
-                            ? '${AppLocalizations.of(context).overdue} · ${intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag()).format(dueDate)}'
-                            : intl.DateFormat.yMMMd(intl.Locale('en').toLanguageTag())
-                                .format(dueDate),
-                        style: TextStyle(
-                          color: overdue ? AppTheme.error : AppTheme.secondaryText,
-                          fontWeight: overdue ? FontWeight.w700 : FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (responsible != null)
-                  Text(
-                    '${AppLocalizations.of(context).responsible}: $responsible',
-                  ),
               ],
-            ),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (canRestoreTask(widget._user, task))
-                IconButton(
-                  icon: Icon(
-                    Icons.restore,
-                    color: AppTheme.primary,
-                  ),
-                  tooltip: AppLocalizations.of(context).restoreTooltip,
-                  onPressed: onRestore,
-                ),
-              if (canForceArchiveTask(widget._user, task))
-                IconButton(
-                  icon: Icon(
-                    Icons.archive,
-                    color: AppTheme.error,
-                  ),
-                  tooltip: AppLocalizations.of(context).forceArchiveTooltip,
-                  onPressed: onForceArchive,
+              if (responsible != null)
+                Text(
+                  '${l10n.responsible}: $responsible',
                 ),
             ],
           ),
         ),
-      );
-    }
-  }
-
-  bool _isTaskOverdue(ManagedTask task) {
-    final dueDate = task.dueDate;
-    if (dueDate == null ||
-        task.status == TaskStatus.completed ||
-        task.status == TaskStatus.cancelled) {
-      return false;
-    }
-    final now = DateTime.now();
-    return DateTime(
-      dueDate.year,
-      dueDate.month,
-      dueDate.day,
-    ).isBefore(DateTime(now.year, now.month, now.day));
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (canRestoreArchive)
+              IconButton(
+                icon: Icon(Icons.restore, color: AppTheme.information),
+                tooltip: l10n.restoreTooltip,
+                onPressed: onRestore,
+              ),
+            if (canRestoreArchive)
+              IconButton(
+                icon: Icon(Icons.archive, color: AppTheme.error),
+                tooltip: l10n.forceArchiveTooltip,
+                onPressed: onForceArchive,
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-// Helper extensions
-extension TaskTrashX on ManagedTask {
-  bool get canRestore =>
-      status == TaskStatus.cancelled || status == TaskStatus.completed ||
-      /* soft-deleted tasks have deleted_at set */ true;
-
-  bool get canForceArchive =>
-      status.isNotOneOf([TaskStatus.completed, TaskStatus.cancelled]);
-}
-
-extension AuthUserX on AuthUser {
-  bool get canManageTasks =>
-      role == AppRole.admin || role == AppRole.departmentManager;
-
-  bool canRestoreTask(ManagedTask task) {
-    if (role == AppRole.admin) return true;
-    if (role == AppRole.departmentManager) {
-      return task.department?.id == department?.id;
-    }
+bool _isTaskOverdue(ManagedTask task) {
+  final dueDate = task.dueDate;
+  if (dueDate == null ||
+      task.status == TaskStatus.completed ||
+      task.status == TaskStatus.cancelled) {
     return false;
   }
-
-  bool canForceArchiveTask(ManagedTask task) {
-    if (role == AppRole.admin) return true;
-    if (role == AppRole.departmentManager) {
-      return task.department?.id == department?.id;
-    }
-    return false;
-  }
-
-  bool canViewArchives() {
-    if (role == AppRole.admin) return true;
-    if (role == AppRole.departmentManager) {
-      return true; // Managers can view all archives per backend logic
-    }
-    return false;
-  }
+  final now = DateTime.now();
+  return DateTime(dueDate.year, dueDate.month, dueDate.day)
+      .isBefore(DateTime(now.year, now.month, now.day));
 }
