@@ -148,114 +148,130 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
               ],
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(kToolbarHeight),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    labelText: l10n.search,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: l10n.clearSearch,
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.close),
-                          ),
-                  ),
-                  onChanged: (_) {
-                    // Apply search on change
-                  },
-                ),
-                const SizedBox(height: 8),
-                if (_canViewArchives) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String?>(
-                          initialValue: _statusFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.statusLabel,
-                          ),
-                          items: [
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(l10n.allStatuses),
-                            ),
-                            ...['pending', 'in_progress', 'on_hold', 'completed',
-                                'cancelled'].map(
-                              (s) => DropdownMenuItem<String?>(
-                                value: s,
-                                child: Text(s),
-                              ),
-                            ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _statusFilter = value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<String?>(
-                          initialValue: _priorityFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.priorityLabel,
-                          ),
-                          items: [
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(l10n.allPriorities),
-                            ),
-                            ...['low', 'medium', 'high', 'urgent'].map(
-                              (p) => DropdownMenuItem<String?>(
-                                value: p,
-                                child: Text(p),
-                              ),
-                            ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _priorityFilter = value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<int?>(
-                          initialValue: _departmentFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.department,
-                          ),
-                          items: [
-                            DropdownMenuItem<int?>(
-                              value: null,
-                              child: Text(l10n.allDepartments),
-                            ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _departmentFilter = value),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
-            child: Expanded(
-              child: _buildBody(filteredArchives, l10n),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          labelText: l10n.search,
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.clearSearch,
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                  icon: const Icon(Icons.close),
+                                ),
+                        ),
+                        onChanged: (_) {
+                          // Apply search on change
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      if (_canViewArchives) ...[
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final statusFilter = DropdownButtonFormField<String?>(
+                              initialValue: _statusFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.statusLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(l10n.allStatuses),
+                                ),
+                                ...['pending', 'in_progress', 'on_hold', 'completed',
+                                    'cancelled'].map(
+                                  (s) => DropdownMenuItem<String?>(
+                                    value: s,
+                                    child: Text(s),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _statusFilter = value),
+                            );
+                            final priorityFilter = DropdownButtonFormField<String?>(
+                              initialValue: _priorityFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.priorityLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(l10n.allPriorities),
+                                ),
+                                ...['low', 'medium', 'high', 'urgent'].map(
+                                  (p) => DropdownMenuItem<String?>(
+                                    value: p,
+                                    child: Text(p),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _priorityFilter = value),
+                            );
+                            final departmentFilter = DropdownButtonFormField<int?>(
+                              initialValue: _departmentFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.department,
+                              ),
+                              items: [
+                                DropdownMenuItem<int?>(
+                                  value: null,
+                                  child: Text(l10n.allDepartments),
+                                ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _departmentFilter = value),
+                            );
+                            if (constraints.maxWidth < 430) {
+                              return Column(
+                                children: [
+                                  statusFilter,
+                                  const SizedBox(height: 10),
+                                  priorityFilter,
+                                  const SizedBox(height: 10),
+                                  departmentFilter,
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: statusFilter),
+                                const SizedBox(width: 10),
+                                Expanded(child: priorityFilter),
+                                const SizedBox(width: 10),
+                                Expanded(child: departmentFilter),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _buildBody(filteredArchives, l10n),
+                ),
+              ],
             ),
           ),
         ),

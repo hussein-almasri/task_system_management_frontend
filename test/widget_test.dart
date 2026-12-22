@@ -703,7 +703,7 @@ class _TestTaskRepository implements TaskManagementRepository {
       throw UnimplementedError();
 
   @override
-  Future<ManagedTask> forceArchiveTask(int id) =>
+  Future<void> forceArchiveTask(int id) =>
       throw UnimplementedError();
 }
 

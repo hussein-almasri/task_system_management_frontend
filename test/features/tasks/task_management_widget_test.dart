@@ -15,6 +15,8 @@ import 'package:task_system_management_frontend/features/tasks/screens/task_assi
 import 'package:task_system_management_frontend/features/tasks/screens/task_details_screen.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_form_screen.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_list_screen.dart';
+import 'package:task_system_management_frontend/features/tasks/screens/task_trash_screen.dart';
+import 'package:task_system_management_frontend/features/tasks/screens/task_archive_list_screen.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
@@ -416,10 +418,98 @@ void main() {
     expect(find.text('Jordan Employee'), findsOneWidget);
     expect(find.text('Morgan Employee'), findsNothing);
   });
+
+  testWidgets('trash screen renders without overflow on narrow screen', (
+    tester,
+  ) async {
+    _useNarrowViewport(tester);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskTrashScreen(
+          user: _admin,
+          repository: _TaskRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Should render without layout overflow
+    expect(find.byType(TaskTrashScreen), findsOneWidget);
+    expect(find.text('Deleted Tasks'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('trash screen hides filters for employee on narrow screen', (
+    tester,
+  ) async {
+    _useNarrowViewport(tester);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskTrashScreen(
+          user: _employee,
+          repository: _TaskRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskTrashScreen), findsOneWidget);
+    expect(find.text('Deleted Tasks'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('archive list screen renders without overflow on narrow screen', (
+    tester,
+  ) async {
+    _useNarrowViewport(tester);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveListScreen(
+          user: _admin,
+          repository: _TaskRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskArchiveListScreen), findsOneWidget);
+    expect(find.text('Archives'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('archive list screen hides filters for employee on narrow screen', (
+    tester,
+  ) async {
+    _useNarrowViewport(tester);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveListScreen(
+          user: _employee,
+          repository: _TaskRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskArchiveListScreen), findsOneWidget);
+    expect(find.text('Archives'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
 }
 
 void _useTallViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+void _useNarrowViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -744,7 +834,7 @@ class _TaskRepository implements TaskManagementRepository {
       throw UnimplementedError();
 
   @override
-  Future<ManagedTask> forceArchiveTask(int id) =>
+  Future<void> forceArchiveTask(int id) =>
       throw UnimplementedError();
 }
 

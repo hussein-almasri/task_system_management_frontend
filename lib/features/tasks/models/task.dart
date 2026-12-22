@@ -448,15 +448,15 @@ class Archive {
     priority: _readString(json['priority'], 'archive.priority'),
     dueDate: _readDateTime(json['due_date'], 'archive.due_date'),
     sourceCreatedBy: _readInt(json['source_created_by'], 'archive.source_created_by'),
-    creatorName: _readString(json['creator_name'], 'archive.creator_name'),
+    creatorName: _readOptionalString(json['creator']?['name'], 'archive.creator.name') ?? '',
     sourceDepartmentId: _readOptionalInt(json['source_department_id'], 'archive.source_department_id'),
     departmentName: _readString(json['department_name'], 'archive.department_name'),
     taskCreatedAt: _readDateTime(json['task_created_at'], 'archive.task_created_at'),
     taskUpdatedAt: _readDateTime(json['task_updated_at'], 'archive.task_updated_at'),
     taskDeletedAt: _readDateTime(json['task_deleted_at'], 'archive.task_deleted_at'),
     archiverUserId: _readInt(json['archiver_user_id'], 'archive.archiver_user_id'),
-    archiverName: _readString(json['archiver_name'], 'archive.archiver_name'),
-    archiverRole: _readString(json['archiver_role'], 'archive.archiver_role'),
+    archiverName: _readOptionalString(json['archiver']?['name'], 'archive.archiver.name') ?? '',
+    archiverRole: _readOptionalString(json['archiver']?['role'], 'archive.archiver.role') ?? '',
     archivedAt: _readDateTime(json['archived_at'], 'archive.archived_at'),
     history: _readArchiveHistory(json['history']),
     assignments: _readArchiveAssignments(json['assignments']),
@@ -644,7 +644,7 @@ class ArchiveDetail {
   final List<ArchiveAttachment> loadedAttachments;
 
   factory ArchiveDetail.fromJson(Map<String, dynamic> json) => ArchiveDetail(
-    archive: Archive.fromJson(json['archive']),
+    archive: Archive.fromJson(json),
     loadedHistory: _readArchiveHistory(json['history']),
     loadedAssignments: _readArchiveAssignments(json['assignments']),
     loadedComments: _readArchiveComments(json['comments']),

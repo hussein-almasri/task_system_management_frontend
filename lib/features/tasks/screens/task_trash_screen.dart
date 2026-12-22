@@ -225,114 +225,128 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
               ],
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(kToolbarHeight),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    labelText: l10n.searchTasks,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: l10n.clearSearch,
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.close),
-                          ),
-                  ),
-                  onChanged: (_) {
-                    if (_debounce?.isActive ?? false) _debounce!.cancel();
-                    _debounce = Timer(const Duration(milliseconds: 500), () {
-                      unawaited(_load());
-                    });
-                  },
-                ),
-                const SizedBox(height: 8),
-                if (_canManageTasks(widget.user)) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<TaskStatus?>(
-                          initialValue: _statusFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.statusLabel,
-                          ),
-                          items: [
-                            DropdownMenuItem<TaskStatus?>(
-                              value: null,
-                              child: Text(l10n.allStatuses),
-                            ),
-                            ...TaskStatus.values.map(
-                              (status) => DropdownMenuItem<TaskStatus?>(
-                                value: status,
-                                child: Text(
-                                  switch (status) {
-                                    TaskStatus.pending => l10n.pending,
-                                    TaskStatus.inProgress => l10n.inProgress,
-                                    TaskStatus.onHold => l10n.onHold,
-                                    TaskStatus.completed => l10n.completed,
-                                    TaskStatus.cancelled => l10n.cancelled,
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _statusFilter = value),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<TaskPriority?>(
-                          initialValue: _priorityFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.priorityLabel,
-                          ),
-                          items: [
-                            DropdownMenuItem<TaskPriority?>(
-                              value: null,
-                              child: Text(l10n.allPriorities),
-                            ),
-                            ...TaskPriority.values.map(
-                              (priority) => DropdownMenuItem<TaskPriority?>(
-                                value: priority,
-                                child: Text(
-                                  switch (priority) {
-                                    TaskPriority.low => l10n.low,
-                                    TaskPriority.medium => l10n.medium,
-                                    TaskPriority.high => l10n.high,
-                                    TaskPriority.urgent => l10n.urgent,
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _priorityFilter = value),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
-            child: Expanded(
-              child: _buildBody(filteredTasks, l10n),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          labelText: l10n.searchTasks,
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.clearSearch,
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                  icon: const Icon(Icons.close),
+                                ),
+                        ),
+                        onChanged: (_) {
+                          if (_debounce?.isActive ?? false) _debounce!.cancel();
+                          _debounce = Timer(const Duration(milliseconds: 500), () {
+                            unawaited(_load());
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      if (_canManageTasks(widget.user)) ...[
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final statusFilter = DropdownButtonFormField<TaskStatus?>(
+                              initialValue: _statusFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.statusLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<TaskStatus?>(
+                                  value: null,
+                                  child: Text(l10n.allStatuses),
+                                ),
+                                ...TaskStatus.values.map(
+                                  (status) => DropdownMenuItem<TaskStatus?>(
+                                    value: status,
+                                    child: Text(
+                                      switch (status) {
+                                        TaskStatus.pending => l10n.pending,
+                                        TaskStatus.inProgress => l10n.inProgress,
+                                        TaskStatus.onHold => l10n.onHold,
+                                        TaskStatus.completed => l10n.completed,
+                                        TaskStatus.cancelled => l10n.cancelled,
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _statusFilter = value),
+                            );
+                            final priorityFilter = DropdownButtonFormField<TaskPriority?>(
+                              initialValue: _priorityFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.priorityLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<TaskPriority?>(
+                                  value: null,
+                                  child: Text(l10n.allPriorities),
+                                ),
+                                ...TaskPriority.values.map(
+                                  (priority) => DropdownMenuItem<TaskPriority?>(
+                                    value: priority,
+                                    child: Text(
+                                      switch (priority) {
+                                        TaskPriority.low => l10n.low,
+                                        TaskPriority.medium => l10n.medium,
+                                        TaskPriority.high => l10n.high,
+                                        TaskPriority.urgent => l10n.urgent,
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _priorityFilter = value),
+                            );
+                            if (constraints.maxWidth < 430) {
+                              return Column(
+                                children: [
+                                  statusFilter,
+                                  const SizedBox(height: 10),
+                                  priorityFilter,
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: statusFilter),
+                                const SizedBox(width: 10),
+                                Expanded(child: priorityFilter),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _buildBody(filteredTasks, l10n),
+                ),
+              ],
             ),
           ),
         ),

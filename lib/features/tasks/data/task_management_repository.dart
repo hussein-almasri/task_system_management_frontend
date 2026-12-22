@@ -65,7 +65,7 @@ abstract interface class TaskManagementRepository {
   });
   Future<ArchiveDetail> getArchiveDetail(int archiveId);
   Future<ManagedTask> restoreTask(int id);
-  Future<ManagedTask> forceArchiveTask(int id);
+  Future<void> forceArchiveTask(int id);
 }
 
 class LaravelTaskManagementRepository implements TaskManagementRepository {
@@ -299,9 +299,10 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
   }
 
   @override
-  Future<ManagedTask> forceArchiveTask(int id) async {
-    final response = await _api.delete(ApiEndpoints.taskForceArchive(id));
-    return ManagedTask.fromJson(_readResource(response.data, 'task'));
+  Future<void> forceArchiveTask(int id) async {
+    await _api.delete(ApiEndpoints.taskForceArchive(id));
+    // Backend returns archive metadata (archive_id, archived_at), not a task.
+    // The return value is not used by callers; the UI refreshes via _load().
   }
 
   static List<T> _readCollection<T>(
