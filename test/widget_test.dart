@@ -554,6 +554,9 @@ class _TestDepartmentRepository implements DepartmentRepository {
     required String name,
     required String? description,
   }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteDepartment({required int id}) => throw UnimplementedError();
 }
 
 ManagedTask _dashboardTask({

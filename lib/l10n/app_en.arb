@@ -677,5 +677,10 @@
   "archiveAttachmentAttempts": "Attempts",
   "archiveAttemptedAt": "Attempted at",
   "archiveCompletedAt": "Completed at",
-  "noMoreItems": "No more items"
+  "noMoreItems": "No more items",
+  "deleteDepartment": "Delete department",
+  "deleteDepartmentConfirm": "Are you sure you want to delete this department?",
+  "departmentDeleted": "Department deleted successfully.",
+  "employeesCountLabel": "Employees",
+  "tasksCountLabel": "Tasks"
 }

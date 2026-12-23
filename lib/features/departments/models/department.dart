@@ -5,6 +5,8 @@ class Department {
     this.description,
     this.createdAt,
     this.updatedAt,
+    this.employeesCount = 0,
+    this.tasksCount = 0,
   });
 
   final int id;
@@ -12,6 +14,8 @@ class Department {
   final String? description;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final int employeesCount;
+  final int tasksCount;
 
   factory Department.fromJson(Map<String, dynamic> json) {
     return Department(
@@ -23,8 +27,21 @@ class Department {
       ),
       createdAt: _readDateTime(json['created_at'], 'department.created_at'),
       updatedAt: _readDateTime(json['updated_at'], 'department.updated_at'),
+      employeesCount: _readOptionalInt(
+        json['employees_count'],
+        'department.employees_count',
+      ) ?? 0,
+      tasksCount: _readOptionalInt(
+        json['tasks_count'],
+        'department.tasks_count',
+      ) ?? 0,
     );
   }
+}
+
+int? _readOptionalInt(Object? value, String field) {
+  if (value == null) return null;
+  return _readInt(value, field);
 }
 
 int _readInt(Object? value, String field) {

@@ -394,7 +394,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteCommentTooltip => 'Delete comment';
 
   @override
-  String get deleteCommentConfirm => 'Are you sure you want to delete this comment?';
+  String get deleteCommentConfirm =>
+      'Are you sure you want to delete this comment?';
 
   @override
   String get commentUpdated => 'Comment updated.';
@@ -1362,4 +1363,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMoreItems => 'No more items';
+
+  @override
+  String get deleteDepartment => 'Delete department';
+
+  @override
+  String get deleteDepartmentConfirm =>
+      'Are you sure you want to delete this department?';
+
+  @override
+  String get departmentDeleted => 'Department deleted successfully.';
+
+  @override
+  String get employeesCountLabel => 'Employees';
+
+  @override
+  String get tasksCountLabel => 'Tasks';
 }

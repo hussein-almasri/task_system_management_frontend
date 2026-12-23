@@ -249,6 +249,8 @@ class _DepartmentRepository implements DepartmentRepository {
   int listCalls = 0;
   int detailCalls = 0;
   int createCalls = 0;
+  int deleteCalls = 0;
+  int? deletedId;
   int? updatedId;
   String? updatedName;
   String? updatedDescription;
@@ -294,5 +296,12 @@ class _DepartmentRepository implements DepartmentRepository {
     updatedName = name;
     updatedDescription = description;
     return Department(id: id, name: name, description: description);
+  }
+
+  @override
+  Future<void> deleteDepartment({required int id}) async {
+    deleteCalls++;
+    deletedId = id;
+    departments.removeWhere((department) => department.id == id);
   }
 }

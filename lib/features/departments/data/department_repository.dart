@@ -14,6 +14,7 @@ abstract interface class DepartmentRepository {
     required String name,
     required String? description,
   });
+  Future<void> deleteDepartment({required int id});
 }
 
 class LaravelDepartmentRepository implements DepartmentRepository {
@@ -64,6 +65,11 @@ class LaravelDepartmentRepository implements DepartmentRepository {
       data: {'name': name, 'description': description},
     );
     return Department.fromJson(_readResource(response.data));
+  }
+
+  @override
+  Future<void> deleteDepartment({required int id}) async {
+    await _api.delete(ApiEndpoints.department(id));
   }
 
   static Map<String, dynamic> _readResource(Object? response) {

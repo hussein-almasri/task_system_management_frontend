@@ -35,6 +35,7 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
   List<Department> _departments = const [];
   bool _isLoading = true;
   String? _errorMessage;
+  bool _isDeleting = false;
 
   @override
   void initState() {
@@ -133,6 +134,90 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
     }
   }
 
+  Future<void> _confirmDeleteDepartment(Department department) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).deleteDepartment),
+        content: Text(
+          '${AppLocalizations.of(context).deleteDepartmentConfirm} "${department.name}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: _isDeleting ? null : () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context).delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _deleteDepartment(department);
+    }
+  }
+
+  Future<void> _deleteDepartment(Department department) async {
+    setState(() {
+      _isDeleting = true;
+    });
+    try {
+      await widget.repository.deleteDepartment(id: department.id);
+      if (mounted) {
+        await _load();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).departmentDeleted,
+            ),
+          ),
+        );
+      }
+    } on ApiException catch (exception) {
+      if (exception.statusCode == 401) {
+        unawaited(widget.onLogout());
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exception.fieldErrors.isNotEmpty
+                  ? exception.fieldErrors.values.first.first
+                  : exception.message,
+            ),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(exception.message),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(exception.message),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isDeleting = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.user.role != AppRole.admin) {
@@ -227,6 +312,7 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
                             (department) => _DepartmentCard(
                               department: department,
                               onTap: () => _openDepartment(department),
+                              onDelete: () => _confirmDeleteDepartment(department),
                             ),
                           ),
                       ],
@@ -240,10 +326,15 @@ class _DepartmentListScreenState extends State<DepartmentListScreen> {
 }
 
 class _DepartmentCard extends StatelessWidget {
-  const _DepartmentCard({required this.department, required this.onTap});
+  const _DepartmentCard({
+    required this.department,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   final Department department;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -262,20 +353,43 @@ class _DepartmentCard extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        subtitle:
-            department.description == null ||
-                department.description!.trim().isEmpty
-            ? null
-            : Text(
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (department.description != null &&
+                department.description!.trim().isNotEmpty)
+              Text(
                 department.description!,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-        trailing: Icon(
-          Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left
-              : Icons.chevron_right,
-          color: AppTheme.mutedText,
+            Text(
+              '${AppLocalizations.of(context).employeesCountLabel}: ${department.employeesCount}  ·  ${AppLocalizations.of(context).tasksCountLabel}: ${department.tasksCount}',
+              style: TextStyle(
+                color: AppTheme.mutedText,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: AppLocalizations.of(context).deleteDepartment,
+              onPressed: onDelete,
+              icon: const Icon(
+                Icons.delete_outline,
+                color: AppTheme.error,
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left
+                  : Icons.chevron_right,
+              color: AppTheme.mutedText,
+            ),
+          ],
         ),
       ),
     );

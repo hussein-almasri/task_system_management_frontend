@@ -2569,6 +2569,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No more items'**
   String get noMoreItems;
+
+  /// No description provided for @deleteDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete department'**
+  String get deleteDepartment;
+
+  /// No description provided for @deleteDepartmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this department?'**
+  String get deleteDepartmentConfirm;
+
+  /// No description provided for @departmentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Department deleted successfully.'**
+  String get departmentDeleted;
+
+  /// No description provided for @employeesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get employeesCountLabel;
+
+  /// No description provided for @tasksCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksCountLabel;
 }
 
 class _AppLocalizationsDelegate

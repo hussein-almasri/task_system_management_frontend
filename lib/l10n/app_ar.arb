@@ -676,5 +676,10 @@
   "archiveAttachmentAttempts": "المحاولات",
   "archiveAttemptedAt": "المحاولة في",
   "archiveCompletedAt": "تم الانتهاء في",
-  "noMoreItems": "لا توجد عناصر إضافية"
+  "noMoreItems": "لا توجد عناصر إضافية",
+  "deleteDepartment": "حذف القسم",
+  "deleteDepartmentConfirm": "هل أنت متأكد من حذف هذا القسم؟",
+  "departmentDeleted": "تم حذف القسم بنجاح.",
+  "employeesCountLabel": "الموظفون",
+  "tasksCountLabel": "المهام"
 }

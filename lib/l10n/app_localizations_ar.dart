@@ -1341,4 +1341,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMoreItems => 'لا توجد عناصر إضافية';
+
+  @override
+  String get deleteDepartment => 'حذف القسم';
+
+  @override
+  String get deleteDepartmentConfirm => 'هل أنت متأكد من حذف هذا القسم؟';
+
+  @override
+  String get departmentDeleted => 'تم حذف القسم بنجاح.';
+
+  @override
+  String get employeesCountLabel => 'الموظفون';
+
+  @override
+  String get tasksCountLabel => 'المهام';
 }
