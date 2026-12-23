@@ -12,6 +12,7 @@ import 'package:task_system_management_frontend/features/auth/data/auth_reposito
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/dashboard/models/dashboard_activity.dart';
 import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
 import 'package:task_system_management_frontend/features/departments/models/department.dart';
 import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
@@ -785,6 +786,9 @@ class _TestDashboardRepository implements AdminDashboardRepository {
 
   @override
   Future<int> fetchDepartmentCount() async => departmentCount;
+
+  @override
+  Future<List<DashboardActivity>> fetchRecentActivities() async => const [];
 }
 
 class _TestNotificationsRepository implements NotificationsRepository {

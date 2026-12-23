@@ -218,12 +218,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get remove;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -2635,6 +2629,91 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed at'**
   String get completedAt;
+
+  /// No description provided for @recentActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Activities'**
+  String get recentActivities;
+
+  /// No description provided for @recentActivitiesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent activities'**
+  String get recentActivitiesEmpty;
+
+  /// No description provided for @activityCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created task'**
+  String get activityCreated;
+
+  /// No description provided for @activityUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated task'**
+  String get activityUpdated;
+
+  /// No description provided for @activityStatusChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed status'**
+  String get activityStatusChanged;
+
+  /// No description provided for @activityDueDateChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed due date'**
+  String get activityDueDateChanged;
+
+  /// No description provided for @activityPriorityChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed priority'**
+  String get activityPriorityChanged;
+
+  /// No description provided for @activityDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted task'**
+  String get activityDeleted;
+
+  /// No description provided for @activityRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored task'**
+  String get activityRestored;
+
+  /// No description provided for @activityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityUnknown;
+
+  /// No description provided for @activityBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by'**
+  String get activityBy;
+
+  /// No description provided for @activityOnTask.
+  ///
+  /// In en, this message translates to:
+  /// **'on task'**
+  String get activityOnTask;
+
+  /// No description provided for @recentActivitiesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load recent activities'**
+  String get recentActivitiesFailed;
+
+  /// No description provided for @retryActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry activities'**
+  String get retryActivities;
+  String get remove;
 }
 
 class _AppLocalizationsDelegate

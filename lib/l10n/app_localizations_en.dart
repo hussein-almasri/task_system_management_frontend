@@ -70,9 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get remove => 'Remove';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -1399,4 +1396,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completedAt => 'Completed at';
+
+  @override
+  String get recentActivities => 'Recent Activities';
+
+  @override
+  String get recentActivitiesEmpty => 'No recent activities';
+
+  @override
+  String get activityCreated => 'Created task';
+
+  @override
+  String get activityUpdated => 'Updated task';
+
+  @override
+  String get activityStatusChanged => 'Changed status';
+
+  @override
+  String get activityDueDateChanged => 'Changed due date';
+
+  @override
+  String get activityPriorityChanged => 'Changed priority';
+
+  @override
+  String get activityDeleted => 'Deleted task';
+
+  @override
+  String get activityRestored => 'Restored task';
+
+  @override
+  String get activityUnknown => 'Activity';
+
+  @override
+  String get activityBy => 'by';
+
+  @override
+  String get activityOnTask => 'on task';
+
+  @override
+  String get recentActivitiesFailed => 'Failed to load recent activities';
+
+  @override
+  String get retryActivities => 'Retry activities';
+  @override
+  String get remove => 'Remove';
 }

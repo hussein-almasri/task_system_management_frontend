@@ -1,8 +1,10 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../models/dashboard_activity.dart';
 
 abstract interface class AdminDashboardRepository {
   Future<int> fetchDepartmentCount();
+  Future<List<DashboardActivity>> fetchRecentActivities();
 }
 
 class LaravelAdminDashboardRepository implements AdminDashboardRepository {
@@ -48,5 +50,19 @@ class LaravelAdminDashboardRepository implements AdminDashboardRepository {
       }
     }
     return items.length;
+  }
+
+  @override
+  Future<List<DashboardActivity>> fetchRecentActivities() async {
+    final response = await _apiClient.get(ApiEndpoints.dashboardRecentActivities);
+    final body = response.data;
+    if (body is! Map || body['data'] is! List) {
+      throw const FormatException(
+        'The recent activities response did not contain a data list.',
+      );
+    }
+    return (body['data'] as List)
+        .map((item) => DashboardActivity.fromJson(Map<String, dynamic>.from(item)))
+        .toList(growable: false);
   }
 }

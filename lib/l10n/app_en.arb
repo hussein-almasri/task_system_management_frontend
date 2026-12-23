@@ -687,5 +687,20 @@
   "removeAssigneeConfirm": "Are you sure you want to remove this assignee?",
   "cannotRemoveResponsible": "Cannot remove the only responsible assignee. Assign another responsible user first.",
   "assigneeRemoved": "Assignee removed.",
-  "completedAt": "Completed at"
+  "completedAt": "Completed at",
+  "recentActivities": "Recent Activities",
+  "recentActivitiesEmpty": "No recent activities",
+  "activityCreated": "Created task",
+  "activityUpdated": "Updated task",
+  "activityStatusChanged": "Changed status",
+  "activityDueDateChanged": "Changed due date",
+  "activityPriorityChanged": "Changed priority",
+  "activityDeleted": "Deleted task",
+  "activityRestored": "Restored task",
+  "activityUnknown": "Activity",
+  "activityBy": "by",
+  "activityOnTask": "on task",
+  "recentActivitiesFailed": "Failed to load recent activities",
+  "retryActivities": "Retry activities",
+  "remove": "Remove"
 }

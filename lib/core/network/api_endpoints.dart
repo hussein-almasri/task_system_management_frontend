@@ -34,4 +34,6 @@ class ApiEndpoints {
   static String taskAttachmentDownload(int taskId, int attachmentId) =>
       '${taskAttachments(taskId)}/$attachmentId/download';
   static String notificationRead(int id) => '$notifications/$id/read';
+
+  static const dashboardRecentActivities = 'dashboard/recent-activities';
 }

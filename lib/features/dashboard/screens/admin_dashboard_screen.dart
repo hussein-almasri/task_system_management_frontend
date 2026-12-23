@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/admin_dashboard_repository.dart';
+import '../models/dashboard_activity.dart';
 import '../state/admin_dashboard_controller.dart';
 import '../../notifications/data/notifications_repository.dart';
 import '../../users/data/user_management_repository.dart';
@@ -129,7 +130,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             const _EmptyDepartmentsNotice(),
                           ],
                           const SizedBox(height: 14),
-                          const _DashboardAvailabilityNotice(),
+                          _RecentActivitiesSection(
+                            activities: state.recentActivities,
+                            onRetry: _controller.load,
+                          ),
                           const SizedBox(height: 28),
                           AppSectionHeader(
                             title: AppLocalizations.of(context)
@@ -511,32 +515,167 @@ class _EmptyDepartmentsNotice extends StatelessWidget {
   }
 }
 
-class _DashboardAvailabilityNotice extends StatelessWidget {
-  const _DashboardAvailabilityNotice();
+class _RecentActivitiesSection extends StatelessWidget {
+  const _RecentActivitiesSection({
+    required this.activities,
+    required this.onRetry,
+  });
+
+  final List<DashboardActivity> activities;
+  final Future<void> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppTheme.informationBackground,
       child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.info_outline, color: AppTheme.navyLight),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context).fromEnglishSource(
-                  'Some dashboard statistics are not available yet.',
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  AppLocalizations.of(context).recentActivities,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
-                style: TextStyle(color: AppTheme.primaryText, height: 1.45),
-              ),
+                TextButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: Text(AppLocalizations.of(context).retryActivities),
+                ),
+              ],
             ),
+            const SizedBox(height: 12),
+            if (activities.isEmpty)
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.history, size: 48, color: AppTheme.mutedText),
+                      const SizedBox(height: 12),
+                      Text(
+                        AppLocalizations.of(context).recentActivitiesEmpty,
+                        style: TextStyle(color: AppTheme.mutedText),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              ...activities.map((activity) => _ActivityItem(activity: activity)),
           ],
         ),
       ),
     );
+  }
+}
+
+class _ActivityItem extends StatelessWidget {
+  const _ActivityItem({required this.activity});
+
+  final DashboardActivity activity;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final actionText = _localizeAction(activity.action, l10n);
+    final userName = activity.user?.name ?? l10n.activityUnknown;
+    final taskTitle = activity.task?.title;
+    final timeText = activity.createdAt != null
+        ? intl.DateFormat.yMMMd().add_jm()
+            .format(activity.createdAt!.toLocal())
+        : '';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            _activityIcon(activity.action),
+            size: 20,
+            color: AppTheme.navyLight,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$userName ${l10n.activityBy} ',
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: actionText,
+                        style: const TextStyle(
+                          color: AppTheme.secondaryText,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (taskTitle != null)
+                        TextSpan(
+                          text: ' ${l10n.activityOnTask} "$taskTitle"',
+                          style: const TextStyle(
+                            color: AppTheme.secondaryText,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (timeText.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    timeText,
+                    style: TextStyle(
+                      color: AppTheme.mutedText,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _activityIcon(String action) {
+    return switch (action) {
+      'created' => Icons.add_circle_outline,
+      'updated' => Icons.edit,
+      'status_changed' => Icons.sync,
+      'due_date_changed' => Icons.schedule_outlined,
+      'priority_changed' => Icons.flag_outlined,
+      'deleted' => Icons.delete_outline,
+      'restored' => Icons.restore_from_trash_outlined,
+      _ => Icons.history,
+    };
+  }
+
+  String _localizeAction(String action, AppLocalizations l10n) {
+    return switch (action) {
+      'created' => l10n.activityCreated,
+      'updated' => l10n.activityUpdated,
+      'status_changed' => l10n.activityStatusChanged,
+      'due_date_changed' => l10n.activityDueDateChanged,
+      'priority_changed' => l10n.activityPriorityChanged,
+      'deleted' => l10n.activityDeleted,
+      'restored' => l10n.activityRestored,
+      _ => l10n.activityUnknown,
+    };
   }
 }
 

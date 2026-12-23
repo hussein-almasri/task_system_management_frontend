@@ -70,9 +70,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get remove => 'إزالة';
-
-  @override
   String get save => 'حفظ';
 
   @override
@@ -1375,4 +1372,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get completedAt => 'تاريخ الإكمال';
+
+  @override
+  String get recentActivities => 'الأنشطة الأخيرة';
+
+  @override
+  String get recentActivitiesEmpty => 'لا توجد أنشطة حديثة';
+
+  @override
+  String get activityCreated => 'إنشاء مهمة';
+
+  @override
+  String get activityUpdated => 'تحديث مهمة';
+
+  @override
+  String get activityStatusChanged => 'تغيير الحالة';
+
+  @override
+  String get activityDueDateChanged => 'تغيير تاريخ الاستحقاق';
+
+  @override
+  String get activityPriorityChanged => 'تغيير الأولوية';
+
+  @override
+  String get activityDeleted => 'حذف مهمة';
+
+  @override
+  String get activityRestored => 'استعادة مهمة';
+
+  @override
+  String get activityUnknown => 'نشاط';
+
+  @override
+  String get activityBy => 'بواسطة';
+
+  @override
+  String get activityOnTask => 'على المهمة';
+
+  @override
+  String get recentActivitiesFailed => 'فشل في تحميل الأنشطة الأخيرة';
+
+  @override
+  String get retryActivities => 'إعادة تحميل الأنشطة';
+  @override
+  String get remove => 'إزالة';
 }

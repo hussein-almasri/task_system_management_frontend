@@ -686,5 +686,20 @@
   "removeAssigneeConfirm": "هل أنت متأكد من إزالة هذا المكلف؟",
   "cannotRemoveResponsible": "لا يمكن إزالة المسؤول الوحيد. يُرجى تعيين مسؤول آخر أولًا.",
   "assigneeRemoved": "تم إزالة المكلف.",
-  "completedAt": "تاريخ الإكمال"
+  "completedAt": "تاريخ الإكمال",
+  "recentActivities": "الأنشطة الأخيرة",
+  "recentActivitiesEmpty": "لا توجد أنشطة حديثة",
+  "activityCreated": "إنشاء مهمة",
+  "activityUpdated": "تحديث مهمة",
+  "activityStatusChanged": "تغيير الحالة",
+  "activityDueDateChanged": "تغيير تاريخ الاستحقاق",
+  "activityPriorityChanged": "تغيير الأولوية",
+  "activityDeleted": "حذف مهمة",
+  "activityRestored": "استعادة مهمة",
+  "activityUnknown": "نشاط",
+  "activityBy": "بواسطة",
+  "activityOnTask": "على المهمة",
+  "recentActivitiesFailed": "فشل في تحميل الأنشطة الأخيرة",
+  "retryActivities": "إعادة تحميل الأنشطة",
+  "remove": "إزالة"
 }

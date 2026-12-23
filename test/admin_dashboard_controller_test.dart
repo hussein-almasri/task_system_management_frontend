@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/dashboard/models/dashboard_activity.dart';
 import 'package:task_system_management_frontend/features/dashboard/state/admin_dashboard_controller.dart';
 
 void main() {
@@ -40,6 +41,9 @@ class _RetryRepository implements AdminDashboardRepository {
     }
     return 3;
   }
+
+  @override
+  Future<List<DashboardActivity>> fetchRecentActivities() async => const [];
 }
 
 class _ErrorRepository implements AdminDashboardRepository {
@@ -49,4 +53,7 @@ class _ErrorRepository implements AdminDashboardRepository {
 
   @override
   Future<int> fetchDepartmentCount() => Future.error(error);
+
+  @override
+  Future<List<DashboardActivity>> fetchRecentActivities() => Future.error(error);
 }
