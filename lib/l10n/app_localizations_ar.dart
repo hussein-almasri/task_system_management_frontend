@@ -382,6 +382,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postComment => 'إضافة تعليق';
 
   @override
+  String get editComment => 'تعديل التعليق';
+
+  @override
+  String get editCommentTooltip => 'تعديل التعليق';
+
+  @override
+  String get deleteComment => 'حذف التعليق';
+
+  @override
+  String get deleteCommentTooltip => 'حذف التعليق';
+
+  @override
+  String get deleteCommentConfirm => 'هل أنت متأكد من حذف هذا التعليق؟';
+
+  @override
+  String get commentUpdated => 'تم تحديث التعليق.';
+
+  @override
+  String get commentDeleted => 'تم حذف التعليق.';
+
+  @override
+  String get enterComment => 'أدخل تعليقًا.';
+
+  @override
+  String get commentText => 'التعليق';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
   String get attachments => 'المرفقات';
 
   @override

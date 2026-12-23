@@ -62,6 +62,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
         _isLoading = false;
       });
     } on ApiException catch (exception) {
+      debugPrint('ArchiveDetail ApiException: message=${exception.message}, statusCode=${exception.statusCode}');
       _handleSessionExpiry(exception);
       if (!mounted) return;
       setState(() {
@@ -73,15 +74,24 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
         _isLoading = false;
       });
     } on AppException catch (exception) {
+      debugPrint('ArchiveDetail AppException: message=${exception.message}');
       if (!mounted) return;
       setState(() {
         _errorMessage = localizedError(context, exception.message);
         _isLoading = false;
       });
     } on FormatException catch (exception) {
+      debugPrint('ArchiveDetail FormatException: message=${exception.message}');
       if (!mounted) return;
       setState(() {
         _errorMessage = localizedError(context, exception.message);
+        _isLoading = false;
+      });
+    } catch (exception, stackTrace) {
+      debugPrint('ArchiveDetail unexpected exception: $exception\n$stackTrace');
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = localizedError(context, exception.toString());
         _isLoading = false;
       });
     }

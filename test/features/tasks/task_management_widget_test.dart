@@ -499,6 +499,190 @@ void main() {
     expect(find.text('Archives'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });
+
+  testWidgets('admin sees edit and delete options on their own comment', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(1)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 1,
+          comment: 'Admin comment',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 1, name: 'Amina Admin'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Admin comment'), findsOneWidget);
+    expect(find.byTooltip('Edit comment'), findsOneWidget);
+    expect(find.byTooltip('Delete comment'), findsOneWidget);
+  });
+
+  testWidgets('employee sees edit and delete options on their own comment', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 13,
+          comment: 'Employee comment',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 13, name: 'Jordan Employee'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Employee comment'), findsOneWidget);
+    expect(find.byTooltip('Edit comment'), findsOneWidget);
+    expect(find.byTooltip('Delete comment'), findsOneWidget);
+  });
+
+  testWidgets('employee does not see edit and delete options on another user comment', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 1,
+          comment: 'Admin comment',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 1, name: 'Amina Admin'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Admin comment'), findsOneWidget);
+    expect(find.byTooltip('Edit comment'), findsNothing);
+    expect(find.byTooltip('Delete comment'), findsNothing);
+  });
+
+  testWidgets('editing a comment updates the displayed text', (tester) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 13,
+          comment: 'Original comment',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 13, name: 'Jordan Employee'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Original comment'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit comment').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'Updated comment');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Updated comment'), findsOneWidget);
+    expect(find.text('Original comment'), findsNothing);
+    expect(repository.updateCommentCalls, 1);
+    expect(repository.lastUpdatedCommentId, 1);
+    expect(repository.lastUpdatedCommentText, 'Updated comment');
+  });
+
+  testWidgets('deleting a comment removes it from the list', (tester) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      comments: [
+        TaskComment(
+          id: 1,
+          taskId: 42,
+          userId: 13,
+          comment: 'To be deleted',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskCommentAuthor(id: 13, name: 'Jordan Employee'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('To be deleted'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete comment').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('To be deleted'), findsNothing);
+    expect(find.text('No comments yet.'), findsOneWidget);
+    expect(repository.deleteCommentCalls, 1);
+    expect(repository.lastDeletedCommentId, 1);
+  });
 }
 
 void _useTallViewport(WidgetTester tester) {
@@ -690,6 +874,11 @@ class _TaskRepository implements TaskManagementRepository {
   TaskStatus? updatedStatus;
   List<int>? assignedUserIds;
   int? responsibleUserId;
+  int updateCommentCalls = 0;
+  int deleteCommentCalls = 0;
+  int? lastUpdatedCommentId;
+  String? lastUpdatedCommentText;
+  int? lastDeletedCommentId;
 
   @override
   Future<List<ManagedTask>> getTasks() async {
@@ -733,6 +922,48 @@ class _TaskRepository implements TaskManagementRepository {
     );
     comments.add(created);
     return created;
+  }
+
+  @override
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  }) async {
+    updateCommentCalls++;
+    lastUpdatedCommentId = commentId;
+    lastUpdatedCommentText = comment;
+    final index = comments.indexWhere((c) => c.id == commentId);
+    if (index != -1) {
+      final updated = TaskComment(
+        id: commentId,
+        taskId: taskId,
+        userId: comments[index].userId,
+        comment: comment,
+        createdAt: comments[index].createdAt,
+        user: comments[index].user,
+      );
+      comments[index] = updated;
+      return updated;
+    }
+    final created = TaskComment(
+      id: commentId,
+      taskId: taskId,
+      userId: 13,
+      comment: comment,
+    );
+    comments.add(created);
+    return created;
+  }
+
+  @override
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  }) async {
+    deleteCommentCalls++;
+    lastDeletedCommentId = commentId;
+    comments.removeWhere((c) => c.id == commentId);
   }
 
   @override

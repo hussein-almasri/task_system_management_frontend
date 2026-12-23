@@ -705,6 +705,21 @@ class _TestTaskRepository implements TaskManagementRepository {
   @override
   Future<void> forceArchiveTask(int id) =>
       throw UnimplementedError();
+
+  @override
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  }) =>
+      throw UnimplementedError();
 }
 
 AuthUser _adminUser() {

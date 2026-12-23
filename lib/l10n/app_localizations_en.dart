@@ -382,6 +382,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postComment => 'Post comment';
 
   @override
+  String get editComment => 'Edit comment';
+
+  @override
+  String get editCommentTooltip => 'Edit comment';
+
+  @override
+  String get deleteComment => 'Delete comment';
+
+  @override
+  String get deleteCommentTooltip => 'Delete comment';
+
+  @override
+  String get deleteCommentConfirm => 'Are you sure you want to delete this comment?';
+
+  @override
+  String get commentUpdated => 'Comment updated.';
+
+  @override
+  String get commentDeleted => 'Comment deleted.';
+
+  @override
+  String get enterComment => 'Enter a comment.';
+
+  @override
+  String get commentText => 'Comment';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
   String get attachments => 'Attachments';
 
   @override

@@ -26,6 +26,8 @@ class ApiEndpoints {
   static String taskAssignments(int id) => '${task(id)}/assignments';
   static String taskHistory(int id) => '${task(id)}/history';
   static String taskComments(int id) => '${task(id)}/comments';
+  static String taskComment(int taskId, int commentId) =>
+      '${taskComments(taskId)}/$commentId';
   static String taskAttachments(int id) => '${task(id)}/attachments';
   static String taskAttachmentDownload(int taskId, int attachmentId) =>
       '${taskAttachments(taskId)}/$attachmentId/download';

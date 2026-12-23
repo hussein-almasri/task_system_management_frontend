@@ -43,6 +43,7 @@ class TaskDetailsScreen extends StatefulWidget {
 class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   final _commentFormKey = GlobalKey<FormState>();
   final _commentController = TextEditingController();
+  final _editCommentController = TextEditingController();
   ManagedTask? _task;
   List<TaskHistoryEntry> _history = const [];
   List<TaskComment> _comments = const [];
@@ -54,6 +55,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   bool _isLoadingAttachments = true;
   bool _isPostingComment = false;
   bool _isUploadingAttachment = false;
+  bool _isUpdatingComment = false;
+  int? _deletingCommentId;
   bool _collaborationAccessDenied = false;
   int? _downloadingAttachmentId;
   double? _uploadProgress;
@@ -62,6 +65,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   String? _commentsError;
   String? _attachmentsError;
   String? _commentApiError;
+  String? _editCommentError;
   bool _logoutForExpiredSessionStarted = false;
 
   @override
@@ -73,6 +77,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   @override
   void dispose() {
     _commentController.dispose();
+    _editCommentController.dispose();
     super.dispose();
   }
 
@@ -267,6 +272,164 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     } finally {
       if (mounted) {
         setState(() => _isPostingComment = false);
+      }
+    }
+  }
+
+  bool _canEditOrDeleteComment(TaskComment comment) {
+    if (widget.user.role == AppRole.admin) {
+      return true;
+    }
+    return comment.userId == widget.user.id;
+  }
+
+  Future<void> _editComment(TaskComment comment) async {
+    if (!_canEditOrDeleteComment(comment)) {
+      return;
+    }
+    _editCommentController.text = comment.comment;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).editComment),
+        content: TextFormField(
+          controller: _editCommentController,
+          maxLines: 3,
+          maxLength: 2000,
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).commentText,
+            errorText: _editCommentError,
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return AppLocalizations.of(context).enterComment;
+            }
+            return null;
+          },
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: _isUpdatingComment
+                ? null
+                : () {
+                    if (_editCommentController.text.trim().isEmpty) {
+                      setState(() {
+                        _editCommentError =
+                            AppLocalizations.of(context).enterComment;
+                      });
+                      return;
+                    }
+                    Navigator.pop(context, true);
+                  },
+            child: Text(AppLocalizations.of(context).save),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _performUpdateComment(comment);
+    }
+  }
+
+  Future<void> _performUpdateComment(TaskComment comment) async {
+    final trimmed = _editCommentController.text.trim();
+    setState(() {
+      _isUpdatingComment = true;
+      _editCommentError = null;
+    });
+    try {
+      await widget.repository.updateComment(
+        taskId: widget.taskId,
+        commentId: comment.id,
+        comment: trimmed,
+      );
+      _editCommentController.clear();
+      if (mounted) {
+        await _loadComments();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).commentUpdated),
+          ),
+        );
+      }
+    } on ApiException catch (exception) {
+      _handleSessionExpiry(exception);
+      if (mounted) {
+        setState(() {
+          _editCommentError = exception.message;
+        });
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isUpdatingComment = false);
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteComment(TaskComment comment) async {
+    if (!_canEditOrDeleteComment(comment)) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).deleteComment),
+        content: Text(AppLocalizations.of(context).deleteCommentConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context).delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _performDeleteComment(comment);
+    }
+  }
+
+  Future<void> _performDeleteComment(TaskComment comment) async {
+    setState(() {
+      _deletingCommentId = comment.id;
+    });
+    try {
+      await widget.repository.deleteComment(
+        taskId: widget.taskId,
+        commentId: comment.id,
+      );
+      if (mounted) {
+        await _loadComments();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).commentDeleted),
+          ),
+        );
+      }
+    } on ApiException catch (exception) {
+      _handleSessionExpiry(exception);
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        _showError(exception.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _deletingCommentId = null);
       }
     }
   }
@@ -843,6 +1006,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   }
 
   Widget _buildComment(TaskComment comment) {
+    final canManage = _canEditOrDeleteComment(comment);
+    final isDeleting = _deletingCommentId == comment.id;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
@@ -872,6 +1037,33 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           ],
         ),
       ),
+      trailing: canManage
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: AppLocalizations.of(context).editCommentTooltip,
+                  onPressed: _isUpdatingComment || isDeleting
+                      ? null
+                      : () => _editComment(comment),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  tooltip: AppLocalizations.of(context).deleteCommentTooltip,
+                  onPressed: _isUpdatingComment || isDeleting
+                      ? null
+                      : () => _confirmDeleteComment(comment),
+                  icon: isDeleting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.delete_outline),
+                ),
+              ],
+            )
+          : null,
     );
   }
 

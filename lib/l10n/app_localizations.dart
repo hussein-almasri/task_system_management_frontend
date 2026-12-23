@@ -806,6 +806,66 @@ abstract class AppLocalizations {
   /// **'Post comment'**
   String get postComment;
 
+  /// No description provided for @editComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get editComment;
+
+  /// No description provided for @editCommentTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get editCommentTooltip;
+
+  /// No description provided for @deleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get deleteComment;
+
+  /// No description provided for @deleteCommentTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get deleteCommentTooltip;
+
+  /// No description provided for @deleteCommentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this comment?'**
+  String get deleteCommentConfirm;
+
+  /// No description provided for @commentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment updated.'**
+  String get commentUpdated;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted.'**
+  String get commentDeleted;
+
+  /// No description provided for @enterComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a comment.'**
+  String get enterComment;
+
+  /// No description provided for @commentText.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get commentText;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
   /// No description provided for @attachments.
   ///
   /// In en, this message translates to:

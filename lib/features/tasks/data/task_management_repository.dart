@@ -21,6 +21,15 @@ abstract interface class TaskManagementRepository {
     required int taskId,
     required String comment,
   });
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  });
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  });
   Future<List<TaskAttachment>> getAttachments(int taskId);
   Future<TaskAttachment> uploadAttachment({
     required int taskId,
@@ -118,6 +127,27 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
       data: {'comment': comment},
     );
     return TaskComment.fromJson(_readResource(response.data, 'task comment'));
+  }
+
+  @override
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  }) async {
+    final response = await _api.patch(
+      ApiEndpoints.taskComment(taskId, commentId),
+      data: {'comment': comment},
+    );
+    return TaskComment.fromJson(_readResource(response.data, 'task comment'));
+  }
+
+  @override
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  }) async {
+    await _api.delete(ApiEndpoints.taskComment(taskId, commentId));
   }
 
   @override
@@ -328,7 +358,7 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     if (response is Map && response['data'] is Map) {
       return _readObject(response['data'], resourceName);
     }
-    throw FormatException('The $resourceName response has an invalid format.');
+    throw FormatException('The $resourceName response has an invalid format. response=$response');
   }
 
   static Map<String, dynamic> _readObject(Object? value, String field) {
