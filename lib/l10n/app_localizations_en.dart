@@ -70,6 +70,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get remove => 'Remove';
+
+  @override
   String get save => 'Save';
 
   @override
@@ -1379,4 +1382,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasksCountLabel => 'Tasks';
+
+  @override
+  String get removeAssignee => 'Remove assignee';
+
+  @override
+  String get removeAssigneeConfirm =>
+      'Are you sure you want to remove this assignee?';
+
+  @override
+  String get cannotRemoveResponsible =>
+      'Cannot remove the only responsible assignee. Assign another responsible user first.';
+
+  @override
+  String get assigneeRemoved => 'Assignee removed.';
 }

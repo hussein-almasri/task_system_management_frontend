@@ -218,6 +218,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -2599,6 +2605,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tasks'**
   String get tasksCountLabel;
+
+  /// No description provided for @removeAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove assignee'**
+  String get removeAssignee;
+
+  /// No description provided for @removeAssigneeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this assignee?'**
+  String get removeAssigneeConfirm;
+
+  /// No description provided for @cannotRemoveResponsible.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove the only responsible assignee. Assign another responsible user first.'**
+  String get cannotRemoveResponsible;
+
+  /// No description provided for @assigneeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee removed.'**
+  String get assigneeRemoved;
 }
 
 class _AppLocalizationsDelegate

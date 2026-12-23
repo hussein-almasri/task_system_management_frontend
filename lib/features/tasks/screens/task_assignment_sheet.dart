@@ -38,6 +38,8 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
   int? _responsibleUserId;
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _isRemoving = false;
+  int? _removingUserId;
   String? _errorMessage;
   bool _logoutForExpiredSessionStarted = false;
 
@@ -168,6 +170,109 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  bool _canRemoveUser(TaskAssignment assignment) {
+    if (widget.user.role == AppRole.admin || widget.user.role == AppRole.departmentManager) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _confirmRemoveUser(TaskAssignment assignment) async {
+    if (!_canRemoveUser(assignment)) {
+      return;
+    }
+    final isResponsible = assignment.isResponsible;
+    final hasOtherResponsible = _assignments.any(
+      (a) => a.isResponsible && a.userId != assignment.userId,
+    );
+    if (isResponsible && !hasOtherResponsible) {
+      _showError(AppLocalizations.of(context).cannotRemoveResponsible);
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).removeAssignee),
+        content: Text(
+          '${AppLocalizations.of(context).removeAssigneeConfirm} "${assignment.user?.name ?? assignment.userId}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: _isRemoving ? null : () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context).remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _performRemoveUser(assignment);
+    }
+  }
+
+  Future<void> _performRemoveUser(TaskAssignment assignment) async {
+    setState(() {
+      _isRemoving = true;
+      _removingUserId = assignment.userId;
+    });
+    try {
+      await widget.repository.removeUser(
+        taskId: widget.task.id,
+        userId: assignment.userId,
+      );
+      if (mounted) {
+        await _load();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).assigneeRemoved),
+          ),
+        );
+      }
+    } on ApiException catch (exception) {
+      _handleSessionExpiry(exception);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exception.fieldErrors.isNotEmpty
+                  ? exception.fieldErrors.values.first.first
+                  : exception.message,
+            ),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } on AppException catch (exception) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(exception.message),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } on FormatException catch (exception) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(exception.message),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRemoving = false;
+          _removingUserId = null;
+        });
       }
     }
   }
@@ -340,14 +445,26 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
         }
       },
       child: ListView(
-        children: eligibleUsers.map(_buildUserOption).toList(growable: false),
+        children: eligibleUsers
+            .map(
+              (user) {
+                final assignment = _assignments.where(
+                  (a) => a.userId == user.id,
+                ).isNotEmpty
+                    ? _assignments.firstWhere((a) => a.userId == user.id)
+                    : null;
+                return _buildUserOption(user, assignment);
+              },
+            )
+            .toList(growable: false),
       ),
     );
   }
 
-  Widget _buildUserOption(ManagedUser user) {
+  Widget _buildUserOption(ManagedUser user, TaskAssignment? assignment) {
     final selected = _selectedIds.contains(user.id);
-    final isExisting = _existingIds.contains(user.id);
+    final isExisting = assignment != null;
+    final isRemovingThis = _removingUserId == user.id;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Checkbox(
@@ -360,9 +477,28 @@ class _TaskAssignmentSheetState extends State<TaskAssignmentSheet> {
       subtitle: Text(
         '${user.displayEmail} · ${user.departmentName ?? AppLocalizations.of(context).noDepartmentOption}',
       ),
-      trailing: IgnorePointer(
-        ignoring: !selected,
-        child: Radio<int>(value: user.id),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isExisting && _canRemoveUser(assignment))
+            IconButton(
+              tooltip: AppLocalizations.of(context).removeAssignee,
+              onPressed: _isRemoving || isRemovingThis
+                  ? null
+                  : () => _confirmRemoveUser(assignment),
+              icon: isRemovingThis
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.remove_circle_outline, color: AppTheme.error),
+            ),
+          IgnorePointer(
+            ignoring: !selected || isExisting,
+            child: Radio<int>(value: user.id),
+          ),
+        ],
       ),
       onTap: isExisting ? null : () => _toggleUser(user, !selected),
     );

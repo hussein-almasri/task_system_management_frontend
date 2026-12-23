@@ -681,5 +681,9 @@
   "deleteDepartmentConfirm": "هل أنت متأكد من حذف هذا القسم؟",
   "departmentDeleted": "تم حذف القسم بنجاح.",
   "employeesCountLabel": "الموظفون",
-  "tasksCountLabel": "المهام"
+  "tasksCountLabel": "المهام",
+  "removeAssignee": "إزالة المكلف",
+  "removeAssigneeConfirm": "هل أنت متأكد من إزالة هذا المكلف؟",
+  "cannotRemoveResponsible": "لا يمكن إزالة المسؤول الوحيد. يُرجى تعيين مسؤول آخر أولًا.",
+  "assigneeRemoved": "تم إزالة المكلف."
 }

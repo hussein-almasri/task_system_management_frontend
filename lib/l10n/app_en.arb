@@ -682,5 +682,9 @@
   "deleteDepartmentConfirm": "Are you sure you want to delete this department?",
   "departmentDeleted": "Department deleted successfully.",
   "employeesCountLabel": "Employees",
-  "tasksCountLabel": "Tasks"
+  "tasksCountLabel": "Tasks",
+  "removeAssignee": "Remove assignee",
+  "removeAssigneeConfirm": "Are you sure you want to remove this assignee?",
+  "cannotRemoveResponsible": "Cannot remove the only responsible assignee. Assign another responsible user first.",
+  "assigneeRemoved": "Assignee removed."
 }

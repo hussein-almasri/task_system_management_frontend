@@ -683,6 +683,12 @@ class _TestTaskRepository implements TaskManagementRepository {
   }) => throw UnimplementedError();
 
   @override
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  }) => throw UnimplementedError();
+
+  @override
   Future<List<ManagedTask>> getTrashedTasks({
     String? search,
     TaskStatus? status,

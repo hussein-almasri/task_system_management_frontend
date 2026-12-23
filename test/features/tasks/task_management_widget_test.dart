@@ -879,6 +879,9 @@ class _TaskRepository implements TaskManagementRepository {
   int? lastUpdatedCommentId;
   String? lastUpdatedCommentText;
   int? lastDeletedCommentId;
+  int removeUserCalls = 0;
+  int? lastRemovedTaskId;
+  int? lastRemovedUserId;
 
   @override
   Future<List<ManagedTask>> getTasks() async {
@@ -1067,6 +1070,19 @@ class _TaskRepository implements TaskManagementRepository {
   @override
   Future<void> forceArchiveTask(int id) =>
       throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  }) async {
+    removeUserCalls++;
+    lastRemovedTaskId = taskId;
+    lastRemovedUserId = userId;
+    final assignments = List<TaskAssignment>.from(task.assignments);
+    assignments.removeWhere((a) => a.userId == userId);
+    return assignments;
+  }
 }
 
 ManagedTask _withStatus(ManagedTask task, TaskStatus status) => ManagedTask(

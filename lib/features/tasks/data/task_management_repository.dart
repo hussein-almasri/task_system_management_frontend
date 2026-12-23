@@ -66,6 +66,10 @@ abstract interface class TaskManagementRepository {
     required List<int> userIds,
     required int responsibleUserId,
   });
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  });
   Future<List<Archive>> getArchives({
     String? search,
     String? status,
@@ -279,6 +283,15 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
       ApiEndpoints.taskAssignments(taskId),
       data: {'user_ids': userIds, 'responsible_user_id': responsibleUserId},
     );
+    return _readCollection(response, TaskAssignment.fromJson, 'assignments');
+  }
+
+  @override
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  }) async {
+    final response = await _api.delete(ApiEndpoints.taskAssignment(taskId, userId));
     return _readCollection(response, TaskAssignment.fromJson, 'assignments');
   }
 

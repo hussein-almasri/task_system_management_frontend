@@ -70,6 +70,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
+  String get remove => 'إزالة';
+
+  @override
   String get save => 'حفظ';
 
   @override
@@ -1356,4 +1359,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasksCountLabel => 'المهام';
+
+  @override
+  String get removeAssignee => 'إزالة المكلف';
+
+  @override
+  String get removeAssigneeConfirm => 'هل أنت متأكد من إزالة هذا المكلف؟';
+
+  @override
+  String get cannotRemoveResponsible =>
+      'لا يمكن إزالة المسؤول الوحيد. يُرجى تعيين مسؤول آخر أولًا.';
+
+  @override
+  String get assigneeRemoved => 'تم إزالة المكلف.';
 }
