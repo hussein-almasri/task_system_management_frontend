@@ -686,5 +686,6 @@
   "removeAssignee": "Remove assignee",
   "removeAssigneeConfirm": "Are you sure you want to remove this assignee?",
   "cannotRemoveResponsible": "Cannot remove the only responsible assignee. Assign another responsible user first.",
-  "assigneeRemoved": "Assignee removed."
+  "assigneeRemoved": "Assignee removed.",
+  "completedAt": "Completed at"
 }

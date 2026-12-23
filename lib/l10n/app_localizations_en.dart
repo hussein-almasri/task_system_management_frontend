@@ -1396,4 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assigneeRemoved => 'Assignee removed.';
+
+  @override
+  String get completedAt => 'Completed at';
 }

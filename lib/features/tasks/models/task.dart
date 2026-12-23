@@ -177,6 +177,7 @@ class ManagedTask {
     required this.createdBy,
     required this.departmentId,
     this.dueDate,
+    this.completedAt,
     this.creator,
     this.department,
     this.assignments = const [],
@@ -192,6 +193,7 @@ class ManagedTask {
   final TaskStatus status;
   final TaskPriority priority;
   final DateTime? dueDate;
+  final DateTime? completedAt;
   final int createdBy;
   final int departmentId;
   final TaskPerson? creator;
@@ -210,6 +212,8 @@ class ManagedTask {
     }
     return null;
   }
+
+  bool get isCompleted => status == TaskStatus.completed;
 
   factory ManagedTask.fromJson(Map<String, dynamic> json) {
     final assignmentsValue = json['assignments'];
@@ -235,6 +239,7 @@ class ManagedTask {
       status: TaskStatus.parse(json['status']),
       priority: TaskPriority.parse(json['priority']),
       dueDate: _readDateTime(json['due_date'], 'task.due_date'),
+      completedAt: _readDateTime(json['completed_at'], 'task.completed_at'),
       createdBy: _readInt(json['created_by'], 'task.created_by'),
       departmentId: _readInt(json['department_id'], 'task.department_id'),
       creator: _readOptionalObject(

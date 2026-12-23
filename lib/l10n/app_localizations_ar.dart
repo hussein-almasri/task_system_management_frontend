@@ -1372,4 +1372,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get assigneeRemoved => 'تم إزالة المكلف.';
+
+  @override
+  String get completedAt => 'تاريخ الإكمال';
 }

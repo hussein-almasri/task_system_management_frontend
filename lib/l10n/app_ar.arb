@@ -685,5 +685,6 @@
   "removeAssignee": "إزالة المكلف",
   "removeAssigneeConfirm": "هل أنت متأكد من إزالة هذا المكلف؟",
   "cannotRemoveResponsible": "لا يمكن إزالة المسؤول الوحيد. يُرجى تعيين مسؤول آخر أولًا.",
-  "assigneeRemoved": "تم إزالة المكلف."
+  "assigneeRemoved": "تم إزالة المكلف.",
+  "completedAt": "تاريخ الإكمال"
 }

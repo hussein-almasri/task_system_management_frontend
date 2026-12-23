@@ -847,6 +847,12 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               label: AppLocalizations.of(context).dueDate,
               value: _formatDate(context, task.dueDate),
             ),
+            if (task.isCompleted && task.completedAt != null) ...[
+              _InfoRow(
+                label: AppLocalizations.of(context).completedAt,
+                value: _formatDateTime(context, task.completedAt),
+              ),
+            ],
             if (task.commentsCount != null)
               _InfoRow(
                 label: AppLocalizations.of(context)

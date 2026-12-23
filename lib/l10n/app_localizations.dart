@@ -2629,6 +2629,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assignee removed.'**
   String get assigneeRemoved;
+
+  /// No description provided for @completedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed at'**
+  String get completedAt;
 }
 
 class _AppLocalizationsDelegate
