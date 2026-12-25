@@ -53,6 +53,9 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
   List<ManagedTask> _tasks = const [];
   bool _tasksLoading = false;
   String? _tasksError;
+  List<ManagedTask> _upcomingTasks = const [];
+  bool _upcomingLoading = false;
+  String? _upcomingError;
   bool _logoutForExpiredSessionStarted = false;
 
   bool get _isEmployee => widget.user.role == AppRole.employee;
@@ -65,7 +68,10 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       initialFilters: ReportsFilters.forUser(widget.user),
     )..addListener(_handleReportState);
     unawaited(_reportsController.load());
-    if (_isEmployee) unawaited(_loadTasks());
+    if (_isEmployee) {
+      unawaited(_loadTasks());
+      unawaited(_loadUpcomingTasks());
+    }
   }
 
   @override
@@ -110,10 +116,36 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
     }
   }
 
+  Future<void> _loadUpcomingTasks() async {
+    if (mounted) {
+      setState(() {
+        _upcomingLoading = true;
+        _upcomingError = null;
+      });
+    }
+    try {
+      final tasks = (await widget.taskRepository.getUpcomingTasks()).toList();
+      if (mounted) setState(() => _upcomingTasks = tasks);
+    } on ApiException catch (error) {
+      if (error.statusCode == 401 && !_logoutForExpiredSessionStarted) {
+        _logoutForExpiredSessionStarted = true;
+        unawaited(widget.onLogout());
+      }
+      if (mounted) setState(() => _upcomingError = error.message);
+    } on AppException catch (error) {
+      if (mounted) setState(() => _upcomingError = error.message);
+    } on FormatException catch (error) {
+      if (mounted) setState(() => _upcomingError = error.message);
+    } finally {
+      if (mounted) setState(() => _upcomingLoading = false);
+    }
+  }
+
   Future<void> _refresh() async {
     await Future.wait([
       _reportsController.load(),
       if (_isEmployee) _loadTasks(),
+      if (_isEmployee) _loadUpcomingTasks(),
     ]);
   }
 
@@ -461,6 +493,15 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
             isLoading: _tasksLoading,
             errorMessage: _tasksError,
             onRetry: _loadTasks,
+            onTaskTap: _openTask,
+            onViewAll: widget.onViewTasks,
+          ),
+          const SizedBox(height: 26),
+          _UpcomingTasksPreview(
+            tasks: _upcomingTasks,
+            isLoading: _upcomingLoading,
+            errorMessage: _upcomingError,
+            onRetry: _loadUpcomingTasks,
             onTaskTap: _openTask,
             onViewAll: widget.onViewTasks,
           ),
@@ -990,6 +1031,136 @@ AppTaskPriorityTone _priorityTone(TaskPriority priority) => switch (priority) {
   TaskPriority.high => AppTaskPriorityTone.high,
   TaskPriority.urgent => AppTaskPriorityTone.urgent,
 };
+
+class _UpcomingTasksPreview extends StatelessWidget {
+  const _UpcomingTasksPreview({
+    required this.tasks,
+    required this.isLoading,
+    required this.errorMessage,
+    required this.onRetry,
+    required this.onTaskTap,
+    required this.onViewAll,
+  });
+  final List<ManagedTask> tasks;
+  final bool isLoading;
+  final String? errorMessage;
+  final Future<void> Function() onRetry;
+  final ValueChanged<ManagedTask> onTaskTap;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading && tasks.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+    if (errorMessage != null && tasks.isEmpty) {
+      return AppErrorState(message: errorMessage!, onRetry: onRetry);
+    }
+    if (tasks.isEmpty) {
+      return Card(
+        child: AppEmptyState(
+          title: AppLocalizations.of(context).noUpcomingTasks,
+          description: AppLocalizations.of(context).upcomingTasksEmptyDescription,
+          icon: Icons.schedule_outlined,
+          actionLabel: AppLocalizations.of(context).openMyTasks,
+          onAction: onViewAll,
+        ),
+      );
+    }
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSectionHeader(
+            title: AppLocalizations.of(context).upcomingTasks,
+            subtitle: AppLocalizations.of(context).upcomingTasksDescription,
+          ),
+          const SizedBox(height: 12),
+          for (final task in tasks.take(4))
+            ListTile(
+              title: Text(
+                task.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        AppStatusBadge(
+                          label: AppLocalizations.of(context)
+                              .taskStatus(task.status),
+                          tone: _statusTone(task.status),
+                        ),
+                        AppPriorityBadge(
+                          label: AppLocalizations.of(context)
+                              .taskPriority(task.priority),
+                          tone: _priorityTone(task.priority),
+                        ),
+                      ],
+                    ),
+                    if (_taskDueLabel(context, task) case final dueLabel?) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            _isOverdue(task)
+                                ? Icons.warning_amber_rounded
+                                : Icons.event_outlined,
+                            size: 15,
+                            color: _isOverdue(task)
+                                ? AppTheme.error
+                                : AppTheme.secondaryText,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            dueLabel,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                              color: _isOverdue(task)
+                                  ? AppTheme.error
+                                  : AppTheme.secondaryText,
+                              fontWeight: _isOverdue(task)
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              trailing: Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
+              ),
+              onTap: () => onTaskTap(task),
+            ),
+          const Divider(height: 1),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onViewAll,
+              child: Text(AppLocalizations.of(context).viewAllTasks),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _QuickAction {
   const _QuickAction(this.label, this.icon, this.onTap);

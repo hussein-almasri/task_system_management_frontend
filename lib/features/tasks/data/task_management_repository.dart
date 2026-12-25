@@ -16,6 +16,7 @@ abstract interface class TaskManagementRepository {
     TaskStatus? status,
     TaskPriority? priority,
   });
+  Future<List<ManagedTask>> getUpcomingTasks();
   Future<List<TaskComment>> getComments(int taskId);
   Future<TaskComment> addComment({
     required int taskId,
@@ -330,6 +331,12 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     if (priority != null) query['priority'] = priority.apiValue;
 
     final response = await _api.get(ApiEndpoints.tasksTrash, query: query);
+    return _readCollection(response, ManagedTask.fromJson, 'tasks');
+  }
+
+  @override
+  Future<List<ManagedTask>> getUpcomingTasks() async {
+    final response = await _api.get(ApiEndpoints.tasksUpcoming);
     return _readCollection(response, ManagedTask.fromJson, 'tasks');
   }
 

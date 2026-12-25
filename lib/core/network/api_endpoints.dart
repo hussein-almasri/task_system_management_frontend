@@ -13,6 +13,7 @@ class ApiEndpoints {
   static const notificationsReadAll = '$notifications/read-all';
   static const healthCheck = '/up';
   static const tasksTrash = 'tasks/trash';
+  static const tasksUpcoming = 'tasks/upcoming';
   static String taskRestore(int id) => '$tasks/$id/restore';
   static String taskForceArchive(int id) => '$tasks/$id/force';
   static const taskArchives = 'task-archives';

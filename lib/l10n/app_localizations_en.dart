@@ -1438,6 +1438,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retryActivities => 'Retry activities';
+
   @override
   String get remove => 'Remove';
+
+  @override
+  String get upcomingTasks => 'Upcoming tasks';
+
+  @override
+  String get upcomingTasksDescription => 'Tasks due in the next 3 days';
+
+  @override
+  String get noUpcomingTasks => 'No upcoming tasks';
+
+  @override
+  String get upcomingTasksEmptyDescription =>
+      'Tasks assigned to you with due dates in the next three days will appear here.';
 }

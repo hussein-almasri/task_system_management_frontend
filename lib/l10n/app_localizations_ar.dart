@@ -1414,6 +1414,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retryActivities => 'إعادة تحميل الأنشطة';
+
   @override
   String get remove => 'إزالة';
+
+  @override
+  String get upcomingTasks => 'المهام القادمة';
+
+  @override
+  String get upcomingTasksDescription => 'المهام المستحقة خلال الأيام الثلاثة القادمة';
+
+  @override
+  String get noUpcomingTasks => 'لا توجد مهام قادمة';
+
+  @override
+  String get upcomingTasksEmptyDescription =>
+      'ستظهر المهام المعيّنة لك ذات تواريخ الاستحقاق في الأيام الثلاثة القادمة هنا.';
 }

@@ -2713,7 +2713,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry activities'**
   String get retryActivities;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
   String get remove;
+
+  /// No description provided for @upcomingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming tasks'**
+  String get upcomingTasks;
+
+  /// No description provided for @upcomingTasksDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks due in the next 3 days'**
+  String get upcomingTasksDescription;
+
+  /// No description provided for @noUpcomingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming tasks'**
+  String get noUpcomingTasks;
+
+  /// No description provided for @upcomingTasksEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks assigned to you with due dates in the next three days will appear here.'**
+  String get upcomingTasksEmptyDescription;
 }
 
 class _AppLocalizationsDelegate

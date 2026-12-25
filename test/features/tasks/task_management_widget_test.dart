@@ -1052,6 +1052,9 @@ class _TaskRepository implements TaskManagementRepository {
   }) async => [];
 
   @override
+  Future<List<ManagedTask>> getUpcomingTasks() async => [];
+
+  @override
   Future<List<Archive>> getArchives({
     String? search,
     String? status,

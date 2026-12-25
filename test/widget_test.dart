@@ -123,6 +123,188 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('employee dashboard shows upcoming tasks section', (
+    tester,
+  ) async {
+    final today = DateTime(2026, 12, 25, 10, 0);
+    final day2 = DateTime(2026, 12, 26, 14, 30);
+    final upcomingTasks = [
+      _dashboardTask(
+        id: 101,
+        title: 'Review release notes',
+        priority: TaskPriority.high,
+        dueDate: today,
+      ),
+      _dashboardTask(
+        id: 102,
+        title: 'Update documentation',
+        priority: TaskPriority.medium,
+        dueDate: day2,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MyApp(
+        key: ValueKey<AppRole>(AppRole.employee),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _PreviewTaskRepository(
+          tasks: [],
+          upcomingTasks: upcomingTasks,
+        ),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upcoming tasks'), findsOneWidget);
+    expect(find.text('Review release notes'), findsOneWidget);
+    expect(find.text('Update documentation'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('employee dashboard shows upcoming tasks empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        key: ValueKey<AppRole>(AppRole.employee),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _PreviewTaskRepository(
+          tasks: [],
+          upcomingTasks: const [],
+        ),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No upcoming tasks'), findsOneWidget);
+    expect(find.text('Review release notes'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('admin dashboard does not show upcoming tasks section', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        key: ValueKey<AppRole>(AppRole.admin),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _adminUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _PreviewTaskRepository(
+          tasks: [],
+          upcomingTasks: const [],
+        ),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upcoming tasks'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('task details navigation from upcoming tasks', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const ui.Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final upcomingTask = _dashboardTask(
+      id: 201,
+      title: 'Prepare quarterly review',
+      priority: TaskPriority.urgent,
+      dueDate: DateTime(2026, 12, 26, 9, 0),
+    );
+
+    await tester.pumpWidget(
+      MyApp(
+        key: ValueKey<AppRole>(AppRole.employee),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _PreviewTaskRepository(
+          tasks: [],
+          upcomingTasks: [upcomingTask],
+        ),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prepare quarterly review'), findsOneWidget);
+    await tester.tap(find.text('Prepare quarterly review').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Task details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Arabic dashboard shows upcoming tasks in RTL', (
+    tester,
+  ) async {
+    final upcomingTask = _dashboardTask(
+      id: 301,
+      title: 'مراجعة النسخة',
+      priority: TaskPriority.high,
+      dueDate: DateTime(2026, 12, 25, 10, 0),
+    );
+    final localeController = LocaleController(
+      preferenceStore: MemoryLocalePreferenceStore(),
+      deviceLocale: const Locale('ar'),
+    );
+
+    await tester.pumpWidget(
+      MyApp(
+        key: ValueKey<AppRole>(AppRole.employee),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _employeeUser()),
+        ),
+        localeController: localeController,
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _PreviewTaskRepository(
+          tasks: [],
+          upcomingTasks: [upcomingTask],
+        ),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('المهام القادمة'), findsOneWidget);
+    expect(find.text('مراجعة النسخة'), findsOneWidget);
+    expect(find.text('عالية'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('admin More opens User Management', (tester) async {
     final controller = AuthController(
       _TestAuthRepository(restoredUser: _adminUser()),
@@ -221,7 +403,7 @@ void main() {
       priority: TaskPriority.urgent,
       dueDate: DateTime.now().add(const Duration(days: 3)),
     );
-    final taskRepository = _PreviewTaskRepository([upcoming, overdue]);
+    final taskRepository = _PreviewTaskRepository(tasks: [upcoming, overdue]);
     await tester.pumpWidget(
       MyApp(
         authController: AuthController(
@@ -586,15 +768,27 @@ ManagedTask _dashboardTask({
 );
 
 class _PreviewTaskRepository extends _TestTaskRepository {
-  _PreviewTaskRepository(this.tasks);
+  _PreviewTaskRepository({this.tasks = const [], this.upcomingTasks = const []});
   final List<ManagedTask> tasks;
+  final List<ManagedTask> upcomingTasks;
 
   @override
   Future<List<ManagedTask>> getTasks() async => tasks;
 
   @override
-  Future<ManagedTask> getTask(int id) async =>
-      tasks.firstWhere((task) => task.id == id);
+  Future<List<ManagedTask>> getUpcomingTasks() async => upcomingTasks;
+
+  @override
+  Future<ManagedTask> getTask(int id) async {
+    final task = tasks.firstWhere(
+      (t) => t.id == id,
+      orElse: () => upcomingTasks.firstWhere(
+        (t) => t.id == id,
+        orElse: () => throw StateError('Task $id not found'),
+      ),
+    );
+    return task;
+  }
 
   @override
   Future<List<TaskHistoryEntry>> getHistory(int taskId) async => [];
@@ -695,6 +889,9 @@ class _TestTaskRepository implements TaskManagementRepository {
     TaskStatus? status,
     TaskPriority? priority,
   }) async => [];
+
+  @override
+  Future<List<ManagedTask>> getUpcomingTasks() async => [];
 
   @override
   Future<List<Archive>> getArchives({

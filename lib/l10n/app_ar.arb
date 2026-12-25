@@ -701,5 +701,9 @@
   "activityOnTask": "على المهمة",
   "recentActivitiesFailed": "فشل في تحميل الأنشطة الأخيرة",
   "retryActivities": "إعادة تحميل الأنشطة",
-  "remove": "إزالة"
+  "remove": "إزالة",
+  "upcomingTasks": "المهام القادمة",
+  "upcomingTasksDescription": "المهام المستحقة خلال الأيام الثلاثة القادمة",
+  "noUpcomingTasks": "لا توجد مهام قادمة",
+  "upcomingTasksEmptyDescription": "ستظهر المهام المعيّنة لك ذات تواريخ الاستحقاق في الأيام الثلاثة القادمة هنا."
 }
