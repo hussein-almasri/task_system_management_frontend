@@ -674,6 +674,7 @@ class _ActivityItem extends StatelessWidget {
       'priority_changed' => l10n.activityPriorityChanged,
       'deleted' => l10n.activityDeleted,
       'restored' => l10n.activityRestored,
+      'task_updated' => l10n.taskUpdatedAction,
       _ => l10n.activityUnknown,
     };
   }
