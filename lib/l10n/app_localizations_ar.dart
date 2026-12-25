@@ -177,7 +177,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allDepartments => 'كل الأقسام';
 
   @override
-  String get allEmployees => 'كل الموظفين';
+  String get allEmployees => 'جميع الموظفين';
 
   @override
   String get allRoles => 'كل الأدوار';
@@ -1431,4 +1431,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get upcomingTasksEmptyDescription =>
       'ستظهر المهام المعيّنة لك ذات تواريخ الاستحقاق في الأيام الثلاثة القادمة هنا.';
+
+  @override
+  String get assignedToLabel => 'الموظف المعين';
+
+  @override
+  String get notOverdueTasks => 'غير متأخرة';
 }

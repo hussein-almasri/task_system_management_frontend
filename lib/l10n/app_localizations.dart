@@ -2743,6 +2743,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tasks assigned to you with due dates in the next three days will appear here.'**
   String get upcomingTasksEmptyDescription;
+
+  /// No description provided for @assignedToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get assignedToLabel;
+
+  /// No description provided for @notOverdueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Not overdue'**
+  String get notOverdueTasks;
 }
 
 class _AppLocalizationsDelegate

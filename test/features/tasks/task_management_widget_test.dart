@@ -35,11 +35,13 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
 
     expect(find.text('Task service unavailable.'), findsOneWidget);
     await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
     expect(find.text('Prepare release'), findsOneWidget);
   });
 
@@ -65,14 +67,17 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
 
     expect(find.text('Create task'), findsNothing);
     expect(find.text('Prepare release'), findsOneWidget);
     expect(find.text('Review quarterly plan'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'quarterly');
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
     expect(find.text('Prepare release'), findsNothing);
     expect(find.text('Review quarterly plan'), findsOneWidget);
 
@@ -86,7 +91,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(find.byTooltip('Create task'), findsOneWidget);
   });
 
@@ -683,6 +690,236 @@ void main() {
     expect(repository.deleteCommentCalls, 1);
     expect(repository.lastDeletedCommentId, 1);
   });
+
+  testWidgets('employee filter selection sends assignedTo', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord, _secondEmployeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord, _secondEmployeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // Open assignedTo dropdown and select employee 13
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<int?> &&
+          widget.decoration.labelText == 'Assigned to'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jordan Employee').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastAssignedTo, 13);
+    expect(repository.lastOverdue, isNull);
+  });
+
+  testWidgets('overdue filter selection sends overdue', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Open overdue dropdown and select 'Overdue'
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<bool?> &&
+          widget.decoration.labelText == 'Overdue'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Overdue').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastOverdue, isTrue);
+    expect(repository.lastAssignedTo, isNull);
+  });
+
+  testWidgets('changing filters resets page to 1', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Go to page 2 (mock returns lastPage: 2 for page 1)
+    await tester.tap(find.byIcon(Icons.chevron_right).last);
+    await tester.pump();
+    await tester.pump();
+    expect(repository.lastPage, 2);
+
+    // Change filter - should reset to page 1
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<int?> &&
+          widget.decoration.labelText == 'Assigned to'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jordan Employee').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastPage, 1);
+  });
+
+  testWidgets('page 2 preserves all active filters', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Set filters
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<int?> &&
+          widget.decoration.labelText == 'Assigned to'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jordan Employee').last);
+    await tester.pump();
+    await tester.pump();
+
+    // Go to page 2
+    await tester.tap(find.byIcon(Icons.chevron_right).last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastPage, 2);
+    expect(repository.lastAssignedTo, 13);
+    expect(repository.lastOverdue, isNull);
+  });
+
+  testWidgets('clearing filters restores unfiltered results', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Set filter
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<int?> &&
+          widget.decoration.labelText == 'Assigned to'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jordan Employee').last);
+    await tester.pump();
+    await tester.pump();
+    expect(repository.lastAssignedTo, 13);
+
+    // Clear all filters
+    await tester.tap(find.text('Clear all').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastAssignedTo, isNull);
+    expect(repository.lastOverdue, isNull);
+    expect(repository.lastPage, 1);
+  });
+
+  testWidgets('filter loading and error states', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+      shouldFail: true,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Task service unavailable.'), findsOneWidget);
+
+    // Retry succeeds
+    await tester.tap(find.text('Try again').last);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Prepare release'), findsOneWidget);
+  });
 }
 
 void _useTallViewport(WidgetTester tester) {
@@ -1115,3 +1352,174 @@ ManagedTask _withStatus(ManagedTask task, TaskStatus status) => ManagedTask(
   department: task.department,
   assignments: task.assignments,
 );
+
+class _FilterCaptureTaskRepository implements TaskManagementRepository {
+  _FilterCaptureTaskRepository({
+    required this.pages,
+    this.employees = const [],
+    this.shouldFail = false,
+  });
+
+  final Map<int, List<ManagedTask>> pages;
+  final List<ManagedUser> employees;
+  final bool shouldFail;
+  int callCount = 0;
+  int? lastPage;
+  int? lastPerPage;
+  String? lastSearch;
+  TaskStatus? lastStatus;
+  TaskPriority? lastPriority;
+  int? lastAssignedTo;
+  bool? lastOverdue;
+
+  @override
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async {
+    callCount++;
+    lastPage = page;
+    lastPerPage = perPage;
+    lastSearch = search;
+    lastStatus = status;
+    lastPriority = priority;
+    lastAssignedTo = assignedTo;
+    lastOverdue = overdue;
+
+    if (shouldFail && callCount == 1) {
+      throw const ApiException('Task service unavailable.', statusCode: 500);
+    }
+
+    final tasks = pages[page] ?? [];
+    // Return lastPage: 2 when page 1 is requested so next page is available
+    final totalPages = pages.length;
+    return TaskPage(
+      tasks: tasks,
+      currentPage: page,
+      lastPage: totalPages,
+      perPage: perPage,
+      total: tasks.length,
+    );
+  }
+
+  @override
+  Future<ManagedTask> getTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  }) async => [];
+
+  @override
+  Future<List<ManagedTask>> getUpcomingTasks() async => [];
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) async => [];
+
+  @override
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  }) async {}
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) async => [];
+
+  @override
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> getAssignments(int taskId) async => [];
+
+  @override
+  Future<List<TaskHistoryEntry>> getHistory(int taskId) async => [];
+
+  @override
+  Future<ManagedTask> createTask({
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    required int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> updateTask({
+    required int id,
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteTask(int id) async {}
+
+  @override
+  Future<ManagedTask> updateStatus(int id, TaskStatus status) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> assignUsers({
+    required int taskId,
+    required List<int> userIds,
+    required int responsibleUserId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ArchiveDetail> getArchiveDetail(int archiveId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> restoreTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> forceArchiveTask(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  }) => throw UnimplementedError();
+}

@@ -1454,4 +1454,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get upcomingTasksEmptyDescription =>
       'Tasks assigned to you with due dates in the next three days will appear here.';
+
+  @override
+  String get assignedToLabel => 'Assigned to';
+
+  @override
+  String get notOverdueTasks => 'Not overdue';
 }

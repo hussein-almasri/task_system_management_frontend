@@ -706,5 +706,7 @@
   "upcomingTasks": "Upcoming tasks",
   "upcomingTasksDescription": "Tasks due in the next 3 days",
   "noUpcomingTasks": "No upcoming tasks",
-  "upcomingTasksEmptyDescription": "Tasks assigned to you with due dates in the next three days will appear here."
+  "upcomingTasksEmptyDescription": "Tasks assigned to you with due dates in the next three days will appear here.",
+  "assignedToLabel": "Assigned to",
+  "notOverdueTasks": "Not overdue"
 }

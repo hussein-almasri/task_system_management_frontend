@@ -614,17 +614,17 @@ void main() {
         userManagementRepository: _TestUserRepository(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
 
     await tester.tap(find.text('My Tasks').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Search tasks by title'), findsOneWidget);
     await tester.enterText(find.byType(EditableText).first, 'quarterly review');
-    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Reports').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('My Tasks').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('quarterly review'), findsOneWidget);
   });

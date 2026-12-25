@@ -11,6 +11,7 @@ import '../../../l10n/localized_values.dart';
 import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
 import '../../users/data/user_management_repository.dart';
+import '../../users/models/managed_user.dart';
 import '../data/task_management_repository.dart';
 import '../models/task.dart';
 import 'task_details_screen.dart';
@@ -234,7 +235,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   icon: const Icon(Icons.close),
                                 ),
                         ),
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) => setState(() {
+                          _status = null;
+                          _priority = null;
+                          _assignedTo = null;
+                          _overdue = null;
+                          unawaited(_load());
+                        }),
                       ),
                       const SizedBox(height: 10),
                       LayoutBuilder(
@@ -264,8 +271,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   ),
                                 ),
                               ],
-                              onChanged: (value) =>
-                                  setState(() => _status = value),
+                              onChanged: (value) {
+                                setState(() => _status = value);
+                                unawaited(_load());
+                              },
                             ),
                           );
                           final priorityFilter = Expanded(
@@ -293,8 +302,69 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   ),
                                 ),
                               ],
-                              onChanged: (value) =>
-                                  setState(() => _priority = value),
+                              onChanged: (value) {
+                                setState(() => _priority = value);
+                                unawaited(_load());
+                              },
+                            ),
+                          );
+                          final assignedToFilter = Expanded(
+                            child: DropdownButtonFormField<int?>(
+                              initialValue: _assignedTo,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context)
+                                    .assignedToLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<int?>(
+                                  value: null,
+                                  child: Text(
+                                    AppLocalizations.of(context).allEmployees,
+                                  ),
+                                ),
+                                ..._employees.map(
+                                  (employee) => DropdownMenuItem<int?>(
+                                    value: employee.id,
+                                    child: Text(employee.displayName),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _assignedTo = value);
+                                unawaited(_load());
+                              },
+                            ),
+                          );
+                          final overdueFilter = Expanded(
+                            child: DropdownButtonFormField<bool?>(
+                              initialValue: _overdue,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).overdue,
+                              ),
+                              items: [
+                                DropdownMenuItem<bool?>(
+                                  value: null,
+                                  child: Text(
+                                    AppLocalizations.of(context).allStatuses,
+                                  ),
+                                ),
+                                DropdownMenuItem<bool?>(
+                                  value: true,
+                                  child: Text(AppLocalizations.of(context)
+                                      .overdue),
+                                ),
+                                DropdownMenuItem<bool?>(
+                                  value: false,
+                                  child: Text(AppLocalizations.of(context)
+                                      .notOverdueTasks),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _overdue = value);
+                                unawaited(_load());
+                              },
                             ),
                           );
                           if (constraints.maxWidth < 430) {
@@ -366,12 +436,16 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               statusFilter,
                               const SizedBox(width: 10),
                               priorityFilter,
+                              assignedToFilter,
+                              overdueFilter,
                             ],
                           );
                         },
                       ),
                       if (_status != null ||
                           _priority != null ||
+                          _assignedTo != null ||
+                          _overdue != null ||
                           _searchController.text.trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Align(
@@ -403,6 +477,38 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   onDeleted: () =>
                                       setState(() => _priority = null),
                                 ),
+                              if (_assignedTo case final assignedTo?)
+                                InputChip(
+                                  label: Text(
+                                    _employees.firstWhere(
+                                      (e) => e.id == assignedTo,
+                                      orElse: () => ManagedUser(
+                                        id: assignedTo,
+                                        name: 'Unknown',
+                                        email: '',
+                                        status: UserStatus.active,
+                                        roleId: 3,
+                                        roleName: 'employee',
+                                        departmentId: null,
+                                        departmentName: null,
+                                      ),
+                                    ).displayName,
+                                  ),
+                                  onDeleted: () =>
+                                      setState(() => _assignedTo = null),
+                                ),
+                              if (_overdue case final overdue?)
+                                InputChip(
+                                  label: Text(
+                                    overdue
+                                        ? AppLocalizations.of(context)
+                                            .overdue
+                                        : AppLocalizations.of(context)
+                                            .notOverdueTasks,
+                                  ),
+                                  onDeleted: () =>
+                                      setState(() => _overdue = null),
+                                ),
                               if (_searchController.text.trim().isNotEmpty)
                                 InputChip(
                                   label: Text(
@@ -419,6 +525,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   setState(() {
                                     _status = null;
                                     _priority = null;
+                                    _assignedTo = null;
+                                    _overdue = null;
+                                    unawaited(_load());
                                   });
                                 },
                                 child: Text(
@@ -469,7 +578,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
       final hasFilters =
           _searchController.text.trim().isNotEmpty ||
           _status != null ||
-          _priority != null;
+          _priority != null ||
+          _assignedTo != null ||
+          _overdue != null;
       return AppEmptyState(
         title: hasFilters
             ? AppLocalizations.of(context).searchTaskEmpty
@@ -484,6 +595,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 setState(() {
                   _status = null;
                   _priority = null;
+                  _assignedTo = null;
+                  _overdue = null;
                 });
               }
             : null,
