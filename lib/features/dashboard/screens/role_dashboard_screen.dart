@@ -98,8 +98,8 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       });
     }
     try {
-      final tasks = (await widget.taskRepository.getTasks()).toList();
-      tasks.sort(_compareDashboardTasks);
+      final page = await widget.taskRepository.getTasks();
+      final tasks = List.of(page.tasks)..sort(_compareDashboardTasks);
       if (mounted) setState(() => _tasks = tasks);
     } on ApiException catch (error) {
       if (error.statusCode == 401 && !_logoutForExpiredSessionStarted) {

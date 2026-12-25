@@ -157,10 +157,16 @@ void main() {
       final api = _RecordingApiRequester()
         ..response = {
           'data': [_taskJson()],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'per_page': 15,
+            'total': 1,
+          },
         };
       final repository = LaravelTaskManagementRepository(api);
 
-      expect((await repository.getTasks()).single.id, 42);
+      expect((await repository.getTasks()).tasks.single.id, 42);
       expect(api.path, ApiEndpoints.tasks);
 
       api.response = {'data': _taskJson()};

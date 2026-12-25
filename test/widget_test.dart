@@ -773,7 +773,21 @@ class _PreviewTaskRepository extends _TestTaskRepository {
   final List<ManagedTask> upcomingTasks;
 
   @override
-  Future<List<ManagedTask>> getTasks() async => tasks;
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async => TaskPage(
+    tasks: tasks,
+    currentPage: page,
+    lastPage: 1,
+    perPage: perPage,
+    total: tasks.length,
+  );
 
   @override
   Future<List<ManagedTask>> getUpcomingTasks() async => upcomingTasks;
@@ -802,7 +816,21 @@ class _PreviewTaskRepository extends _TestTaskRepository {
 
 class _TestTaskRepository implements TaskManagementRepository {
   @override
-  Future<List<ManagedTask>> getTasks() async => [];
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async => TaskPage(
+    tasks: const [],
+    currentPage: page,
+    lastPage: 1,
+    perPage: perPage,
+    total: 0,
+  );
 
   @override
   Future<ManagedTask> getTask(int id) => throw UnimplementedError();

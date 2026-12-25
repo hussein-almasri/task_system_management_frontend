@@ -884,11 +884,25 @@ class _TaskRepository implements TaskManagementRepository {
   int? lastRemovedUserId;
 
   @override
-  Future<List<ManagedTask>> getTasks() async {
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async {
     if (_loadCalls++ < failures) {
       throw const ApiException('Task service unavailable.', statusCode: 500);
     }
-    return tasks;
+    return TaskPage(
+      tasks: tasks,
+      currentPage: page,
+      lastPage: 1,
+      perPage: perPage,
+      total: tasks.length,
+    );
   }
 
   @override

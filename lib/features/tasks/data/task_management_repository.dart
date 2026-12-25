@@ -9,7 +9,15 @@ import '../models/task.dart';
 import '../models/task_collaboration.dart';
 
 abstract interface class TaskManagementRepository {
-  Future<List<ManagedTask>> getTasks();
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  });
   Future<ManagedTask> getTask(int id);
   Future<List<ManagedTask>> getTrashedTasks({
     String? search,
@@ -105,9 +113,41 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
   };
 
   @override
-  Future<List<ManagedTask>> getTasks() async {
-    final response = await _api.get(ApiEndpoints.tasks);
-    return _readCollection(response, ManagedTask.fromJson, 'tasks');
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'per_page': perPage,
+    };
+    if (search != null) query['search'] = search;
+    if (status != null) query['status'] = status.apiValue;
+    if (priority != null) query['priority'] = priority.apiValue;
+    if (assignedTo != null) query['assigned_to'] = assignedTo;
+    if (overdue != null) query['overdue'] = overdue;
+
+    final response = await _api.get(ApiEndpoints.tasks, query: query);
+    final body = response.data;
+    if (body is! Map || body['data'] is! List || body['meta'] is! Map) {
+      throw FormatException('The tasks response has an invalid format.');
+    }
+    final tasks = (body['data'] as List)
+        .map((item) => ManagedTask.fromJson(_readObject(item, 'tasks')))
+        .toList(growable: false);
+    final meta = body['meta'] as Map<String, dynamic>;
+    return TaskPage(
+      tasks: tasks,
+      currentPage: meta['current_page'] as int,
+      lastPage: meta['last_page'] as int,
+      perPage: meta['per_page'] as int,
+      total: meta['total'] as int,
+    );
   }
 
   @override

@@ -208,6 +208,23 @@ class _FakeTaskManagementRepository extends Fake
   final List<int> requestedTaskIds = [];
 
   @override
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+  }) async => TaskPage(
+    tasks: const [],
+    currentPage: 1,
+    lastPage: 1,
+    perPage: perPage,
+    total: 0,
+  );
+
+  @override
   Future<ManagedTask> getTask(int id) async {
     requestedTaskIds.add(id);
     return const ManagedTask(

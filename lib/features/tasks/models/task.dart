@@ -267,6 +267,25 @@ class ManagedTask {
   }
 }
 
+class TaskPage {
+  const TaskPage({
+    required this.tasks,
+    required this.currentPage,
+    required this.lastPage,
+    required this.perPage,
+    required this.total,
+  });
+
+  final List<ManagedTask> tasks;
+  final int currentPage;
+  final int lastPage;
+  final int perPage;
+  final int total;
+
+  bool get hasNextPage => currentPage < lastPage;
+  bool get hasPreviousPage => currentPage > 1;
+}
+
 List<ManagedTask> filterTasks(
   Iterable<ManagedTask> tasks, {
   String query = '',

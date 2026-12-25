@@ -1422,7 +1422,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upcomingTasks => 'المهام القادمة';
 
   @override
-  String get upcomingTasksDescription => 'المهام المستحقة خلال الأيام الثلاثة القادمة';
+  String get upcomingTasksDescription =>
+      'المهام المستحقة خلال الأيام الثلاثة القادمة';
 
   @override
   String get noUpcomingTasks => 'لا توجد مهام قادمة';

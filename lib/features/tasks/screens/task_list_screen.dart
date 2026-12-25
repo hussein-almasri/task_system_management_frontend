@@ -37,8 +37,12 @@ class TaskListScreen extends StatefulWidget {
 class _TaskListScreenState extends State<TaskListScreen> {
   final _searchController = TextEditingController();
   List<ManagedTask> _tasks = const [];
+  TaskPage? _taskPage;
   TaskStatus? _status;
   TaskPriority? _priority;
+  List<ManagedUser> _employees = const [];
+  int? _assignedTo;
+  bool? _overdue;
   bool _isLoading = true;
   String? _errorMessage;
   bool _logoutForExpiredSessionStarted = false;
@@ -46,6 +50,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadEmployees());
     unawaited(_load());
   }
 
@@ -55,16 +60,27 @@ class _TaskListScreenState extends State<TaskListScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({int page = 1}) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
-      final tasks = await widget.repository.getTasks();
+      final pageResult = await widget.repository.getTasks(
+        page: page,
+        perPage: 15,
+        search: _searchController.text.trim().isEmpty
+            ? null
+            : _searchController.text.trim(),
+        status: _status,
+        priority: _priority,
+        assignedTo: _assignedTo,
+        overdue: _overdue,
+      );
       if (mounted) {
         setState(() {
-          _tasks = tasks;
+          _taskPage = pageResult;
+          _tasks = pageResult.tasks;
           _isLoading = false;
         });
       }
@@ -102,6 +118,35 @@ class _TaskListScreenState extends State<TaskListScreen> {
       _logoutForExpiredSessionStarted = true;
       unawaited(widget.onLogout());
     }
+  }
+
+  Future<void> _loadEmployees() async {
+    try {
+      final employees = await widget.userManagementRepository.getUsers();
+      if (mounted) {
+        setState(() {
+          _employees = employees
+              .where((u) => u.roleId == 3) // employee role ID
+              .toList();
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _employees = const [];
+        });
+      }
+    }
+  }
+
+  Future<void> _loadNextPage() async {
+    if (_taskPage == null || !_taskPage!.hasNextPage || _isLoading) return;
+    await _load(page: _taskPage!.currentPage + 1);
+  }
+
+  Future<void> _loadPreviousPage() async {
+    if (_taskPage == null || !_taskPage!.hasPreviousPage || _isLoading) return;
+    await _load(page: _taskPage!.currentPage - 1);
   }
 
   Future<void> _openTask(ManagedTask task) async {
@@ -388,6 +433,18 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   ),
                 ),
                 Expanded(child: _buildBody(filteredTasks)),
+                if (_taskPage != null && _taskPage!.total > 0)
+                  _PaginationControls(
+                    currentPage: _taskPage!.currentPage,
+                    lastPage: _taskPage!.lastPage,
+                    total: _taskPage!.total,
+                    perPage: _taskPage!.perPage,
+                    onPreviousPage: _taskPage!.hasPreviousPage
+                        ? _loadPreviousPage
+                        : null,
+                    onNextPage: _taskPage!.hasNextPage ? _loadNextPage : null,
+                    isLoading: _isLoading,
+                  ),
               ],
             ),
           ),
@@ -584,6 +641,61 @@ class _TaskCard extends StatelessWidget {
               : Icons.chevron_right,
           color: AppTheme.mutedText,
         ),
+      ),
+    );
+  }
+}
+
+class _PaginationControls extends StatelessWidget {
+  const _PaginationControls({
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+    required this.perPage,
+    required this.onPreviousPage,
+    required this.onNextPage,
+    required this.isLoading,
+  });
+
+  final int currentPage;
+  final int lastPage;
+  final int total;
+  final int perPage;
+  final VoidCallback? onPreviousPage;
+  final VoidCallback? onNextPage;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            onPressed: isLoading || currentPage <= 1
+                ? null
+                : onPreviousPage,
+            tooltip: l10n.retry,
+          ),
+          Text(
+            '$currentPage / $lastPage',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            'of $total tasks',
+            style: const TextStyle(fontSize: 12, color: AppTheme.mutedText),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            onPressed: isLoading || currentPage >= lastPage
+                ? null
+                : onNextPage,
+            tooltip: l10n.retry,
+          ),
+        ],
       ),
     );
   }
