@@ -1006,6 +1006,17 @@ class _TestAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<void> sendResetLink({required String email}) async {}
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) async {}
 }
 
 class _TestDashboardRepository implements AdminDashboardRepository {

@@ -1490,4 +1490,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descending => 'Descending';
+
+  @override
+  String get forgotPassword => 'Forgot Password';
+
+  @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your email address and we will send you a reset link.';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get resetPasswordTitle => 'Enter new password';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Enter your email, reset token, and new password below.';
+
+  @override
+  String get resetLinkSent =>
+      'If an account exists for this email, a password reset link has been sent.';
+
+  @override
+  String get resetAnother => 'Send another link';
+
+  @override
+  String get sendResetLinkButton => 'Send reset link';
+
+  @override
+  String get resetToken => 'Reset token';
+
+  @override
+  String get resetTokenHint => 'Enter the token from the reset email';
+
+  @override
+  String get resetTokenRequired => 'Please enter the reset token.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get resetPasswordButton => 'Reset password';
+
+  @override
+  String get passwordResetSuccess =>
+      'Your password has been reset successfully. Please sign in with your new password.';
 }

@@ -12,6 +12,15 @@ abstract interface class AuthRepository {
   });
 
   Future<void> logout();
+
+  Future<void> sendResetLink({required String email});
+
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  });
 }
 
 class LaravelAuthRepository implements AuthRepository {
@@ -72,5 +81,25 @@ class LaravelAuthRepository implements AuthRepository {
     if (logoutFailure != null) {
       throw logoutFailure;
     }
+  }
+
+  @override
+  Future<void> sendResetLink({required String email}) async {
+    await _api.sendResetLink(email: email);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _api.resetPassword(
+      email: email,
+      token: token,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
   }
 }

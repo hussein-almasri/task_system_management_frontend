@@ -1467,4 +1467,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get descending => 'تنازلي';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور';
+
+  @override
+  String get forgotPasswordLink => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetPasswordTitle => 'أدخل كلمة مرور جديدة';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'أدخل بريدك الإلكتروني ورمز إعادة التعيين وكلمة المرور الجديدة أدناه.';
+
+  @override
+  String get resetLinkSent =>
+      'إذا كان هناك حساب لهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة تعيين كلمة المرور.';
+
+  @override
+  String get resetAnother => 'إرسال رابط آخر';
+
+  @override
+  String get sendResetLinkButton => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get resetToken => 'رمز إعادة التعيين';
+
+  @override
+  String get resetTokenHint => 'أدخل الرمز من بريد إعادة التعيين';
+
+  @override
+  String get resetTokenRequired => 'الرجاء إدخال رمز إعادة التعيين.';
+
+  @override
+  String get newPassword => 'كلمة مرور جديدة';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمات المرور غير متطابقة.';
+
+  @override
+  String get resetPasswordButton => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get passwordResetSuccess =>
+      'تم إعادة تعيين كلمة المرور بنجاح. يُرجى تسجيل الدخول باستخدام كلمة المرور الجديدة.';
 }

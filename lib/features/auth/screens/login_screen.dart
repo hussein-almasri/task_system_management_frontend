@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/auth_controller.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.controller});
@@ -184,6 +185,30 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     fontSize: 16,
                                                   ),
                                                 ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Align(
+                                        alignment:
+                                            AlignmentDirectional.centerEnd,
+                                        child: TextButton(
+                                          onPressed: state.isBusy
+                                              ? null
+                                              : () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          ForgotPasswordScreen(
+                                                            controller: widget
+                                                                .controller,
+                                                          ),
+                                                    ),
+                                                  );
+                                                },
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .forgotPasswordLink,
+                                          ),
                                         ),
                                       ),
                                     ],

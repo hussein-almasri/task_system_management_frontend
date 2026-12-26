@@ -2815,6 +2815,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Descending'**
   String get descending;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we will send you a reset link.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email, reset token, and new password below.'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a password reset link has been sent.'**
+  String get resetLinkSent;
+
+  /// No description provided for @resetAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another link'**
+  String get resetAnother;
+
+  /// No description provided for @sendResetLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLinkButton;
+
+  /// No description provided for @resetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset token'**
+  String get resetToken;
+
+  /// No description provided for @resetTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the token from the reset email'**
+  String get resetTokenHint;
+
+  /// No description provided for @resetTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the reset token.'**
+  String get resetTokenRequired;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @resetPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPasswordButton;
+
+  /// No description provided for @passwordResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been reset successfully. Please sign in with your new password.'**
+  String get passwordResetSuccess;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,9 @@ class AppTheme {
   static const inputFill = Color(0xFFF8F9FB);
 
   static const success = Color(0xFF067647);
+  static const successBackground = Color(0xFFF0FDF4);
+  static const successBorder = Color(0xFF86EFAC);
+  static const successText = Color(0xFF14532D);
   static const warning = Color(0xFFB54708);
   static const error = Color(0xFFB42318);
   static const information = Color(0xFF175CD3);

@@ -31,6 +31,30 @@ class AuthApi {
     await _client.post(ApiEndpoints.logout);
   }
 
+  Future<void> sendResetLink({required String email}) async {
+    await _client.post(
+      ApiEndpoints.passwordEmail,
+      data: {'email': email},
+    );
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _client.post(
+      ApiEndpoints.passwordReset,
+      data: {
+        'email': email,
+        'token': token,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      },
+    );
+  }
+
   Map<String, dynamic> _readObject(Object? value, String responseName) {
     if (value is Map) {
       return Map<String, dynamic>.from(value);

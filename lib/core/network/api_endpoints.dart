@@ -4,6 +4,8 @@ class ApiEndpoints {
   static const login = 'login';
   static const currentUser = 'me';
   static const logout = 'logout';
+  static const passwordEmail = 'password/email';
+  static const passwordReset = 'password/reset';
   static const departments = 'departments';
   static const users = 'users';
   static const roles = 'roles';
