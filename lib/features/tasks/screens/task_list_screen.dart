@@ -525,9 +525,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                       setState(() => _priority = value),
                                 ),
                                 const SizedBox(height: 10),
-                                sortByFilter,
+                                // No Expanded in this branch: RenderFlex gives
+                                // non-flex children an unbounded main axis here,
+                                // and flex children would abort the layout pass.
+                                sortByFilter.child,
                                 const SizedBox(height: 10),
-                                sortDirectionFilter,
+                                sortDirectionFilter.child,
                               ],
                             );
                           }

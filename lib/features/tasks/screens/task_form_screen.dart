@@ -278,7 +278,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         _isEditing
@@ -289,7 +289,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       AppSectionHeader(
                         title: AppLocalizations.of(context).taskInformation,
                         subtitle: AppLocalizations.of(context)
@@ -311,7 +311,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _descriptionController,
-                        minLines: 4,
+                        minLines: 1,
                         maxLines: 8,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: InputDecoration(
@@ -323,7 +323,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                             _validateRequired(value, 'description'),
                         onChanged: (_) => _clearFieldError('description'),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 16),
                       AppSectionHeader(
                         title: AppLocalizations.of(context)
                             .schedulingDepartment,
@@ -426,7 +426,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                             ),
                           ),
                         ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _isSaving || _isLoadingDepartments
                             ? null

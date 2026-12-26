@@ -1089,6 +1089,184 @@ void main() {
     expect(repository.lastPage, 2);
     expect(repository.lastSortBy, 'title');
   });
+
+  testWidgets('task form renders and submits without layout errors', (
+    tester,
+  ) async {
+    final repository = _TaskRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskFormScreen(
+          user: _manager,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Verify the form renders without layout errors
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+    expect(find.descendant(
+      of: find.byType(FilledButton),
+      matching: find.text('Create task'),
+    ), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+
+    // Fill in the form
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Test task title',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Test task description',
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Tap save (scroll the button into view first on small screens)
+    final saveButton = find.descendant(
+      of: find.byType(FilledButton),
+      matching: find.text('Create task'),
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pump();
+    await tester.pump();
+
+    // Verify the repository received the createTask call
+    expect(repository.createTaskCalls, 1);
+    expect(repository.lastCreatedTitle, 'Test task title');
+    expect(repository.lastCreatedDescription, 'Test task description');
+    expect(repository.lastCreatedPriority, TaskPriority.medium);
+  });
+
+  testWidgets(
+    'creating a task returns to the list and shows it without exceptions',
+    (tester) async {
+      final repository = _CreateFlowTaskRepository();
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          home: TaskListScreen(
+            user: _manager,
+            repository: repository,
+            userManagementRepository: _UserRepository(),
+            onLogout: () async {},
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      // The list starts empty because the task does not exist yet.
+      expect(find.byType(TaskListScreen), findsOneWidget);
+      expect(find.text('Prepare release'), findsNothing);
+
+      // Open the create form from the app bar.
+      await tester.tap(find.byTooltip('Create task'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TaskFormScreen), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Jjvj');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Nvjv');
+      await tester.pump();
+
+      final saveButton = find.descendant(
+        of: find.byType(FilledButton),
+        matching: find.text('Create task'),
+      );
+      await tester.ensureVisible(saveButton);
+      await tester.pumpAndSettle();
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      // Back on the list: the form is gone and the created task is visible.
+      expect(find.byType(TaskFormScreen), findsNothing);
+      expect(repository.createTaskCalls, 1);
+      expect(repository.lastCreatedTitle, 'Jjvj');
+      expect(find.text('Prepare release'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'narrow width lays out the task filters without layout exceptions',
+    (tester) async {
+      // Mirror the TECNO KG8 (360 logical px wide). On the device the
+      // narrow-branch filters Column received an unbounded height and its
+      // Expanded children aborted the layout pass (flex.dart:1316).
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          home: TaskListScreen(
+            user: _manager,
+            repository: _TaskRepository(),
+            userManagementRepository: _UserRepository(),
+            onLogout: () async {},
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(TaskListScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+/// Repository that starts with an empty page and returns the created task on
+/// the next load, mirroring the real create -> pop -> reload flow.
+class _CreateFlowTaskRepository extends _TaskRepository {
+  _CreateFlowTaskRepository() : super();
+
+  bool _created = false;
+
+  @override
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+    String? sortBy,
+    String? sortDirection,
+  }) async {
+    return TaskPage(
+      tasks: _created ? [_pendingTask] : const [],
+      currentPage: page,
+      lastPage: 1,
+      perPage: perPage,
+      total: _created ? 1 : 0,
+    );
+  }
+
+  @override
+  Future<ManagedTask> createTask({
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    required int? departmentId,
+  }) async {
+    createTaskCalls++;
+    lastCreatedTitle = title;
+    lastCreatedDescription = description;
+    lastCreatedPriority = priority;
+    lastCreatedDueDate = dueDate;
+    lastCreatedDepartmentId = departmentId;
+    _created = true;
+    return _pendingTask;
+  }
 }
 
 void _useTallViewport(WidgetTester tester) {
@@ -1288,6 +1466,12 @@ class _TaskRepository implements TaskManagementRepository {
   int removeUserCalls = 0;
   int? lastRemovedTaskId;
   int? lastRemovedUserId;
+  int createTaskCalls = 0;
+  String? lastCreatedTitle;
+  String? lastCreatedDescription;
+  TaskPriority? lastCreatedPriority;
+  DateTime? lastCreatedDueDate;
+  int? lastCreatedDepartmentId;
 
   @override
   Future<TaskPage> getTasks({
@@ -1434,7 +1618,15 @@ class _TaskRepository implements TaskManagementRepository {
     required TaskPriority priority,
     required DateTime? dueDate,
     required int? departmentId,
-  }) async => task;
+  }) async {
+    createTaskCalls++;
+    lastCreatedTitle = title;
+    lastCreatedDescription = description;
+    lastCreatedPriority = priority;
+    lastCreatedDueDate = dueDate;
+    lastCreatedDepartmentId = departmentId;
+    return task;
+  }
 
   @override
   Future<ManagedTask> updateTask({
