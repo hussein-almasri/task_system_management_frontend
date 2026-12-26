@@ -44,6 +44,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
   List<ManagedUser> _employees = const [];
   int? _assignedTo;
   bool? _overdue;
+  String? _sortBy;
+  String? _sortDirection;
   bool _isLoading = true;
   String? _errorMessage;
   bool _logoutForExpiredSessionStarted = false;
@@ -77,6 +79,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
         priority: _priority,
         assignedTo: _assignedTo,
         overdue: _overdue,
+        sortBy: _sortBy,
+        sortDirection: _sortDirection,
       );
       if (mounted) {
         setState(() {
@@ -230,7 +234,15 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                       .clearSearch,
                                   onPressed: () {
                                     _searchController.clear();
-                                    setState(() {});
+                                    setState(() {
+                                      _status = null;
+                                      _priority = null;
+                                      _assignedTo = null;
+                                      _overdue = null;
+                                      _sortBy = null;
+                                      _sortDirection = null;
+                                    });
+                                    unawaited(_load());
                                   },
                                   icon: const Icon(Icons.close),
                                 ),
@@ -240,6 +252,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                           _priority = null;
                           _assignedTo = null;
                           _overdue = null;
+                          _sortBy = null;
+                          _sortDirection = null;
                           unawaited(_load());
                         }),
                       ),
@@ -273,6 +287,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               ],
                               onChanged: (value) {
                                 setState(() => _status = value);
+                                _sortBy = null;
+                                _sortDirection = null;
                                 unawaited(_load());
                               },
                             ),
@@ -304,6 +320,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               ],
                               onChanged: (value) {
                                 setState(() => _priority = value);
+                                _sortBy = null;
+                                _sortDirection = null;
                                 unawaited(_load());
                               },
                             ),
@@ -332,6 +350,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               ],
                               onChanged: (value) {
                                 setState(() => _assignedTo = value);
+                                _sortBy = null;
+                                _sortDirection = null;
                                 unawaited(_load());
                               },
                             ),
@@ -363,6 +383,82 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               ],
                               onChanged: (value) {
                                 setState(() => _overdue = value);
+                                _sortBy = null;
+                                _sortDirection = null;
+                                unawaited(_load());
+                              },
+                            ),
+                          );
+                          final sortByFilter = Expanded(
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _sortBy,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context)
+                                    .sortByLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(
+                                    AppLocalizations.of(context).noSorting,
+                                  ),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'created_at',
+                                  child: Text(AppLocalizations.of(context)
+                                      .sortCreatedAt),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'due_date',
+                                  child: Text(AppLocalizations.of(context)
+                                      .sortDueDate),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'priority',
+                                  child: Text(AppLocalizations.of(context)
+                                      .sortPriority),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'status',
+                                  child: Text(AppLocalizations.of(context)
+                                      .sortStatus),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'title',
+                                  child: Text(AppLocalizations.of(context)
+                                      .sortTitle),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _sortBy = value);
+                                _sortDirection ??= 'asc';
+                                unawaited(_load());
+                              },
+                            ),
+                          );
+                          final sortDirectionFilter = Expanded(
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _sortDirection,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context)
+                                    .sortDirectionLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: 'asc',
+                                  child: Text(AppLocalizations.of(context)
+                                      .ascending),
+                                ),
+                                DropdownMenuItem<String?>(
+                                  value: 'desc',
+                                  child: Text(AppLocalizations.of(context)
+                                      .descending),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _sortDirection = value);
                                 unawaited(_load());
                               },
                             ),
@@ -428,6 +524,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                   onChanged: (value) =>
                                       setState(() => _priority = value),
                                 ),
+                                const SizedBox(height: 10),
+                                sortByFilter,
+                                const SizedBox(height: 10),
+                                sortDirectionFilter,
                               ],
                             );
                           }
@@ -438,6 +538,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                               priorityFilter,
                               assignedToFilter,
                               overdueFilter,
+                              sortByFilter,
+                              sortDirectionFilter,
                             ],
                           );
                         },
@@ -446,6 +548,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                           _priority != null ||
                           _assignedTo != null ||
                           _overdue != null ||
+                          _sortBy != null ||
+                          _sortDirection != null ||
                           _searchController.text.trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Align(
@@ -463,8 +567,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                           .taskStatus(status),
                                     ),
                                   ),
-                                  onDeleted: () =>
-                                      setState(() => _status = null),
+                                  onDeleted: () {
+                                    setState(() => _status = null);
+                                    _sortBy = null;
+                                    _sortDirection = null;
+                                    unawaited(_load());
+                                  },
                                 ),
                               if (_priority case final priority?)
                                 InputChip(
@@ -474,8 +582,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                           .taskPriority(priority),
                                     ),
                                   ),
-                                  onDeleted: () =>
-                                      setState(() => _priority = null),
+                                  onDeleted: () {
+                                    setState(() => _priority = null);
+                                    _sortBy = null;
+                                    _sortDirection = null;
+                                    unawaited(_load());
+                                  },
                                 ),
                               if (_assignedTo case final assignedTo?)
                                 InputChip(
@@ -494,8 +606,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                       ),
                                     ).displayName,
                                   ),
-                                  onDeleted: () =>
-                                      setState(() => _assignedTo = null),
+                                  onDeleted: () {
+                                    setState(() => _assignedTo = null);
+                                    _sortBy = null;
+                                    _sortDirection = null;
+                                    unawaited(_load());
+                                  },
                                 ),
                               if (_overdue case final overdue?)
                                 InputChip(
@@ -506,8 +622,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                         : AppLocalizations.of(context)
                                             .notOverdueTasks,
                                   ),
-                                  onDeleted: () =>
-                                      setState(() => _overdue = null),
+                                  onDeleted: () {
+                                    setState(() => _overdue = null);
+                                    _sortBy = null;
+                                    _sortDirection = null;
+                                    unawaited(_load());
+                                  },
                                 ),
                               if (_searchController.text.trim().isNotEmpty)
                                 InputChip(
@@ -527,6 +647,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                     _priority = null;
                                     _assignedTo = null;
                                     _overdue = null;
+                                    _sortBy = null;
+                                    _sortDirection = null;
                                     unawaited(_load());
                                   });
                                 },
@@ -597,7 +719,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   _priority = null;
                   _assignedTo = null;
                   _overdue = null;
+                  _sortBy = null;
+                  _sortDirection = null;
                 });
+                unawaited(_load());
               }
             : null,
       );

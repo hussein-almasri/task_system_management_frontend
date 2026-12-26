@@ -707,5 +707,15 @@
   "noUpcomingTasks": "لا توجد مهام قادمة",
   "upcomingTasksEmptyDescription": "ستظهر المهام المعيّنة لك ذات تواريخ الاستحقاق في الأيام الثلاثة القادمة هنا.",
   "assignedToLabel": "الموظف المعين",
-  "notOverdueTasks": "غير متأخرة"
+  "notOverdueTasks": "غير متأخرة",
+  "sortByLabel": "ترتيب حسب",
+  "noSorting": "بدون ترتيب",
+  "sortCreatedAt": "تاريخ الإنشاء",
+  "sortDueDate": "تاريخ الاستحقاق",
+  "sortPriority": "الأولوية",
+  "sortStatus": "الحالة",
+  "sortTitle": "العنوان",
+  "sortDirectionLabel": "الاتجاه",
+  "ascending": "تصاعدي",
+  "descending": "تنازلي"
 }

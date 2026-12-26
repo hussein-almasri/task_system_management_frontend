@@ -216,6 +216,8 @@ class _FakeTaskManagementRepository extends Fake
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async => TaskPage(
     tasks: const [],
     currentPage: 1,

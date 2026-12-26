@@ -708,5 +708,15 @@
   "noUpcomingTasks": "No upcoming tasks",
   "upcomingTasksEmptyDescription": "Tasks assigned to you with due dates in the next three days will appear here.",
   "assignedToLabel": "Assigned to",
-  "notOverdueTasks": "Not overdue"
+  "notOverdueTasks": "Not overdue",
+  "sortByLabel": "Sort by",
+  "noSorting": "No sorting",
+  "sortCreatedAt": "Created at",
+  "sortDueDate": "Due date",
+  "sortPriority": "Priority",
+  "sortStatus": "Status",
+  "sortTitle": "Title",
+  "sortDirectionLabel": "Direction",
+  "ascending": "Ascending",
+  "descending": "Descending"
 }

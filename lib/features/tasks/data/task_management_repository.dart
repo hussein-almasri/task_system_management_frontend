@@ -17,6 +17,8 @@ abstract interface class TaskManagementRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   });
   Future<ManagedTask> getTask(int id);
   Future<List<ManagedTask>> getTrashedTasks({
@@ -121,6 +123,8 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async {
     final query = <String, dynamic>{
       'page': page,
@@ -131,6 +135,8 @@ class LaravelTaskManagementRepository implements TaskManagementRepository {
     if (priority != null) query['priority'] = priority.apiValue;
     if (assignedTo != null) query['assigned_to'] = assignedTo;
     if (overdue != null) query['overdue'] = overdue;
+    if (sortBy != null) query['sort_by'] = sortBy;
+    if (sortDirection != null) query['sort_direction'] = sortDirection;
 
     final response = await _api.get(ApiEndpoints.tasks, query: query);
     final body = response.data;

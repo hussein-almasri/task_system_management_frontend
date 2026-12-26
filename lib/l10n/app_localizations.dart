@@ -2755,6 +2755,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not overdue'**
   String get notOverdueTasks;
+
+  /// No description provided for @sortByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortByLabel;
+
+  /// No description provided for @noSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'No sorting'**
+  String get noSorting;
+
+  /// No description provided for @sortCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created at'**
+  String get sortCreatedAt;
+
+  /// No description provided for @sortDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get sortDueDate;
+
+  /// No description provided for @sortPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get sortPriority;
+
+  /// No description provided for @sortStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sortStatus;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortTitle;
+
+  /// No description provided for @sortDirectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get sortDirectionLabel;
+
+  /// No description provided for @ascending.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get ascending;
+
+  /// No description provided for @descending.
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get descending;
 }
 
 class _AppLocalizationsDelegate

@@ -920,6 +920,175 @@ void main() {
     await tester.pump();
     expect(find.text('Prepare release'), findsOneWidget);
   });
+
+  testWidgets('sort field selection sends sortBy', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // Open sortBy dropdown and select 'Title'
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Sort by'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastSortBy, 'title');
+    expect(repository.lastSortDirection, 'asc'); // defaults to asc when sort field selected
+  });
+
+  testWidgets('sort direction selection sends sortDirection', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // Select a sort field first
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Sort by'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title').last);
+    await tester.pump();
+    await tester.pump();
+
+    // Now change direction to descending
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Direction'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descending').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastSortBy, 'title');
+    expect(repository.lastSortDirection, 'desc');
+  });
+
+  testWidgets('changing sorting resets page to 1', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // Go to page 2
+    await tester.tap(find.byIcon(Icons.chevron_right).last);
+    await tester.pump();
+    await tester.pump();
+    expect(repository.lastPage, 2);
+
+    // Change sort field - should reset to page 1
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Sort by'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastPage, 1);
+  });
+
+  testWidgets('page 2 preserves sorting and filters', (tester) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // Set sort
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Sort by'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title').last);
+    await tester.pump();
+    await tester.pump();
+
+    // Go to page 2
+    await tester.tap(find.byIcon(Icons.chevron_right).last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.lastPage, 2);
+    expect(repository.lastSortBy, 'title');
+  });
 }
 
 void _useTallViewport(WidgetTester tester) {
@@ -1129,6 +1298,8 @@ class _TaskRepository implements TaskManagementRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async {
     if (_loadCalls++ < failures) {
       throw const ApiException('Task service unavailable.', statusCode: 500);
@@ -1371,6 +1542,8 @@ class _FilterCaptureTaskRepository implements TaskManagementRepository {
   TaskPriority? lastPriority;
   int? lastAssignedTo;
   bool? lastOverdue;
+  String? lastSortBy;
+  String? lastSortDirection;
 
   @override
   Future<TaskPage> getTasks({
@@ -1381,6 +1554,8 @@ class _FilterCaptureTaskRepository implements TaskManagementRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async {
     callCount++;
     lastPage = page;
@@ -1390,6 +1565,8 @@ class _FilterCaptureTaskRepository implements TaskManagementRepository {
     lastPriority = priority;
     lastAssignedTo = assignedTo;
     lastOverdue = overdue;
+    lastSortBy = sortBy;
+    lastSortDirection = sortDirection;
 
     if (shouldFail && callCount == 1) {
       throw const ApiException('Task service unavailable.', statusCode: 500);

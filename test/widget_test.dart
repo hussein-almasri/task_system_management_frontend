@@ -781,6 +781,8 @@ class _PreviewTaskRepository extends _TestTaskRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async => TaskPage(
     tasks: tasks,
     currentPage: page,
@@ -824,6 +826,8 @@ class _TestTaskRepository implements TaskManagementRepository {
     TaskPriority? priority,
     int? assignedTo,
     bool? overdue,
+    String? sortBy,
+    String? sortDirection,
   }) async => TaskPage(
     tasks: const [],
     currentPage: page,

@@ -1437,4 +1437,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notOverdueTasks => 'غير متأخرة';
+
+  @override
+  String get sortByLabel => 'ترتيب حسب';
+
+  @override
+  String get noSorting => 'بدون ترتيب';
+
+  @override
+  String get sortCreatedAt => 'تاريخ الإنشاء';
+
+  @override
+  String get sortDueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get sortPriority => 'الأولوية';
+
+  @override
+  String get sortStatus => 'الحالة';
+
+  @override
+  String get sortTitle => 'العنوان';
+
+  @override
+  String get sortDirectionLabel => 'الاتجاه';
+
+  @override
+  String get ascending => 'تصاعدي';
+
+  @override
+  String get descending => 'تنازلي';
 }

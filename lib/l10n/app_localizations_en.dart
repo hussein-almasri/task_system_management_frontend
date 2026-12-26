@@ -1460,4 +1460,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notOverdueTasks => 'Not overdue';
+
+  @override
+  String get sortByLabel => 'Sort by';
+
+  @override
+  String get noSorting => 'No sorting';
+
+  @override
+  String get sortCreatedAt => 'Created at';
+
+  @override
+  String get sortDueDate => 'Due date';
+
+  @override
+  String get sortPriority => 'Priority';
+
+  @override
+  String get sortStatus => 'Status';
+
+  @override
+  String get sortTitle => 'Title';
+
+  @override
+  String get sortDirectionLabel => 'Direction';
+
+  @override
+  String get ascending => 'Ascending';
+
+  @override
+  String get descending => 'Descending';
 }
