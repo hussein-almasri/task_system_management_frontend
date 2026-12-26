@@ -174,6 +174,83 @@ void main() {
       expect(repository.createCalls, 0);
     }
   });
+
+  testWidgets('admin deletes department and sees success', (tester) async {
+    final repository = _DepartmentRepository(departments: List.of(_departments));
+    await tester.pumpWidget(_listApp(_admin, repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Engineering'), findsOneWidget);
+    expect(repository.deleteCalls, 0);
+
+    await tester.tap(find.byTooltip('Delete department').first);
+    await tester.pumpAndSettle();
+
+    // Confirmation dialog appears
+    expect(find.text('Delete department'), findsOneWidget);
+    expect(
+      find.text('Are you sure you want to delete this department? "Engineering"?'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(repository.deleteCalls, 1);
+    expect(repository.deletedId, 7);
+  });
+
+  testWidgets('admin delete shows backend error for department with tasks', (
+    tester,
+  ) async {
+    final repository = _DepartmentRepository(
+      departments: List.of(_departments),
+      deleteError: const ApiException(
+        'This department cannot be deleted because it contains associated records.',
+        statusCode: 409,
+        fieldErrors: {
+          'errors': [
+            'Cannot delete: 1 task(s) are assigned to this department.',
+          ],
+        },
+      ),
+    );
+    await tester.pumpWidget(_listApp(_admin, repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete department').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(repository.deleteCalls, 1);
+    expect(
+      find.text(
+        'Cannot delete: 1 task(s) are assigned to this department.',
+      ),
+      findsOneWidget,
+    );
+    // Department still shown (not deleted)
+    expect(find.text('Engineering'), findsOneWidget);
+  });
+
+  testWidgets('admin cancels delete confirmation', (tester) async {
+    final repository = _DepartmentRepository(departments: List.of(_departments));
+    await tester.pumpWidget(_listApp(_admin, repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete department').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete department'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(repository.deleteCalls, 0);
+    expect(find.text('Engineering'), findsOneWidget);
+  });
 }
 
 Widget _listApp(AuthUser user, DepartmentRepository repository) {
@@ -225,7 +302,7 @@ const _employee = AuthUser(
   department: DepartmentProfile(id: 7, name: 'Engineering'),
 );
 
-const _departments = [
+final _departments = [
   Department(
     id: 7,
     name: 'Engineering',
@@ -241,11 +318,13 @@ class _DepartmentRepository implements DepartmentRepository {
     this.departments = const [],
     this.failures = 0,
     this.createError,
+    this.deleteError,
   });
 
   final List<Department> departments;
   final int failures;
   final ApiException? createError;
+  final ApiException? deleteError;
   int listCalls = 0;
   int detailCalls = 0;
   int createCalls = 0;
@@ -302,6 +381,9 @@ class _DepartmentRepository implements DepartmentRepository {
   Future<void> deleteDepartment({required int id}) async {
     deleteCalls++;
     deletedId = id;
+    if (deleteError != null) {
+      throw deleteError!;
+    }
     departments.removeWhere((department) => department.id == id);
   }
 }

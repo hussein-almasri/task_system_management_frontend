@@ -177,7 +177,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allDepartments => 'كل الأقسام';
 
   @override
-  String get allEmployees => 'جميع الموظفين';
+  String get allEmployees => 'كل الموظفين';
 
   @override
   String get allRoles => 'كل الأدوار';
