@@ -21,6 +21,11 @@ void main() {
     expect(find.text('Finance'), findsOneWidget);
     expect(find.text('Builds products.'), findsOneWidget);
 
+    // Real employee/task totals from the API are rendered per department:
+    // Engineering has data, the empty department reports zeros.
+    expect(find.text('Employees: 2  ·  Tasks: 5'), findsOneWidget);
+    expect(find.text('Employees: 0  ·  Tasks: 0'), findsOneWidget);
+
     await tester.enterText(find.byType(TextField), 'FIN');
     await tester.pumpAndSettle();
     expect(find.text('Engineering'), findsNothing);
@@ -334,6 +339,8 @@ final _departments = [
     id: 7,
     name: 'Engineering',
     description: 'Builds products.',
+    employeesCount: 2,
+    tasksCount: 5,
     createdAt: null,
     updatedAt: null,
   ),

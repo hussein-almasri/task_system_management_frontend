@@ -568,14 +568,19 @@ class _TrashCard extends StatelessWidget {
               ),
               if (dueDate != null) ...[
                 const SizedBox(height: 5),
-                Row(
+                // Wrap instead of Row: identical single-line rendering when the
+                // due date fits, but flows onto a second line instead of
+                // overflowing the card on narrow screens / large text scales.
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Icon(
                       overdue ? Icons.warning_amber_rounded : Icons.event_outlined,
                       size: 15,
                       color: overdue ? AppTheme.error : AppTheme.secondaryText,
                     ),
-                    const SizedBox(width: 5),
                     Text(
                       overdue
                           ? '${l10n.overdue} · ${intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(dueDate)}'

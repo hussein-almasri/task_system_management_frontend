@@ -138,6 +138,59 @@ void main() {
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Archives'), findsOneWidget);
     });
+
+    testWidgets('every icon and label stays inside its destination slot', (
+      tester,
+    ) async {
+      // RenderFlex overflow messages cannot catch this bug: the label grows
+      // inside a loose constraint and the icon+label group is simply centered,
+      // so it paints above/below the bar without any overflow report. Assert
+      // the painted geometry instead, in both locales.
+      for (final locale in [const Locale('en'), const Locale('ar')]) {
+        await _pumpShell(tester, locale: locale, width: 360, height: 800);
+
+        final destinations = find.byType(AppNavigationDestination);
+        expect(destinations, findsNWidgets(7), reason: '$locale');
+
+        for (final element in destinations.evaluate()) {
+          final destination = element.widget as AppNavigationDestination;
+          final slot = tester.getRect(find.byWidget(element.widget));
+          final icon = tester.getRect(
+            find
+                .descendant(
+                  of: find.byWidget(element.widget),
+                  matching: find.byType(Icon),
+                )
+                .first,
+          );
+          final label = tester.getRect(
+            find.descendant(
+              of: find.byWidget(element.widget),
+              matching: find.text(destination.label),
+            ),
+          );
+
+          expect(
+            icon.top,
+            greaterThanOrEqualTo(slot.top),
+            reason:
+                '$locale ${destination.label}: icon must stay inside the bar',
+          );
+          expect(
+            label.bottom,
+            lessThanOrEqualTo(slot.bottom),
+            reason:
+                '$locale ${destination.label}: label must stay inside the bar',
+          );
+          expect(
+            label.height,
+            lessThanOrEqualTo(40),
+            reason:
+                '$locale ${destination.label}: label is bounded to two lines',
+          );
+        }
+      }
+    });
   });
 
   group('bottom navigation shell (Arabic RTL)', () {

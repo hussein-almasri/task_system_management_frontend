@@ -13,6 +13,8 @@ void main() {
         'id': 7,
         'name': 'Engineering',
         'description': 'Builds products.',
+        'employees_count': 3,
+        'tasks_count': 5,
         'created_at': '2026-02-01T10:00:00.000000Z',
         'updated_at': null,
       });
@@ -20,6 +22,8 @@ void main() {
       expect(department.id, 7);
       expect(department.name, 'Engineering');
       expect(department.description, 'Builds products.');
+      expect(department.employeesCount, 3);
+      expect(department.tasksCount, 5);
       expect(
         department.createdAt,
         DateTime.parse('2026-02-01T10:00:00.000000Z'),
@@ -32,6 +36,8 @@ void main() {
         'description': null,
       });
       expect(noDescription.description, isNull);
+      expect(noDescription.employeesCount, 0);
+      expect(noDescription.tasksCount, 0);
     },
   );
 
@@ -51,12 +57,21 @@ void main() {
       final api = _RecordingApiRequester()
         ..response = {
           'data': [
-            {'id': 7, 'name': 'Engineering', 'description': 'Builds products.'},
+            {
+              'id': 7,
+              'name': 'Engineering',
+              'description': 'Builds products.',
+              'employees_count': 4,
+              'tasks_count': 6,
+            },
           ],
         };
       final repository = LaravelDepartmentRepository(api);
 
-      expect((await repository.getDepartments()).single.name, 'Engineering');
+      final listed = (await repository.getDepartments()).single;
+      expect(listed.name, 'Engineering');
+      expect(listed.employeesCount, 4);
+      expect(listed.tasksCount, 6);
       expect(api.path, ApiEndpoints.departments);
       expect(api.method, 'GET');
 

@@ -394,9 +394,276 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       child: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _select,
-        destinations: items,
+        // The stock NavigationBar keeps owning the bar shell (80dp height,
+        // Material background, SafeArea, tab semantics, selected state) while
+        // each destination is rendered by [AppNavigationDestination], which
+        // keeps the Material 3 destination geometry but bounds the label to
+        // two lines so long names can never push the icon out of the bar.
+        destinations: [
+          for (var i = 0; i < items.length; i++)
+            AppNavigationDestination(
+              icon: items[i].icon,
+              selectedIcon: items[i].selectedIcon,
+              label: items[i].label,
+              tooltip: items[i].tooltip,
+              enabled: items[i].enabled,
+              index: i,
+              totalDestinations: items.length,
+              isSelected: i == _selectedIndex,
+              onTap: () => _select(i),
+            ),
+        ],
       ),
     );
+  }
+}
+
+/// One destination of the shell's bottom navigation bar.
+///
+/// Replicates the Material 3 [NavigationBar] destination layout — a 64x32
+/// indicator behind the 24dp icon, the label below it, and the icon+label
+/// group centered inside the 80dp bar — but bounds the label with
+/// [maxLines]: 2 and an ellipsis so wrapped labels can never grow past the
+/// bar (which previously pushed the icon above the bar and painted labels
+/// over the bar edge in English LTR).
+class AppNavigationDestination extends StatefulWidget {
+  const AppNavigationDestination({
+    super.key,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.index,
+    required this.totalDestinations,
+    required this.isSelected,
+    required this.onTap,
+    this.tooltip,
+    this.enabled = true,
+  });
+
+  final Widget icon;
+  final Widget? selectedIcon;
+  final String label;
+  final String? tooltip;
+  final int index;
+  final int totalDestinations;
+  final bool isSelected;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  @override
+  State<AppNavigationDestination> createState() =>
+      _AppNavigationDestinationState();
+}
+
+class _AppNavigationDestinationState extends State<AppNavigationDestination>
+    with SingleTickerProviderStateMixin {
+  // Mirrors NavigationBar's selection animation (500ms) so the indicator and
+  // icon swap behave exactly like the stock widget.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+    value: widget.isSelected ? 1.0 : 0.0,
+  );
+
+  final GlobalKey _iconKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(covariant AppNavigationDestination oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isSelected != widget.isSelected) {
+      if (widget.isSelected) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final NavigationBarThemeData theme = NavigationBarTheme.of(context);
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool enabled = widget.enabled;
+
+    const Set<WidgetState> selectedStates = <WidgetState>{
+      WidgetState.selected,
+    };
+    const Set<WidgetState> unselectedStates = <WidgetState>{};
+    const Set<WidgetState> disabledStates = <WidgetState>{
+      WidgetState.disabled,
+    };
+
+    IconThemeData iconThemeFor(Set<WidgetState> states) =>
+        theme.iconTheme?.resolve(states) ??
+        IconThemeData(
+          size: 24,
+          color: states.contains(WidgetState.disabled)
+              ? colorScheme.onSurfaceVariant.withValues(alpha: 0.38)
+              : states.contains(WidgetState.selected)
+              ? colorScheme.onSecondaryContainer
+              : colorScheme.onSurfaceVariant,
+        );
+
+    TextStyle labelStyleFor(Set<WidgetState> states) =>
+        theme.labelTextStyle?.resolve(states) ??
+        textTheme.labelMedium!.apply(
+          color: states.contains(WidgetState.disabled)
+              ? colorScheme.onSurfaceVariant.withValues(alpha: 0.38)
+              : states.contains(WidgetState.selected)
+              ? colorScheme.onSurface
+              : colorScheme.onSurfaceVariant,
+        );
+
+    final Widget selectedIconWidget = IconTheme.merge(
+      data: enabled
+          ? iconThemeFor(selectedStates)
+          : iconThemeFor(disabledStates),
+      child: widget.selectedIcon ?? widget.icon,
+    );
+    final Widget unselectedIconWidget = IconTheme.merge(
+      data: enabled
+          ? iconThemeFor(unselectedStates)
+          : iconThemeFor(disabledStates),
+      child: widget.icon,
+    );
+
+    final ShapeBorder indicatorShape =
+        theme.indicatorShape ?? const StadiumBorder();
+    final Color indicatorColor =
+        theme.indicatorColor ?? colorScheme.secondaryContainer;
+    final EdgeInsetsGeometry labelPadding =
+        theme.labelPadding ?? const EdgeInsets.only(top: 4);
+
+    return Semantics(
+      enabled: enabled,
+      button: true,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Tooltip(
+            message: widget.tooltip ?? widget.label,
+            verticalOffset: 42,
+            excludeFromSemantics: true,
+            preferBelow: false,
+            child: _DestinationInkWell(
+              iconKey: _iconKey,
+              overlayColor: theme.overlayColor,
+              customBorder: indicatorShape,
+              onTap: enabled ? widget.onTap : null,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Indicator + icon stack: identical 64x32 box to the
+                        // stock NavigationBar destination icon slot.
+                        KeyedSubtree(
+                          key: _iconKey,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              NavigationIndicator(
+                                animation: _controller,
+                                color: indicatorColor,
+                                shape: indicatorShape,
+                              ),
+                              _StatusTransitionBuilder(
+                                animation: _controller,
+                                builder: (context, _) =>
+                                    _controller.isForwardOrCompleted
+                                    ? selectedIconWidget
+                                    : unselectedIconWidget,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: labelPadding,
+                          child: _StatusTransitionBuilder(
+                            animation: _controller,
+                            builder: (context, _) {
+                              final TextStyle style = enabled
+                                  ? (_controller.isForwardOrCompleted
+                                        ? labelStyleFor(selectedStates)
+                                        : labelStyleFor(unselectedStates))
+                                  : labelStyleFor(disabledStates);
+                              return MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 1.3,
+                                child: Text(
+                                  widget.label,
+                                  style: style,
+                                  // Bound the label so the icon+label group
+                                  // always fits inside the 80dp bar.
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Semantics(
+            label: MaterialLocalizations.of(context).tabLabel(
+              tabIndex: widget.index + 1,
+              tabCount: widget.totalDestinations,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rebuilds whenever [animation]'s status changes, mirroring material_ui's
+/// internal `_StatusTransitionWidgetBuilder`.
+class _StatusTransitionBuilder extends StatusTransitionWidget {
+  const _StatusTransitionBuilder({
+    required super.animation,
+    required this.builder,
+  });
+
+  final TransitionBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => builder(context, null);
+}
+
+/// Ink response for a bottom navigation destination: the splash originates
+/// from the icon's rect, exactly like the stock NavigationBar destination.
+class _DestinationInkWell extends InkResponse {  const _DestinationInkWell({
+    required this.iconKey,
+    super.overlayColor,
+    super.customBorder,
+    super.onTap,
+    super.child,
+  }) : super(containedInkWell: true, highlightColor: Colors.transparent);
+
+  final GlobalKey iconKey;
+
+  @override
+  RectCallback? getRectCallback(RenderBox referenceBox) {
+    return () {
+      final RenderBox iconBox =
+          iconKey.currentContext!.findRenderObject()! as RenderBox;
+      final Rect iconRect = iconBox.localToGlobal(Offset.zero) & iconBox.size;
+      return referenceBox.globalToLocal(iconRect.topLeft) & iconBox.size;
+    };
   }
 }
 

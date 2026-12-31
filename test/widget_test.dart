@@ -10,6 +10,7 @@ import 'package:task_system_management_frontend/core/localization/locale_control
 import 'package:task_system_management_frontend/app/my_app.dart';
 import 'package:task_system_management_frontend/features/auth/data/auth_repository.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
+import 'package:task_system_management_frontend/features/auth/screens/app_navigation_shell.dart';
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
 import 'package:task_system_management_frontend/features/dashboard/models/dashboard_activity.dart';
@@ -386,7 +387,7 @@ void main() {
 
     expect(find.text('Welcome, Elias Employee'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(AppNavigationDestination), findsNWidgets(5));
     expect(tester.takeException(), isNull);
   });
 
@@ -1109,7 +1110,7 @@ void main() {
           reason: user.role.label,
         );
         expect(
-          find.byType(NavigationDestination),
+          find.byType(AppNavigationDestination),
           findsNWidgets(destinations[user.role]!),
           reason: user.role.label,
         );

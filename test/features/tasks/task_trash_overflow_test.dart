@@ -86,6 +86,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Operations'), findsOneWidget);
+      // The overdue due-date row is actually rendered (it used to overflow
+      // the card before the row became a Wrap).
+      expect(find.textContaining(l10n.overdue), findsOneWidget);
       expect(find.byTooltip(l10n.restoreTooltip), findsOneWidget);
       expect(find.byTooltip(l10n.forceArchiveTooltip), findsOneWidget);
     });
@@ -196,12 +199,15 @@ ManagedTask _longTask({
     id: id,
     title: title,
     description: 'Deleted task description.',
-    status: TaskStatus.cancelled,
+    // A pending task with a past due date renders the overdue due-date row,
+    // which is the row that used to overflow the card in English LTR.
+    status: TaskStatus.pending,
     priority: TaskPriority.high,
     createdBy: 1,
     departmentId: 7,
     department: TaskDepartment(id: 7, name: departmentName),
     creator: const TaskPerson(id: 1, name: 'Amina Admin'),
+    dueDate: DateTime(2026, 1, 1),
     assignments: [
       TaskAssignment(
         id: 13,
